@@ -1,0 +1,28 @@
+{
+  "id": "sfrpg-mech-sheet",
+  "title": "Starfinder 1e Mech Record Sheet",
+  "description": "Adds a dedicated Mech Record Sheet with isolated styling, persistent Mecha data, component support, and weapon/ammunition management.",
+  "version": "1.0.87",
+  "compatibility": {
+    "minimum": "12",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Viziel"
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "sfrpg",
+        "type": "system"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs",
+    "scripts/mech-item-editor.mjs",
+    "scripts/compendium-init.mjs"
+  ]
+}

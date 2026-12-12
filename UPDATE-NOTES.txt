@@ -1,0 +1,16 @@
+Starfinder Mech Sheet 1.0.87 — Failure Tracker and System Status UI
+
+Changes:
+- Failure Tracker Malfunction and Inoperable checkboxes continue to save to the Mecha actor flags.
+- Changing a failure checkbox now refreshes the sheet after saving so the Systems tab reflects the latest state.
+- System component slots receive a yellow status accent for Malfunction and a red status accent for Inoperable.
+- Auxiliary System and Upgrade entries receive the Auxiliary System failure indicator.
+- The d20 System Failure button now uses a module-scoped CSS class and the existing blue control styling rather than inline styling.
+
+Scope and limitations:
+- This patch does not automate Starfinder mechanical penalties or disable components/weapons/movement.
+- The d20 roll still identifies and announces the affected system; it does not automatically mark Malfunction or Inoperable. The tracker remains the manual status control.
+- Cockpit has no dedicated component slot in the current Systems tab, so its saved failure state has no Systems-tab component to outline.
+- No actor data is migrated or reset.
+
+Validation: JavaScript syntax, JSON manifest, and ZIP integrity checks only. Not live-tested in Foundry.

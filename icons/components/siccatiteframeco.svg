@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Siccatite Frame (Cold)">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#303a44"/><stop offset="1" stop-color="#171e25"/></linearGradient><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#edf2f5"/><stop offset="1" stop-color="#8495a3"/></linearGradient></defs>
+<rect x="4" y="4" width="88" height="88" rx="15" fill="url(#bg)" stroke="#48545f" stroke-width="2"/>
+<path d="M12 22H84M12 74H84" stroke="#65727d" stroke-width="1" opacity=".3"/>
+<g fill="url(#metal)" stroke="#b3a0c5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M48 15L56 26L70 23L72 37L83 45L74 56L77 70L62 72L48 83L38 72L23 75L22 60L13 49L24 39L22 25L37 26Z"/><circle cx="48" cy="49" r="13"/><path d="M48 38V60M37 49H59"/></g>
+<circle cx="14" cy="14" r="2" fill="#b3a0c5"/><circle cx="82" cy="82" r="2" fill="#b3a0c5"/>
+</svg>
