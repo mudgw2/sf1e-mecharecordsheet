@@ -4,7 +4,6 @@
  */
 export const MECH_COMPONENT_SCHEMA_VERSION = 2;
 export const MECH_MODULE_ID = "sfrpg-mech-sheet";
-export const REINFORCED_FRAME_MODIFIER_ID = "mech-reinforced-frame-hit-points";
 
 export function getMechComponent(item) {
   return item?.flags?.[MECH_MODULE_ID]?.mechComponent ?? null;
@@ -258,6 +257,7 @@ export async function synchronizeNativeComponentModifier(item, tierValue, instal
 
   const hp = component.modifiers?.hitPoints;
   if (!hp) return false;
+
   const actorHp = foundry.utils.getProperty(item.actor.system, "attributes.hp");
   if (!actorHp || typeof actorHp !== "object") {
     console.warn(`SFRPG Mech Sheet | ${item.name} remains reference-only because this vehicle has no native system.attributes.hp data.`);
@@ -266,24 +266,42 @@ export async function synchronizeNativeComponentModifier(item, tierValue, instal
 
   const tier = getMechTier(tierValue);
   const modifierValue = (Number(hp.base) || 0) + (Number(hp.advancement) || 0) * tier;
-  const modifiers = foundry.utils.deepClone(item.system?.modifiers ?? []);
-  const existingIndex = modifiers.findIndex(modifier =>
-    modifier.id === REINFORCED_FRAME_MODIFIER_ID || modifier._id === REINFORCED_FRAME_MODIFIER_ID
-  );
+  const originalModifiers = foundry.utils.deepClone(item.system?.modifiers ?? []);
+  const modifiers = foundry.utils.deepClone(originalModifiers);
 
-  if (existingIndex >= 0) {
-    const existing = modifiers[existingIndex];
-    const changed = Number(existing.modifier) !== modifierValue || existing.enabled !== Boolean(installed);
-    if (!changed) return true;
+  const isOwnedModifier = modifier =>
+    modifier.name === "Reinforced Frame \u2014 Hit Points" &&
+    modifier.source === "Reinforced Frame" &&
+    modifier.effectType === "hit-points" &&
+    modifier.modifierType === "constant" &&
+    modifier.type === "untyped" &&
+    typeof modifier.notes === "string" &&
+    modifier.notes.startsWith("Tech Revolution:");
+
+  const matchingIndexes = [];
+  modifiers.forEach((modifier, index) => {
+    if (isOwnedModifier(modifier)) matchingIndexes.push(index);
+  });
+
+  if (matchingIndexes.length > 0) {
+    const existing = modifiers[matchingIndexes[0]];
+
+    existing.name = "Reinforced Frame \u2014 Hit Points";
     existing.modifier = modifierValue;
-    existing.enabled = Boolean(installed);
-    existing.name = "Reinforced Frame — Hit Points";
-    existing.effectType = "hit-points";
-    existing.modifierType = "constant";
     existing.type = "untyped";
+    existing.modifierType = "constant";
+    existing.effectType = "hit-points";
     existing.subtab = "permanent";
+    existing.enabled = Boolean(installed);
     existing.source = "Reinforced Frame";
-    existing.notes = `Tech Revolution: ${hp.base} base HP and ${hp.advancement} HP per Mecha tier.`;
+    existing.notes = `Tech Revolution: ${hp.base} base HP and ${hp.advancement} HP per tier.`;
+
+    for (let i = matchingIndexes.length - 1; i >= 1; i--) {
+      modifiers.splice(matchingIndexes[i], 1);
+    }
+
+    if (JSON.stringify(modifiers) === JSON.stringify(originalModifiers)) return true;
+
     try {
       await item.update({ "system.modifiers": modifiers });
       return true;
@@ -301,12 +319,8 @@ export async function synchronizeNativeComponentModifier(item, tierValue, instal
   }
 
   try {
-    if (!Array.isArray(item.system?.modifiers)) {
-      await item.update({ "system.modifiers": [] });
-    }
     await item.addModifier({
-      id: REINFORCED_FRAME_MODIFIER_ID,
-      name: "Reinforced Frame — Hit Points",
+      name: "Reinforced Frame \u2014 Hit Points",
       modifier: modifierValue,
       type: "untyped",
       modifierType: "constant",
@@ -315,7 +329,7 @@ export async function synchronizeNativeComponentModifier(item, tierValue, instal
       valueAffected: "",
       enabled: true,
       source: "Reinforced Frame",
-      notes: `Tech Revolution: ${hp.base} base HP and ${hp.advancement} HP per Mecha tier.`,
+      notes: `Tech Revolution: ${hp.base} base HP and ${hp.advancement} HP per tier.`,
       condition: "",
       limitTo: ""
     });
