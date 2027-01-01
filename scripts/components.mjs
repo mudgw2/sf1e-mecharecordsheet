@@ -185,6 +185,64 @@ export function validateMechAuxiliaryCapacity(actorItems = [], candidate, candid
   return { valid: true, used, capacity, required: cost };
 }
 
+/**
+ * Validate an explicit weapon installation against the installed frame or limb
+ * component's location-specific capacity. Only weapons with installation.installed
+ * and a recognized installLocation consume slots; legacy inventory weapons remain
+ * uninstalled and do not consume an assumed location.
+ */
+export function validateMechWeaponInstallation(actorItems = [], weapon, installLocation, candidateItemId = weapon?.id ?? null) {
+  const moduleFlags = weapon?.flags?.[MECH_MODULE_ID] ?? {};
+  const component = moduleFlags.mechComponent ?? {};
+  const reference = moduleFlags.weaponReference ?? {};
+  const stats = component.stats ?? reference.editedStats ?? reference.mechStats ?? {};
+  const location = normalizeMechComponentCategory(installLocation);
+  const locationConfig = {
+    frame: { category: "frame", capacityKey: "frameSlots", label: "Frame" },
+    "upper limb": { category: "upper limb", capacityKey: "upperLimbSlots", label: "Upper Limb" },
+    "lower limb": { category: "lower limb", capacityKey: "lowerLimbSlots", label: "Lower Limb" }
+  }[location];
+  if (!locationConfig) return { valid: false, reason: "Choose a valid installation location." };
+
+  const allowedRaw = stats.allowedSlotLocations ?? stats.slotTypes ?? stats.slotType ?? "";
+  const allowed = (Array.isArray(allowedRaw) ? allowedRaw : String(allowedRaw).split(/\\s+or\\s+|[,;]/))
+    .map(normalizeMechComponentCategory).filter(Boolean);
+  if (!allowed.includes(location)) {
+    return { valid: false, reason: `${weapon?.name ?? "This weapon"} is not permitted in the ${locationConfig.label.toLowerCase()} location.` };
+  }
+
+  const host = actorItems.find(item => isInstalledMechComponent(item) &&
+    normalizeMechComponentCategory(getMechComponent(item)?.category) === locationConfig.category);
+  if (!host) {
+    return { valid: false, reason: `Install a ${locationConfig.label.toLowerCase()} component with defined weapon-slot capacity first.` };
+  }
+  const capacity = Number(getMechComponent(host)?.stats?.[locationConfig.capacityKey]);
+  if (!Number.isInteger(capacity) || capacity < 0) {
+    return { valid: false, reason: `${host.name} does not define a valid ${locationConfig.label.toLowerCase()} weapon-slot capacity.` };
+  }
+
+  const used = actorItems.reduce((sum, item) => {
+    if (item.id === candidateItemId) return sum;
+    const installation = item.flags?.[MECH_MODULE_ID]?.weaponInstallation;
+    if (item.type !== "weapon" || installation?.installed !== true ||
+      normalizeMechComponentCategory(installation.installLocation) !== location) return sum;
+    const itemComponent = getMechComponent(item);
+    const itemReference = item.flags?.[MECH_MODULE_ID]?.weaponReference ?? {};
+    const itemStats = itemComponent?.stats ?? itemReference.editedStats ?? itemReference.mechStats ?? {};
+    const slots = Number(itemStats.slotCount ?? itemStats.slotsRequired ?? 1);
+    return sum + (Number.isInteger(slots) && slots > 0 ? slots : 1);
+  }, 0);
+  const required = Number(stats.slotCount ?? stats.slotsRequired ?? 1);
+  const cost = Number.isInteger(required) && required > 0 ? required : 1;
+  if (used + cost > capacity) {
+    return {
+      valid: false, location, used, capacity, required: cost,
+      reason: `Not enough ${locationConfig.label.toLowerCase()} slots: ${used} of ${capacity} are used; ${weapon?.name ?? "This weapon"} requires ${cost}.`
+    };
+  }
+  return { valid: true, location, used, capacity, required: cost, hostItemId: host.id };
+}
+
 export function isInstalledMechComponent(item) {
   return Boolean(
     getMechComponent(item) &&
