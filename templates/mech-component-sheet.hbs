@@ -32,23 +32,21 @@
       </div>
     </div>
     <div class="tab" data-group="primary" data-tab="statistics">
-      {{#each componentGroups}}
-      <section class="mech-component-stat-group" data-component-category="{{category}}" {{#unless active}}hidden{{/unless}}>
-        <h2>{{category}} Statistics</h2>
+      <section class="mech-component-stat-group">
+        <h2>{{mechComponent.category}} Statistics</h2>
         <div class="mech-component-stat-grid">
-          {{#each fields}}
+          {{#each componentFields}}
           <div class="form-group {{#if isTextarea}}stacked{{/if}}">
             <label>{{label}}</label>
             {{#if isTextarea}}
-              <textarea name="system.mechComponent.stats.{{path}}" rows="3" {{#if disabled}}disabled{{/if}}>{{value}}</textarea>
+              <textarea name="system.mechComponent.stats.{{path}}" rows="3">{{value}}</textarea>
             {{else}}
-              <input type="{{type}}" name="system.mechComponent.stats.{{path}}" value="{{value}}" {{#if isNumber}}step="any"{{/if}} {{#if disabled}}disabled{{/if}}>
+              <input type="{{type}}" name="system.mechComponent.stats.{{path}}" value="{{value}}" {{#if isNumber}}step="any"{{/if}}>
             {{/if}}
           </div>
           {{/each}}
         </div>
       </section>
-      {{/each}}
       <div class="form-group stacked">
         <label>Additional Structured Rules / Abilities (JSON)</label>
         <textarea name="mechComponentDetailsJson" rows="12" spellcheck="false">{{mechComponent.detailsJson}}</textarea>
