@@ -19,45 +19,13 @@ Hooks.once("init", async () => {
 
   class MechComponentItemSheet extends NativeItemSheet {
     get template() {
-      return "modules/sfrpg-mech-sheet/templates/mech-component-record.hbs";
+      return "systems/sfrpg/templates/items/goods.hbs";
     }
 
     async getData(options) {
       const data = await super.getData(options);
-      const component = this.item.getFlag("sfrpg-mech-sheet", "mechComponent") ?? {};
-      const rules = component.auxiliarySystem ?? {};
-      const list = value => Array.isArray(value) ? value : [];
-      const describe = value => {
-        if (value == null) return "";
-        if (typeof value !== "object") return String(value);
-        return String(value.description ?? value.name ?? value.label ?? value.type ?? JSON.stringify(value));
-      };
       data.cssClass = `${data.cssClass || ""} mech-component-item-sheet`.trim();
       data.itemType = "Mech Component";
-      data.componentRecord = {
-        category: component.category ?? "Component",
-        source: component.source ?? this.item.system?.source ?? "",
-        summary: component.summary ?? "",
-        stats: Object.entries(component.stats ?? {}).map(([label, value]) => ({
-          label: label.replace(/([A-Z])/g, " $1").replace(/^./, char => char.toUpperCase()),
-          value: describe(value)
-        })),
-        automationStatus: component.automationStatus ?? "reference",
-        verificationStatus: rules.rulesVerificationStatus ?? "",
-        rulesSource: rules.rulesSource ?? null,
-        prerequisites: list(rules.prerequisites).map(describe).filter(Boolean),
-        passiveEffects: list(rules.passiveEffects).map(describe).filter(Boolean),
-        usageLimits: list(rules.usageLimits).map(describe).filter(Boolean),
-        selections: list(rules.selections).map(describe).filter(Boolean),
-        abilities: list(rules.abilities).map(ability => ({
-          name: ability?.name ?? "Unnamed ability",
-          activation: [ability?.activation?.action, ability?.activation?.type].filter(Boolean).join(" · "),
-          powerPointCost: ability?.cost?.powerPoints ?? null,
-          duration: ability?.duration?.text ?? [ability?.duration?.value, ability?.duration?.unit].filter(Boolean).join(" "),
-          effects: list(ability?.effects).map(describe).filter(Boolean),
-          usageLimit: ability?.usageLimitId ?? ""
-        }))
-      };
       return data;
     }
   }
@@ -103,7 +71,6 @@ Hooks.once("init", async () => {
     "modules/sfrpg-mech-sheet/templates/tab-details.hbs",
     "modules/sfrpg-mech-sheet/templates/tab-crew.hbs",
     "modules/sfrpg-mech-sheet/templates/tab-systems.hbs",
-    "modules/sfrpg-mech-sheet/templates/mech-component-record.hbs",
     "modules/sfrpg-mech-sheet/templates/tab-weapons.hbs",
     "modules/sfrpg-mech-sheet/templates/tab-failures.hbs",
     "modules/sfrpg-mech-sheet/templates/tab-notes.hbs"
