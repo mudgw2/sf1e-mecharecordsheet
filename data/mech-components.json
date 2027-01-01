@@ -3379,7 +3379,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -3390,11 +3390,22 @@
           "auxiliarySystem": {
             "schemaVersion": 1,
             "prerequisites": [],
-            "passiveEffects": [],
+            "passiveEffects": [
+              {
+                "id": "extra-reloads",
+                "type": "weapon-ammunition",
+                "description": "Each mech weapon can be reloaded two additional times.",
+                "reloadsPerWeapon": 2
+              }
+            ],
             "abilities": [],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -3468,7 +3479,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -3480,10 +3491,40 @@
             "schemaVersion": 1,
             "prerequisites": [],
             "passiveEffects": [],
-            "abilities": [],
+            "abilities": [
+              {
+                "id": "accurate-strikes",
+                "name": "Accurate Strikes",
+                "activation": {
+                  "type": "activated",
+                  "action": "not specified"
+                },
+                "cost": {
+                  "powerPoints": 1
+                },
+                "duration": {
+                  "value": 1,
+                  "unit": "round"
+                },
+                "effects": [
+                  {
+                    "type": "operator-piloting-ranks",
+                    "description": "For calculating the mech's attack bonuses, treat each operator as having Piloting ranks equal to that operator's level."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires operator-level and attack-bonus calculation integration."
+                }
+              }
+            ],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -3557,7 +3598,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -3567,12 +3608,44 @@
           "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
           "auxiliarySystem": {
             "schemaVersion": 1,
-            "prerequisites": [],
+            "prerequisites": [
+              {
+                "type": "auxiliary-system",
+                "componentId": "cargohold0000000",
+                "name": "Cargo Hold"
+              }
+            ],
             "passiveEffects": [],
-            "abilities": [],
+            "abilities": [
+              {
+                "id": "dispatch-hot",
+                "name": "Dispatch Hot",
+                "activation": {
+                  "type": "activated",
+                  "action": "standard"
+                },
+                "cost": {
+                  "powerPoints": 3
+                },
+                "effects": [
+                  {
+                    "type": "launch-stored-vehicle",
+                    "description": "Transfer one operator into a vehicle stored in the Cargo Hold, then launch the vehicle using the race action. The vehicle's pilot need not attempt the Piloting check normally required as part of that race action this turn."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires Cargo Hold storage/vehicle handling and race-action support."
+                }
+              }
+            ],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -3646,7 +3719,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -3656,12 +3729,43 @@
           "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
           "auxiliarySystem": {
             "schemaVersion": 1,
-            "prerequisites": [],
-            "passiveEffects": [],
+            "prerequisites": [
+              {
+                "type": "frame",
+                "frameTag": "transporter",
+                "description": "Requires a transporter frame."
+              }
+            ],
+            "passiveEffects": [
+              {
+                "id": "cargo-storage",
+                "type": "storage-capacity",
+                "description": "Stores one creature, vehicle, or other object no larger than two size categories smaller than the mech.",
+                "maximumStoredContents": 1,
+                "sizeDifference": 2
+              },
+              {
+                "id": "operator-transfer",
+                "type": "operator-movement",
+                "description": "An operator can move between a stored vehicle and the mech's cockpit as a move action.",
+                "action": "move"
+              }
+            ],
             "abilities": [],
-            "usageLimits": [],
+            "usageLimits": [
+              {
+                "id": "cargo-hold-count",
+                "scope": "installed-components",
+                "maximum": 2,
+                "description": "A mech can have no more than two Cargo Hold systems."
+              }
+            ],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -3735,7 +3839,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -3745,12 +3849,86 @@
           "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
           "auxiliarySystem": {
             "schemaVersion": 1,
-            "prerequisites": [],
-            "passiveEffects": [],
-            "abilities": [],
-            "usageLimits": [],
+            "prerequisites": [
+              {
+                "type": "frame",
+                "frameTag": "recon",
+                "description": "Requires a recon frame."
+              }
+            ],
+            "passiveEffects": [
+              {
+                "id": "stealth-capability",
+                "type": "skill-access",
+                "skill": "stealth",
+                "description": "The mech gains the ability to attempt Stealth checks."
+              }
+            ],
+            "abilities": [
+              {
+                "id": "fade",
+                "name": "Fade",
+                "activation": {
+                  "type": "activated",
+                  "action": "full"
+                },
+                "cost": {
+                  "powerPoints": 0
+                },
+                "duration": {
+                  "value": "until-ended-by-harmful-action"
+                },
+                "effects": [
+                  {
+                    "type": "concealment",
+                    "description": "Gain concealment until the mech makes an attack or performs another harmful action."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "If combat begins while Fade is active, the mech begins the encounter with 1 fewer PP (minimum 1). Requires combat-start PP adjustment and harmful-action detection."
+                }
+              },
+              {
+                "id": "cloak",
+                "name": "Cloak",
+                "activation": {
+                  "type": "activated",
+                  "action": "standard"
+                },
+                "cost": {
+                  "powerPoints": 4
+                },
+                "duration": {
+                  "value": 1,
+                  "unit": "round"
+                },
+                "effects": [
+                  {
+                    "type": "invisibility",
+                    "description": "As invisibility; ends if the mech attacks or performs another harmful action."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "The duration can be extended by 1 round each round by spending 1 additional PP."
+                }
+              }
+            ],
+            "usageLimits": [
+              {
+                "id": "cloak-extension",
+                "scope": "per-round",
+                "maximum": "1 PP per additional round",
+                "description": "Spend 1 PP each round to extend Cloak by 1 round."
+              }
+            ],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -3824,7 +4002,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -3835,11 +4013,144 @@
           "auxiliarySystem": {
             "schemaVersion": 1,
             "prerequisites": [],
-            "passiveEffects": [],
-            "abilities": [],
+            "passiveEffects": [
+              {
+                "id": "emp-targeting",
+                "type": "attack-target-defense",
+                "defense": "EAC",
+                "description": "EMP Cannon attacks target EAC."
+              },
+              {
+                "id": "emp-save-dc",
+                "type": "saving-throw-dc",
+                "save": "fortitude",
+                "formula": "12 + floor(mechTier / 2)",
+                "description": "Fortitude save DC for EMP Cannon effects."
+              }
+            ],
+            "abilities": [
+              {
+                "id": "jam-weapon",
+                "name": "Jam Weapon",
+                "activation": {
+                  "type": "activated",
+                  "action": "standard"
+                },
+                "cost": {
+                  "powerPoints": 3
+                },
+                "range": {
+                  "value": 120,
+                  "unit": "feet"
+                },
+                "target": "another mech; optionally one weapon",
+                "attack": {
+                  "type": "ranged",
+                  "defense": "EAC"
+                },
+                "savingThrow": {
+                  "type": "fortitude",
+                  "dc": "12 + floor(mechTier / 2)"
+                },
+                "duration": {
+                  "value": 1,
+                  "unit": "minute"
+                },
+                "effects": [
+                  {
+                    "type": "disable-weapon",
+                    "description": "On a hit, the selected weapon (or a randomly selected weapon without the analog property) becomes nonfunctional. The target can attempt a new Fortitude save at the end of each of its turns to end the effect."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires weapon selection/randomization, attack resolution and repeat saves."
+                }
+              },
+              {
+                "id": "kill-engine",
+                "name": "Kill Engine",
+                "activation": {
+                  "type": "activated",
+                  "action": "standard"
+                },
+                "cost": {
+                  "powerPoints": 4
+                },
+                "range": {
+                  "value": 120,
+                  "unit": "feet"
+                },
+                "target": "another mech; one movement type",
+                "attack": {
+                  "type": "ranged",
+                  "defense": "EAC"
+                },
+                "savingThrow": {
+                  "type": "fortitude",
+                  "dc": "12 + floor(mechTier / 2)"
+                },
+                "duration": {
+                  "value": 1,
+                  "unit": "round"
+                },
+                "effects": [
+                  {
+                    "type": "movement-speed-zero",
+                    "description": "On a hit, reduce the selected movement type's speed to 0 feet. The target can attempt a new Fortitude save as a standard action to end the effect."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires movement-type selection and target action/save tracking."
+                }
+              },
+              {
+                "id": "sabotage-power",
+                "name": "Sabotage Power",
+                "activation": {
+                  "type": "activated",
+                  "action": "standard"
+                },
+                "cost": {
+                  "powerPoints": 3
+                },
+                "range": {
+                  "value": 120,
+                  "unit": "feet"
+                },
+                "target": "another mech; power core",
+                "attack": {
+                  "type": "ranged",
+                  "defense": "EAC"
+                },
+                "savingThrow": {
+                  "type": "fortitude",
+                  "dc": "12 + floor(mechTier / 2)"
+                },
+                "duration": {
+                  "value": 1,
+                  "unit": "round"
+                },
+                "effects": [
+                  {
+                    "type": "power-point-lockout",
+                    "description": "On a hit, the target cannot regain or expend Power Points unless it succeeds at a Fortitude save."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires PP gain/spend lockout and saving throw handling."
+                }
+              }
+            ],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -3913,7 +4224,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -3924,11 +4235,29 @@
           "auxiliarySystem": {
             "schemaVersion": 1,
             "prerequisites": [],
-            "passiveEffects": [],
+            "passiveEffects": [
+              {
+                "id": "operator-entry-exit",
+                "type": "operator-movement",
+                "description": "Allows an operator to enter or exit the mech as a move action.",
+                "action": "move"
+              },
+              {
+                "id": "registered-operator-quick-entry-exit",
+                "type": "operator-movement",
+                "description": "A registered operator can instead spend 1 Resolve Point to enter or exit as a swift action.",
+                "action": "swift",
+                "resolvePoints": 1
+              }
+            ],
             "abilities": [],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -4002,7 +4331,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -4014,10 +4343,44 @@
             "schemaVersion": 1,
             "prerequisites": [],
             "passiveEffects": [],
-            "abilities": [],
-            "usageLimits": [],
+            "abilities": [
+              {
+                "id": "speed-surge",
+                "name": "Speed Surge",
+                "activation": {
+                  "type": "activated",
+                  "action": "not specified"
+                },
+                "cost": {
+                  "powerPoints": 2
+                },
+                "effects": [
+                  {
+                    "type": "additional-movement-action",
+                    "amount": 1,
+                    "description": "Increase by 1 the number of times the mech can use an action to move; this can exceed the normal limit of two movement actions per turn."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "The system can be activated more than once per turn. The source does not specify an action cost for activation."
+                }
+              }
+            ],
+            "usageLimits": [
+              {
+                "id": "speed-surge-per-turn",
+                "scope": "per-turn",
+                "maximum": "unlimited by this system",
+                "description": "This auxiliary system can be used more than once per turn."
+              }
+            ],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -4091,7 +4454,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -4103,10 +4466,42 @@
             "schemaVersion": 1,
             "prerequisites": [],
             "passiveEffects": [],
-            "abilities": [],
+            "abilities": [
+              {
+                "id": "energized-retort",
+                "name": "Energized Retort",
+                "activation": {
+                  "type": "triggered",
+                  "trigger": "The mech takes damage that causes it to lose Shield Points.",
+                  "action": "reaction"
+                },
+                "cost": {
+                  "powerPoints": 2
+                },
+                "duration": {
+                  "value": "until-end-of-mech-next-turn"
+                },
+                "effects": [
+                  {
+                    "type": "bonus-energy-damage",
+                    "description": "Choose one of the mech's weapons that deals energy damage. The next time that weapon deals damage before the end of the mech's next turn, it deals additional damage equal to half the Shield Points lost from the triggering attack.",
+                    "formula": "floor(triggeringShieldPointsLost / 2)",
+                    "consumesOnUse": true
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires damage event hook, weapon eligibility, one-use pending bonus and expiry."
+                }
+              }
+            ],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -4180,7 +4575,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -4191,11 +4586,54 @@
           "auxiliarySystem": {
             "schemaVersion": 1,
             "prerequisites": [],
-            "passiveEffects": [],
-            "abilities": [],
+            "passiveEffects": [
+              {
+                "id": "ignore-difficult-terrain",
+                "type": "terrain",
+                "description": "The mech treats all difficult terrain as normal terrain."
+              }
+            ],
+            "abilities": [
+              {
+                "id": "bulldoze",
+                "name": "Bulldoze",
+                "activation": {
+                  "type": "triggered",
+                  "trigger": "When the mech attempts a bull rush or reposition combat maneuver."
+                },
+                "cost": {
+                  "powerPoints": 2
+                },
+                "effects": [
+                  {
+                    "type": "combat-maneuver-bonus",
+                    "maneuvers": [
+                      "bull-rush",
+                      "reposition"
+                    ],
+                    "value": 2,
+                    "description": "Gain a +2 bonus to the combat maneuver attack roll."
+                  },
+                  {
+                    "type": "bonus-damage-on-success",
+                    "formula": "mechTier + mechStrengthModifier",
+                    "damageType": "unspecified",
+                    "description": "If the combat maneuver succeeds, the target takes damage equal to the mech's tier plus its Strength modifier."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires maneuver trigger integration and post-success damage application."
+                }
+              }
+            ],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -4269,7 +4707,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -4279,12 +4717,38 @@
           "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
           "auxiliarySystem": {
             "schemaVersion": 1,
-            "prerequisites": [],
-            "passiveEffects": [],
+            "prerequisites": [
+              {
+                "type": "frame",
+                "frameTag": "recon",
+                "description": "Requires a recon frame."
+              }
+            ],
+            "passiveEffects": [
+              {
+                "id": "perception-bonus",
+                "type": "skill-bonus",
+                "skill": "perception",
+                "value": 2,
+                "description": "+2 bonus to Perception checks."
+              },
+              {
+                "id": "scan-computers-bonus",
+                "type": "skill-bonus",
+                "skill": "computers",
+                "value": 5,
+                "condition": "when-using-scan-action",
+                "description": "+5 bonus to Computers checks when using the scan action."
+              }
+            ],
             "abilities": [],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -4358,7 +4822,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -4370,10 +4834,62 @@
             "schemaVersion": 1,
             "prerequisites": [],
             "passiveEffects": [],
-            "abilities": [],
+            "abilities": [
+              {
+                "id": "overload-sensors",
+                "name": "Overload Sensors",
+                "activation": {
+                  "type": "activated",
+                  "action": "standard"
+                },
+                "cost": {
+                  "powerPoints": 4
+                },
+                "range": {
+                  "value": 120,
+                  "unit": "feet"
+                },
+                "target": "another mech",
+                "attack": {
+                  "type": "ranged"
+                },
+                "savingThrow": {
+                  "type": "fortitude",
+                  "dc": "12 + floor(mechTier / 2)",
+                  "negates": true
+                },
+                "duration": {
+                  "value": 1,
+                  "unit": "round"
+                },
+                "effects": [
+                  {
+                    "type": "conditions",
+                    "conditions": [
+                      "blinded",
+                      "deafened"
+                    ],
+                    "description": "On a hit, the target is blinded and deafened and loses any blindsense it has. A successful Fortitude save negates the effect."
+                  },
+                  {
+                    "type": "repeat-save",
+                    "action": "standard",
+                    "description": "The target can attempt a new Fortitude save as a standard action to end the effect."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires mech attack resolution, conditions, blindsense suppression and repeat save."
+                }
+              }
+            ],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -4447,7 +4963,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -4457,12 +4973,54 @@
           "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
           "auxiliarySystem": {
             "schemaVersion": 1,
-            "prerequisites": [],
+            "prerequisites": [
+              {
+                "type": "frame",
+                "frameTag": "phase",
+                "description": "Requires a phase frame."
+              }
+            ],
             "passiveEffects": [],
-            "abilities": [],
+            "abilities": [
+              {
+                "id": "phase",
+                "name": "Phase",
+                "activation": {
+                  "type": "activated",
+                  "action": "standard"
+                },
+                "cost": {
+                  "powerPoints": 2,
+                  "additionalPowerPoints": 1
+                },
+                "range": {
+                  "value": 60,
+                  "unit": "feet",
+                  "scaling": {
+                    "perAdditionalPowerPoint": 60,
+                    "unit": "feet"
+                  }
+                },
+                "target": "The mech and its operators; destination point the mech can see",
+                "effects": [
+                  {
+                    "type": "teleport",
+                    "description": "Teleport the mech and its operators to a visible point, as dimension door."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Additional PP beyond the initial 2 each increase range by 60 feet. Requires token movement and dimension door constraints."
+                }
+              }
+            ],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -4536,7 +5094,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -4548,10 +5106,49 @@
             "schemaVersion": 1,
             "prerequisites": [],
             "passiveEffects": [],
-            "abilities": [],
+            "abilities": [
+              {
+                "id": "power-jump",
+                "name": "Power Jump",
+                "activation": {
+                  "type": "activated",
+                  "action": "move",
+                  "timing": "as-part-of-move-action"
+                },
+                "cost": {
+                  "powerPoints": 2
+                },
+                "duration": {
+                  "value": "movement"
+                },
+                "effects": [
+                  {
+                    "type": "temporary-fly-speed",
+                    "speed": 60,
+                    "unit": "feet",
+                    "maneuverability": "average",
+                    "maximumHeight": 30,
+                    "maximumHeightUnit": "feet",
+                    "description": "Gain a fly speed of 60 feet (average) with a maximum height of 30 feet for this movement."
+                  },
+                  {
+                    "type": "landing-requirement",
+                    "description": "The mech must land at the end of the movement, spend additional PP to perform additional Power Jumps before the end of its turn, or fall."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires temporary movement mode and end-of-movement landing/fall validation."
+                }
+              }
+            ],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -4625,7 +5222,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -4637,10 +5234,85 @@
             "schemaVersion": 1,
             "prerequisites": [],
             "passiveEffects": [],
-            "abilities": [],
+            "abilities": [
+              {
+                "id": "energize-weapon",
+                "name": "Energize Weapon",
+                "activation": {
+                  "type": "activated",
+                  "action": "standard-or-full",
+                  "timing": "as-part-of-action-to-attack-with-melee-weapon"
+                },
+                "cost": {
+                  "powerPoints": 2
+                },
+                "duration": {
+                  "value": "until-end-of-mech-turn"
+                },
+                "effects": [
+                  {
+                    "type": "replace-damage-type",
+                    "description": "Choose one of the two energy types selected when this system was purchased. The chosen type must not already be dealt by the weapon. Half the weapon's damage is replaced with the chosen energy type; if it already deals two damage types, replace one of them. This does not change a weapon that targets KAC to targeting EAC.",
+                    "fraction": 0.5
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires installation-time selection of two distinct energy types and per-attack damage-type substitution."
+                }
+              },
+              {
+                "id": "boomerang-strike",
+                "name": "Boomerang Strike",
+                "activation": {
+                  "type": "activated",
+                  "action": "standard",
+                  "timing": "as-part-of-standard-action-to-make-ranged-attack-with-thrown-melee-weapon"
+                },
+                "cost": {
+                  "powerPoints": 2
+                },
+                "duration": {
+                  "value": 1,
+                  "unit": "minute"
+                },
+                "effects": [
+                  {
+                    "type": "weapon-fusion",
+                    "fusion": "returning",
+                    "description": "Apply the returning weapon fusion to a mech weapon used for the attack; cannot be applied to improvised weapons."
+                  }
+                ],
+                "automation": {
+                  "status": "reference-only",
+                  "notes": "Requires thrown melee weapon identification and temporary returning fusion behavior."
+                }
+              }
+            ],
             "usageLimits": [],
-            "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "selections": [
+              {
+                "id": "energy-types",
+                "name": "Weapon Core energy types",
+                "type": "multi-select",
+                "minimum": 2,
+                "maximum": 2,
+                "options": [
+                  "acid",
+                  "cold",
+                  "electricity",
+                  "fire",
+                  "sonic"
+                ],
+                "distinct": true,
+                "selectionTiming": "purchase"
+              }
+            ],
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
@@ -4714,7 +5386,7 @@
           "displayType": "Mech Component",
           "modifiers": {},
           "automationStatus": "reference",
-          "catalogVersion": 6,
+          "catalogVersion": 7,
           "rulesPage": "https://www.aonsrd.com/Mech_Aux.aspx",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [
@@ -4725,11 +5397,25 @@
           "auxiliarySystem": {
             "schemaVersion": 1,
             "prerequisites": [],
-            "passiveEffects": [],
+            "passiveEffects": [
+              {
+                "id": "weapon-storage",
+                "type": "weapon-storage",
+                "description": "Stores upper-limb weapons for later swapping.",
+                "swapAction": "move",
+                "maximumWeapons": 4,
+                "capacityScope": "combined-upper-limb-slots",
+                "descriptionLimit": "The total slot cost of stored upper-limb weapons cannot exceed four upper-limb slots."
+              }
+            ],
             "abilities": [],
             "usageLimits": [],
             "selections": [],
-            "rulesVerificationStatus": "unverified"
+            "rulesVerificationStatus": "verified",
+            "rulesSource": {
+              "title": "Starfinder: Tech Revolution",
+              "pages": "106–108"
+            }
           }
         },
         "mechWeapon": null
