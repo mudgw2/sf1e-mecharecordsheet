@@ -1,6 +1,4 @@
 const MODULE_ID = "sfrpg-mech-sheet";
-const COMPONENT_TYPE = `${MODULE_ID}.mechComponent`;
-
 const COMPONENT_FIELDS = {
   "Frame": [
     ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement","number"],["hardness","Hardness","number"],
@@ -52,10 +50,10 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
 
     async getData(options) {
       const data = await super.getData(options);
-      const stored = foundry.utils.deepClone(
-        this.item.system?.mechComponent ??
-        this.item.flags?.[MODULE_ID]?.mechComponent ?? {}
-      );
+      const systemData = this.item.system?.mechComponent;
+      const legacyData = this.item.flags?.[MODULE_ID]?.mechComponent;
+      const hasStructuredData = Boolean(systemData?.componentId || Object.keys(systemData?.stats ?? {}).length);
+      const stored = foundry.utils.deepClone(hasStructuredData ? systemData : (legacyData ?? systemData ?? {}));
       const category = stored.category || "Frame";
       data.mechComponent = {
         ...stored,
@@ -71,7 +69,8 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         category: group,
         active: group === category,
         fields: fields.map(([path,label,type]) => ({
-          path, label, type, value: getPath(data.mechComponent.stats, path) ?? ""
+          path, label, type, isTextarea: type === "textarea", isNumber: type === "number",
+          value: getPath(data.mechComponent.stats, path) ?? ""
         }))
       }));
       data.cssClass = `${data.cssClass || ""} mech-component-item-sheet`.trim();
@@ -97,6 +96,14 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       component.stats ??= {};
       component.modifiers ??= {};
       component.rules ??= {};
+      for (const [path, , type] of Object.values(COMPONENT_FIELDS).flat()) {
+        if (type !== "number") continue;
+        const value = getPath(component.stats, path);
+        if (value === "" || value === null || value === undefined) continue;
+        const numeric = Number(value);
+        if (!Number.isFinite(numeric)) throw new Error(`Invalid numeric component statistic: ${path}`);
+        foundry.utils.setProperty(component.stats, path, numeric);
+      }
       expanded.system ??= {};
       expanded.system.mechComponent = component;
 
