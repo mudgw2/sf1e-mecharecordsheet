@@ -27,7 +27,8 @@ const clampLevel = value => Math.max(1, Math.min(20, Math.floor(Number(value) ||
 
 export function getMechWeaponDamage(weaponStats = {}, weaponReference = {}, mechTier = 1, strengthModifier = 0) {
   const tier = clampLevel(mechTier);
-  const level = clampLevel(weaponReference.weaponLevel ?? weaponStats.weaponLevel ?? weaponStats.level ?? tier);
+  const level = [weaponReference.weaponLevel, weaponStats.weaponLevel, weaponStats.level]
+    .map(Number).find(value => Number.isInteger(value) && value >= 1 && value <= 20) ?? tier;
   const categoryValue = String(weaponStats.damageCategory ?? weaponStats.damage ?? "medium").trim().toLowerCase();
   const category = ["low", "medium", "high", "extreme"].includes(categoryValue) ? categoryValue : "medium";
   const weaponType = String(weaponStats.weaponType ?? weaponStats.type ?? "ranged").toLowerCase();
