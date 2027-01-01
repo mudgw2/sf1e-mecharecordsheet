@@ -150,13 +150,21 @@ export async function prepareMechData(sheetInstance, options) {
   const tier = Math.max(1, Math.min(20, Math.floor(Number(data.mech.tier) || 1)));
   const strengthModifier = Number(data.mech.strMod) || 0;
   const upperLimbItems = installedComponentItems.filter(item => String(getMechComponent(item)?.category ?? '').toLowerCase() === 'upper limb');
-  const upperLimbAttackBonus = upperLimbItems.reduce((total, item) => {
-    const stats = getMechComponent(item)?.stats ?? {};
-    return total + (Number(stats.attackBonus) || 0) + (Number(stats.meleeAttackBonus) || 0) + (Number(stats.rangedAttackBonus) || 0);
-  }, 0);
-  // This is the mech's chassis/limb base only. The firing operator's BAB or
-  // Piloting ranks are applied at roll time for the individual weapon.
-  const mechBaseAttack = (tierAttackBonus[tier] ?? 8) + upperLimbAttackBonus;
+  const upperLimbAttackBonusFor = (item, attackType) => {
+    const component = getMechComponent(item) ?? {};
+    const stats = component.stats ?? {};
+    const structured = Number(stats.attackBonuses?.[attackType]);
+    const legacy = Number(stats[attackType === "melee" ? "meleeAttackBonus" : "rangedAttackBonus"] ?? stats.attackBonus);
+    let bonus = Number.isFinite(structured) ? structured : (Number.isFinite(legacy) ? legacy : 0);
+    const choice = item.flags?.["sfrpg-mech-sheet"]?.installation?.choices?.attackFocus;
+    if (choice === attackType) bonus += Number(component.choices?.attackFocus?.bonus) || 0;
+    return bonus;
+  };
+  const upperLimbAttackBonuses = {
+    melee: upperLimbItems.reduce((sum, item) => sum + upperLimbAttackBonusFor(item, "melee"), 0),
+    ranged: upperLimbItems.reduce((sum, item) => sum + upperLimbAttackBonusFor(item, "ranged"), 0)
+  };
+  // The operator's BAB or Piloting ranks are applied at roll time for each weapon.
 
 
   // Keep the native Starfinder Item modifier in sync with the Mecha tier. The
@@ -286,7 +294,11 @@ export async function prepareMechData(sheetInstance, options) {
   const calculatedKAC = frameItem ? tierBaseAC + frameNumber('KAC') + numericStat(lowerItems, 'KAC') + numericStat(upperItems, 'KAC') + defenseBonuses.kac : null;
   const calculatedFort = frameItem ? tierBaseSave + frameNumber('Fort') + numericStat(lowerItems, 'Fort') + defenseBonuses.fort : null;
   const calculatedReflex = frameItem ? tierBaseSave + frameNumber('Ref') + numericStat(lowerItems, 'Ref') + defenseBonuses.reflex : null;
-  const calculatedStrengthModifier = frameItem ? tierStrengthModifier + frameNumber('Strength') : null;
+  const upperLimbStrengthBonus = upperItems.reduce((sum, item) => {
+    const value = Number(foundry.utils.getProperty(getMechComponent(item), "modifiers.abilityScores.strength"));
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
+  const calculatedStrengthModifier = frameItem ? tierStrengthModifier + frameNumber('Strength') + upperLimbStrengthBonus : null;
 
   // Lower-limb speed modifiers affect the frame's primary movement speed.
   // Fleet upgrades add their listed bonus to every movement mode.
@@ -313,10 +325,26 @@ export async function prepareMechData(sheetInstance, options) {
   if (movement.has('land')) movement.get('land').value += lowerSpeedBonus;
   else if (lowerSpeedBonus) movement.set('land', { value: lowerSpeedBonus, detail: '' });
 
-  // Some lower-limb options provide an additional movement mode rather than a
-  // simple land-speed adjustment (for example, a hoverpad's limited flight).
+  // Additional movement modes are structured on the component. Retain the
+  // legacy text parser for existing actor-owned copies created before this schema.
   for (const item of lowerItems) {
-    const other = String(getMechComponent(item)?.stats?.otherMovement ?? '');
+    const stats = getMechComponent(item)?.stats ?? {};
+    const modes = Array.isArray(stats.movementModes) ? stats.movementModes : [];
+    for (const entry of modes) {
+      const mode = String(entry?.mode ?? "").toLowerCase();
+      const amount = Number(entry?.speed);
+      if (!["fly", "swim", "burrow", "climb"].includes(mode) || !Number.isFinite(amount)) continue;
+      const details = [
+        entry.maneuverability ? String(entry.maneuverability) + " maneuverability" : "",
+        Number.isFinite(Number(entry.maximumElevation)) ? "maximum elevation " + entry.maximumElevation + " ft." : ""
+      ].filter(Boolean).join("; ");
+      const current = movement.get(mode) ?? { value: 0, detail: details };
+      current.value += amount;
+      if (!current.detail && details) current.detail = details;
+      movement.set(mode, current);
+    }
+    if (modes.length) continue;
+    const other = String(stats.otherMovement ?? "");
     const match = other.match(/\b(fly|swim|burrow|climb)\s*([+−-]?\s*\d+(?:\.\d+)?)\s*ft\.?([^;]*)/i);
     if (!match) continue;
     const mode = match[1].toLowerCase();
@@ -580,9 +608,11 @@ export async function prepareMechData(sheetInstance, options) {
         { value: "bab", label: "BAB", selected: attackStatistic === "bab" },
         { value: "piloting", label: "Piloting", selected: attackStatistic === "piloting" }
       ];
+      const weaponKind = String(mechWeaponStats.weaponType ?? mechWeaponStats.type ?? "ranged").toLowerCase();
+      const attackType = weaponKind.includes("melee") ? "melee" : "ranged";
       const previewBonus = selectedStatistic === null || selectedStatistic === undefined || !Number.isFinite(Number(selectedStatistic))
         ? null
-        : (tierAttackBonus[tier] ?? 8) + upperLimbAttackBonus + Number(selectedStatistic);
+        : (tierAttackBonus[tier] ?? 8) + upperLimbAttackBonuses[attackType] + Number(selectedStatistic);
       wObj.attackBonusDisplay = previewBonus === null ? "-" : `${previewBonus >= 0 ? "+" : ""}${previewBonus}`;
     } else {
       wObj.attackBonusDisplay = weapon.system?.attackBonus ?? "—";
