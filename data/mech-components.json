@@ -2692,8 +2692,8 @@
             "upperLimbSlots": 2,
             "cost": "1 × tier",
             "attackBonuses": {
-              "melee": 1,
-              "ranged": 1
+              "melee": 0,
+              "ranged": 0
             }
           },
           "kind": "component",
