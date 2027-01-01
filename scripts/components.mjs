@@ -205,7 +205,7 @@ export function validateMechWeaponInstallation(actorItems = [], weapon, installL
   if (!locationConfig) return { valid: false, reason: "Choose a valid installation location." };
 
   const allowedRaw = stats.allowedSlotLocations ?? stats.slotTypes ?? stats.slotType ?? "";
-  const allowed = (Array.isArray(allowedRaw) ? allowedRaw : String(allowedRaw).split(/\\s+or\\s+|[,;]/))
+  const allowed = (Array.isArray(allowedRaw) ? allowedRaw : String(allowedRaw).split(/\s+or\s+|[,;]/))
     .map(normalizeMechComponentCategory).filter(Boolean);
   if (!allowed.includes(location)) {
     return { valid: false, reason: `${weapon?.name ?? "This weapon"} is not permitted in the ${locationConfig.label.toLowerCase()} location.` };
