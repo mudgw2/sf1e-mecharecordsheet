@@ -82,6 +82,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         active: group === category,
         fields: fields.map(([path,label,type]) => ({
           path, label, type, isTextarea: type === "textarea", isNumber: type === "number",
+          disabled: group !== category,
           value: getPath(data.mechComponent.stats, path) ?? ""
         }))
       }));
@@ -97,6 +98,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         html.find("[data-component-category]").each((_, element) => {
           const active = element.dataset.componentCategory === category;
           element.hidden = !active;
+          element.querySelectorAll("input, textarea").forEach(control => { control.disabled = !active; });
         });
       });
     }
@@ -125,6 +127,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
           throw error;
         }
         delete formData.mechComponentDetailsJson;
+        delete expanded.mechComponentDetailsJson;
       }
       component.schemaVersion = 1;
       component.stats ??= {};
