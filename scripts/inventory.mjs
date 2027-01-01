@@ -1,6 +1,7 @@
 import { logAction } from "./actions.mjs";
 import { getMechComponent, getMechComponentForInstallation, validateMechComponentInstallation, validateMechAuxiliaryCapacity, validateMechWeaponInstallation, isInstalledMechComponent, normalizeMechComponentCategory, synchronizeNativeComponentModifier } from "./components.mjs";
 import { openMechWeaponSheet } from "./mech-weapon-sheet.mjs";
+import { getMechWeaponDamage } from "./mech-weapon-damage.mjs";
 
 export async function handleDropItem(sheet, event, data) {
   if (!sheet.actor.isOwner || !data) return false;
@@ -237,18 +238,6 @@ export async function handleReloadOrUnload(sheet, event) {
   sheet.render(true);
 }
 
-const MECH_WEAPON_DAMAGE = {
-  1:{low:'1d4',medium:'1d6',high:'1d10',extreme:'1d12'},2:{low:'1d6',medium:'1d8',high:'2d6',extreme:'2d8'},
-  3:{low:'2d4',medium:'2d6',high:'2d8',extreme:'2d10'},4:{low:'2d6',medium:'2d8',high:'2d10',extreme:'2d12'},
-  5:{low:'3d4',medium:'3d6',high:'3d8',extreme:'3d10'},6:{low:'3d6',medium:'3d8',high:'3d10',extreme:'3d12'},
-  7:{low:'5d4',medium:'4d6',high:'4d8',extreme:'4d10'},8:{low:'6d4',medium:'5d6',high:'4d10',extreme:'4d12'},
-  9:{low:'7d4',medium:'4d8',high:'5d8',extreme:'5d10'},10:{low:'8d4',medium:'6d6',high:'5d10',extreme:'5d12'},
-  11:{low:'9d4',medium:'6d8',high:'6d10',extreme:'6d12'},12:{low:'10d4',medium:'9d6',high:'7d10',extreme:'7d12'},
-  13:{low:'11d4',medium:'10d6',high:'8d10',extreme:'8d12'},14:{low:'12d4',medium:'9d8',high:'9d10',extreme:'9d12'},
-  15:{low:'10d6',medium:'10d8',high:'10d10',extreme:'10d12'},16:{low:'11d6',medium:'11d8',high:'11d10',extreme:'11d12'},
-  17:{low:'12d6',medium:'12d8',high:'12d10',extreme:'12d12'},18:{low:'13d6',medium:'13d8',high:'13d10',extreme:'13d12'},
-  19:{low:'14d6',medium:'14d8',high:'14d10',extreme:'14d12'},20:{low:'15d6',medium:'15d8',high:'15d10',extreme:'15d12'}
-};
 const MECH_TIER_ATTACK = {1:8,2:8,3:8,4:8,5:9,6:9,7:9,8:9,9:9,10:10,11:10,12:10,13:10,14:10,15:11,16:11,17:11,18:11,19:11,20:12};
 
 function getMechWeaponStats(item) {
@@ -264,9 +253,9 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
   const reference = item.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
   const mech = actor.getFlag("sfrpg-mech-sheet", "mechData") ?? {};
   const tier = Math.max(1, Math.min(20, Math.floor(Number(mech.tier) || 1)));
-  const level = Math.max(1, Math.min(20, Math.floor(Number(reference.weaponLevel ?? stats.weaponLevel ?? stats.level ?? tier) || tier)));
-  const kind = String(stats.weaponType ?? stats.type ?? "ranged").toLowerCase();
-  const melee = kind.includes("melee");
+  const damageProfile = getMechWeaponDamage(stats, reference, tier, effectiveStrengthModifier ?? mech.strMod);
+  const level = damageProfile.level;
+  const melee = damageProfile.melee;
   const attackType = melee ? "melee" : "ranged";
   const upperLimbs = [...actor.items].filter(entry => String(getMechComponent(entry)?.category ?? "").toLowerCase() === "upper limb");
   const limbBonus = upperLimbs.reduce((sum, entry) => {
@@ -294,16 +283,9 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
   // Starfinder's native roll adds an ability modifier; offset it so the final
   // total remains the mech calculation and never includes operator abilities.
   item.updateSource({"system.attackBonus": mechAttack - abilityMod, "system.ability": ability});
-  if (isDamage) {
-    const category = String(stats.damageCategory ?? stats.damage ?? "").toLowerCase();
-    const dice = MECH_WEAPON_DAMAGE[level]?.[category];
-    if (dice) {
-      const strength = melee ? (Number(effectiveStrengthModifier ?? mech.strMod) || 0) : 0;
-      const bonus = tier + strength;
-      const formula = `${dice}${bonus >= 0 ? " + " : " - "}${Math.abs(bonus)}`;
-      const types = prior.damageParts[0]?.types ?? {};
-      item.updateSource({"system.damage.parts": [{name: "Mech weapon damage", formula, group: null, isPrimarySection: false, types: foundry.utils.deepClone(types)}]});
-    }
+  if (isDamage && damageProfile.formula) {
+    const types = prior.damageParts[0]?.types ?? {};
+    item.updateSource({"system.damage.parts": [{name: "Mech weapon damage", formula: damageProfile.formula, group: null, isPrimarySection: false, types: foundry.utils.deepClone(types)}]});
   }
   return () => item.updateSource({"system.attackBonus": prior.attackBonus, "system.ability": prior.ability, "system.damage.parts": prior.damageParts});
 }
