@@ -399,10 +399,13 @@ function escapeHtml(value) {
   })[character]);
 }
 
-async function addMechWeaponReference(sheet, sourceItem) {
+async function addMechWeaponReference(sheet, sourceItem, openEditor = true) {
   const source = sourceItem.toObject();
   delete source._id;
+  const priorReference = source.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
   foundry.utils.setProperty(source, "flags.sfrpg-mech-sheet.weaponReference", {
+    ...priorReference,
+    sourceUuid: sourceItem.uuid,
     sourceComponentId: sourceItem.id,
     sourcePack: sourceItem.pack ?? null,
     addedAt: new Date().toISOString()
@@ -415,6 +418,7 @@ async function addMechWeaponReference(sheet, sourceItem) {
   }
   await logAction(sheet.actor, `Added Mech weapon: ${added.name}`);
   ui.notifications.info(`${added.name} added to mounted weapons.`);
+  if (openEditor) openMechWeaponSheet(added);
   return sheet.render(false);
 }
 
@@ -461,104 +465,14 @@ export async function handleAddWeapon(sheet, event) {
   event?.stopPropagation?.();
   if (!sheet.actor.isOwner) return false;
   try {
-    // Preserve the existing native Starfinder Weapon creation workflow.
-    const masterItem = await Item.implementation.createDialog({}, {}, { types: ["weapon"] });
-    if (!masterItem) return false;
-
-    // Collect Mecha-specific values separately; the native weapon sheet and its
-    // Details/Modifiers tabs remain untouched.
-    const DialogV2 = foundry.applications?.api?.DialogV2;
-    if (!DialogV2?.input) throw new Error("Foundry DialogV2 is unavailable.");
-    const result = await DialogV2.input({
-      window: { title: `Mech Weapon Statistics: ${masterItem.name}`, resizable: true },
-      position: { width: 680 },
-      content: `<form class="mech-new-weapon-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:start">
-        <div class="form-group"><label>Type</label><select name="type" required><option value="melee">Melee</option><option value="ranged" selected>Ranged</option></select></div>
-        <div class="form-group"><label>Range</label><input name="range" type="text" value="100 ft." placeholder="e.g. 100 ft."></div>
-        <div class="form-group"><label>Damage category</label><select name="damageCategory"><option>low</option><option>medium</option><option value="high" selected>high</option><option>extreme</option></select></div>
-        <div class="form-group"><label>Damage type</label><select name="damageType"><option value="A">Acid (A)</option><option value="B">Bludgeoning (B)</option><option value="C">Cold (C)</option><option value="E" selected>Electricity (E)</option><option value="F">Fire (F)</option><option value="P">Piercing (P)</option><option value="S">Slashing (S)</option><option value="So">Sonic (So)</option><option value="E&F">Electricity and fire (E&amp;F)</option></select></div>
-        <div class="form-group"><label>Slot count</label><input name="slotCount" type="number" min="1" max="4" step="1" value="1" required></div>
-        <div class="form-group"><label>Allowed slot locations</label><select name="allowedSlotLocations" multiple size="3" required><option value="frame" selected>Frame</option><option value="upper limb">Upper limb</option><option value="lower limb">Lower limb</option></select><small>Select all allowed locations.</small></div>
-        <div class="form-group"><label>Capacity</label><input name="capacity" type="number" min="0" step="1" value="10"></div>
-        <div class="form-group"><label>Cost (as written)</label><input name="cost" type="text" value="4 × tier"></div>
-        <div class="form-group"><label>MP cost per tier</label><input name="mpCostPerTier" type="number" min="0" step="0.1" value="2.0" required></div>
-        <div class="form-group"><label>Special properties</label><input name="special" type="text" placeholder="Optional"></div>
-      </form>`,
-      ok: { label: "Save Statistics" }, rejectClose: false
-    });
-    if (!result) {
-      ui.notifications.info("Weapon created; Mech statistics were left at their defaults.");
-    }
-
-    const values = result || {
-      type: "ranged", range: "100 ft.", damageCategory: "high", damageType: "E",
-      slotCount: 1, allowedSlotLocations: ["frame"], capacity: 10,
-      cost: "4 × tier", mpCostPerTier: 2, special: ""
-    };
-    const selectedLocations = Array.isArray(values.allowedSlotLocations)
-      ? values.allowedSlotLocations : (values.allowedSlotLocations ? [values.allowedSlotLocations] : []);
-    const allowedSlotLocations = [...new Set(selectedLocations.map(v => String(v).toLowerCase()))]
-      .filter(v => ["frame", "upper limb", "lower limb"].includes(v));
-    const slotCount = Number(values.slotCount);
-    const capacity = values.capacity === "" || values.capacity == null ? null : Number(values.capacity);
-    const mpCostPerTier = Number(values.mpCostPerTier);
-    if (!allowedSlotLocations.length || !Number.isInteger(slotCount) || slotCount < 1 || slotCount > 4 ||
-        (capacity !== null && (!Number.isInteger(capacity) || capacity < 0)) || !Number.isFinite(mpCostPerTier) || mpCostPerTier < 0) {
-      ui.notifications.warn("Invalid Mech weapon statistics. The weapon was created with default statistics.");
-      allowedSlotLocations.splice(0, allowedSlotLocations.length, "frame");
-    }
-    const safeRange = String(values.range ?? "").trim();
-    const safeCost = String(values.cost ?? "").trim();
-    const safeType = ["melee", "ranged"].includes(values.type) ? values.type : "ranged";
-    const safeDamage = ["low", "medium", "high", "extreme"].includes(values.damageCategory) ? values.damageCategory : "high";
-    const safeDamageType = String(values.damageType ?? "E");
-    const safeSlotCount = Number.isInteger(slotCount) && slotCount >= 1 && slotCount <= 4 ? slotCount : 1;
-    const safeCapacity = capacity !== null && Number.isInteger(capacity) && capacity >= 0 ? capacity : 10;
-    const safeMpCost = Number.isFinite(mpCostPerTier) && mpCostPerTier >= 0 ? mpCostPerTier : 2;
-    const slotText = `${safeSlotCount} (${allowedSlotLocations.join(", ")})`;
-    const stats = {
-      type: safeType, range: safeRange, damage: safeDamage, damageCategory: safeDamage,
-      damageType: safeDamageType, slots: slotText, capacity: safeCapacity, cost: safeCost,
-      slotCount: safeSlotCount, allowedSlotLocations, weaponType: safeType,
-      mpCostPerTier: safeMpCost, special: String(values.special ?? "").trim()
-    };
-    const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const description = [
-      '<p>Mech weapon reference. Damage is expressed by mech weapon damage category and is resolved using mech tier and the applicable weapon rules, not as a fixed ordinary Starfinder weapon formula.</p>',
-      '<p><strong>Category:</strong> Weapon &nbsp; <strong>Source:</strong> Mechageddon!</p>',
-      '<table style="width:100%;border-collapse:collapse"><caption style="text-align:left;font-weight:bold;padding:4px 0">Component Statistics</caption>',
-      ...Object.entries({ type: stats.type, range: stats.range, damage: stats.damage, damageType: stats.damageType,
-        slots: stats.slots, capacity: stats.capacity ?? "—", cost: stats.cost, slotCount: stats.slotCount,
-        allowedSlotLocations: JSON.stringify(stats.allowedSlotLocations), weaponType: stats.weaponType,
-        damageCategory: stats.damageCategory, mpCostPerTier: stats.mpCostPerTier, special: stats.special || "—" })
-        .map(([label, value]) => `<tr><th style="text-align:left;padding:3px 8px 3px 0;vertical-align:top">${escape(label)}</th><td style="padding:3px 0">${escape(value)}</td></tr>`),
-      '</table>',
-      '<p><em>Mech-specific statistics are recorded in this item’s module data for future sheet calculations. This remains a native Starfinder weapon item.</em></p>'
-    ].join("");
-    await masterItem.update({
-      "system.description.value": description,
-      "flags.sfrpg-mech-sheet.weaponReference.mechStats": stats
-    });
-
-    const source = masterItem.toObject();
-    delete source._id;
-    foundry.utils.setProperty(source, "flags.sfrpg-mech-sheet.weaponReference", {
-      ...(source.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {}),
-      sourceUuid: masterItem.uuid, sourceItemId: masterItem.id,
-      sourcePack: masterItem.pack ?? null, addedAt: new Date().toISOString(), mechStats: stats
-    });
-    const created = await sheet.actor.createEmbeddedDocuments("Item", [source]);
-    if (!created?.[0]) {
-      ui.notifications.error(`${masterItem.name} was created in Items, but could not be added to the Mecha sheet.`);
-      return false;
-    }
-    await logAction(sheet.actor, `Added weapon reference: ${created[0].name}`);
-    ui.notifications.info(`${masterItem.name} was created in Items and added to the Mecha sheet.`);
-    await sheet.render(false);
-    return true;
+    // Use Starfinder's native item creation dialog for the base weapon record,
+    // then edit the actor-owned Mecha copy in the dedicated Mecha weapon sheet.
+    const sourceItem = await Item.implementation.createDialog({}, {}, { types: ["weapon"] });
+    if (!sourceItem) return false;
+    return await addMechWeaponReference(sheet, sourceItem, true);
   } catch (error) {
-    console.error("SFRPG Mech Sheet | Could not create and add native weapon.", error);
-    ui.notifications.error("Could not create the Starfinder weapon or add it to the Mecha sheet. See the console for details.");
+    console.error("SFRPG Mech Sheet | Could not create and add Mech weapon.", error);
+    ui.notifications.error("Could not create the Mecha weapon. See the console for details.");
     return false;
   }
 }
