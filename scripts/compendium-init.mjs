@@ -157,6 +157,15 @@ Hooks.once("ready", async () => {
       if (!current) throw new Error(`Could not load existing catalogue record ${source._id}.`);
       const preserved = current.toObject();
       const canonicalComponent = source.flags[MODULE_ID].mechComponent;
+      const storedComponent = current.flags?.[MODULE_ID]?.mechComponent;
+
+      // Never downgrade a record written by a newer catalogue migration.
+      // A stale module script or cached catalogue may run after a newer version
+      // has already updated the world compendium.
+      if (Number(storedComponent?.catalogVersion) > Number(canonicalComponent.catalogVersion)) {
+        continue;
+      }
+
       const flags = mergeCanonicalFlags(preserved.flags, source);
 
       if (current.type !== source.type) {
@@ -215,8 +224,10 @@ Hooks.once("ready", async () => {
     for (const source of catalogue) {
       const item = await pack.getDocument(source._id);
       const canonicalComponent = source.flags[MODULE_ID].mechComponent;
-      if (!item || item.type !== source.type ||
-          !componentMatches(item.flags?.[MODULE_ID]?.mechComponent, canonicalComponent)) {
+      const storedComponent = item?.flags?.[MODULE_ID]?.mechComponent;
+      const newerCatalogueRecord = Number(storedComponent?.catalogVersion) > Number(canonicalComponent.catalogVersion);
+      if (!item || (!newerCatalogueRecord && (item.type !== source.type ||
+          !componentMatches(storedComponent, canonicalComponent)))) {
         throw new Error(`Post-migration verification failed for ${source.name} (${source._id}).`);
       }
     }
