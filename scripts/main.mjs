@@ -1,6 +1,7 @@
 ﻿import { createMechSheetClass } from "./mech-sheet.mjs";
 import { processMechHpChange } from "./actions.mjs";
 import { registerMechComponentDataModel } from "./mech-component-model.mjs";
+import { createMechComponentItemSheetClass } from "./mech-component-sheet.mjs";
 import { registerActorComponentSync } from "./actor-component-sync.mjs";
 
 const mechHpBeforeUpdate = new Map();
@@ -9,34 +10,20 @@ Hooks.once("init", async () => {
   registerMechComponentDataModel();
   Hooks.once("ready", registerActorComponentSync);
 
-  // Give dedicated Mech Component Items the native Goods editor.
-  // The native sheet derives its template from Item.type, so override
-  // that path without changing the Starfinder system or ordinary Goods.
+  // Dedicated Mecha Component sheet; retain the native Goods-derived base model
+  // for compatibility while storing all Mecha-specific statistics in its own schema.
   const NativeItemSheet = game.sfrpg?.applications?.ItemSheetSFRPG;
   if (!NativeItemSheet) {
     throw new Error("SFRPG Mech Sheet | Native Starfinder Item sheet is unavailable.");
   }
-
-  class MechComponentItemSheet extends NativeItemSheet {
-    get template() {
-      return "systems/sfrpg/templates/items/goods.hbs";
-    }
-
-    async getData(options) {
-      const data = await super.getData(options);
-      data.cssClass = `${data.cssClass || ""} mech-component-item-sheet`.trim();
-      data.itemType = "Mech Component";
-      return data;
-    }
-  }
-
+  const MechComponentItemSheet = createMechComponentItemSheetClass(NativeItemSheet);
   foundry.documents.collections.Items.registerSheet(
     "sfrpg-mech-sheet",
     MechComponentItemSheet,
     {
       types: ["sfrpg-mech-sheet.mechComponent"],
       makeDefault: true,
-      label: "Mech Component"
+      label: "Mecha Component"
     }
   );
   Hooks.on("preUpdateActor", (actor, changes) => {
