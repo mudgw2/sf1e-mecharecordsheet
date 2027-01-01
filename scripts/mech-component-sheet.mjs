@@ -1,0 +1,125 @@
+const MODULE_ID = "sfrpg-mech-sheet";
+const COMPONENT_TYPE = `${MODULE_ID}.mechComponent`;
+
+const COMPONENT_FIELDS = {
+  "Frame": [
+    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement","number"],["hardness","Hardness","number"],
+    ["EAC","EAC","number"],["KAC","KAC","number"],["Fort","Fortitude","number"],["Ref","Reflex","number"],
+    ["speed","Speed","text"],["Strength","Strength","number"],["frameSlots","Frame Weapon Slots","number"],
+    ["auxSlots","Auxiliary Slots","number"],["operators","Operators","text"],["size","Size","text"],["cost","Cost","text"]
+  ],
+  "Lower Limb": [
+    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement","number"],["EAC","EAC","number"],
+    ["KAC","KAC","number"],["Fort","Fortitude","number"],["Ref","Reflex","number"],
+    ["lowerLimbSlots","Lower Limb Weapon Slots","number"],["speedModifier","Speed Modifier","text"],
+    ["otherMovement","Other Movement","text"],["movementModes","Movement Modes","text"],
+    ["ability","Ability","textarea"],["special","Special","textarea"],["cost","Cost","text"]
+  ],
+  "Upper Limb": [
+    ["hpAdvancement","HP Advancement","number"],["EAC","EAC","number"],["KAC","KAC","number"],
+    ["upperLimbSlots","Upper Limb Weapon Slots","number"],["attackBonuses.melee","Melee Attack Bonus","number"],
+    ["attackBonuses.ranged","Ranged Attack Bonus","number"],["ability","Ability","textarea"],
+    ["special","Special","textarea"],["cost","Cost","text"]
+  ],
+  "Upgrade": [
+    ["effect","Effect","textarea"],["scalingCost","Scaling Cost","textarea"],["cost","Cost","text"],["costPerTier","Cost per Tier","number"]
+  ],
+  "Auxiliary System": [
+    ["rulesStatus","Rules Status","textarea"]
+  ],
+  "Power Core": [
+    ["rate","Rate","number"],["initialPP","Initial PP","number"],["maximumPP","Maximum PP","number"],
+    ["costPerTier","Cost per Tier","number"],["cost","Cost","text"]
+  ],
+  "Power Core Template": [
+    ["prerequisite","Prerequisite","text"],["rate","Rate","text"],["initial","Initial","text"],
+    ["maximum","Maximum","text"],["cost","Cost","text"]
+  ]
+};
+
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+);
+const getPath = (object, path) => path.split(".").reduce((value, key) => value?.[key], object);
+
+export function createMechComponentItemSheetClass(NativeItemSheet) {
+  if (!NativeItemSheet) throw new Error("SFRPG Mech Sheet | Native Starfinder Item sheet is unavailable.");
+
+  return class MechComponentItemSheet extends NativeItemSheet {
+    get template() {
+      return "modules/sfrpg-mech-sheet/templates/mech-component-sheet.hbs";
+    }
+
+    async getData(options) {
+      const data = await super.getData(options);
+      const stored = foundry.utils.deepClone(
+        this.item.system?.mechComponent ??
+        this.item.flags?.[MODULE_ID]?.mechComponent ?? {}
+      );
+      const category = stored.category || "Frame";
+      data.mechComponent = {
+        ...stored,
+        category,
+        source: stored.source ?? this.item.system?.source ?? "",
+        summary: stored.summary ?? "",
+        stats: stored.stats ?? {}
+      };
+      data.componentCategories = Object.keys(COMPONENT_FIELDS).map(value => ({
+        value, label: value, selected: value === category
+      }));
+      data.componentGroups = Object.entries(COMPONENT_FIELDS).map(([group, fields]) => ({
+        category: group,
+        active: group === category,
+        fields: fields.map(([path,label,type]) => ({
+          path, label, type, value: getPath(data.mechComponent.stats, path) ?? ""
+        }))
+      }));
+      data.cssClass = `${data.cssClass || ""} mech-component-item-sheet`.trim();
+      data.itemType = "Mecha Component";
+      return data;
+    }
+
+    activateListeners(html) {
+      super.activateListeners(html);
+      html.find("[name='system.mechComponent.category']").on("change", event => {
+        const category = event.currentTarget.value;
+        html.find("[data-component-category]").each((_, element) => {
+          const active = element.dataset.componentCategory === category;
+          element.hidden = !active;
+        });
+      });
+    }
+
+    async _updateObject(event, formData) {
+      const expanded = foundry.utils.expandObject(formData);
+      const component = expanded.system?.mechComponent ?? {};
+      component.schemaVersion = 1;
+      component.stats ??= {};
+      component.modifiers ??= {};
+      component.rules ??= {};
+      expanded.system ??= {};
+      expanded.system.mechComponent = component;
+
+      // Mirror structured data to the established flag path until all actor-side
+      // readers have been migrated to system.mechComponent.
+      const existing = foundry.utils.deepClone(this.item.flags?.[MODULE_ID]?.mechComponent ?? {});
+      const mirrored = {
+        ...existing,
+        ...component,
+        stats: component.stats,
+        modifiers: component.modifiers,
+        category: component.category,
+        source: component.source,
+        summary: component.summary,
+        componentId: component.componentId || existing.componentId || `custom-${this.item.id}`,
+        componentType: "mech-component",
+        schemaVersion: 2
+      };
+      await this.item.update({
+        ...expanded,
+        name: String(expanded.name ?? this.item.name).trim(),
+        [`flags.${MODULE_ID}.mechComponent`]: mirrored
+      });
+    }
+  };
+}
