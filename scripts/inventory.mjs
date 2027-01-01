@@ -267,10 +267,17 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic)
   const level = Math.max(1, Math.min(20, Math.floor(Number(reference.weaponLevel ?? stats.weaponLevel ?? stats.level ?? tier) || tier)));
   const kind = String(stats.weaponType ?? stats.type ?? "ranged").toLowerCase();
   const melee = kind.includes("melee");
+  const attackType = melee ? "melee" : "ranged";
   const upperLimbs = [...actor.items].filter(entry => String(getMechComponent(entry)?.category ?? "").toLowerCase() === "upper limb");
   const limbBonus = upperLimbs.reduce((sum, entry) => {
-    const limb = getMechComponent(entry)?.stats ?? {};
-    return sum + (Number(limb.attackBonus) || 0) + (Number(limb.meleeAttackBonus) || 0) + (Number(limb.rangedAttackBonus) || 0);
+    const component = getMechComponent(entry) ?? {};
+    const limb = component.stats ?? {};
+    const structured = Number(limb.attackBonuses?.[attackType]);
+    const legacy = Number(limb[attackType === "melee" ? "meleeAttackBonus" : "rangedAttackBonus"] ?? limb.attackBonus);
+    let bonus = Number.isFinite(structured) ? structured : (Number.isFinite(legacy) ? legacy : 0);
+    const choice = entry.flags?.["sfrpg-mech-sheet"]?.installation?.choices?.attackFocus;
+    if (choice === attackType) bonus += Number(component.choices?.attackFocus?.bonus) || 0;
+    return sum + bonus;
   }, 0);
   const operatorBonus = isDamage ? 0 : (attackStatistic === "piloting" ? Number(operator?.stats?.pilotingRanks) : Number(operator?.stats?.bab));
   if (!isDamage && !Number.isFinite(operatorBonus)) return null;
