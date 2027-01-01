@@ -298,5 +298,195 @@ export function registerActorComponentSync() {
     return result;
   };
 
-  console.log("SFRPG Mech Sheet | Actor component definition sync ready. Run game.sfrpgMechSheet.syncActorComponentDefinitions({dryRun:true}) to inspect; no actors are changed automatically.");
+
+  // Recover actor-owned component identity/category fields from the canonical
+  // catalogue. This is deliberately an explicit dry-run/apply operation: it
+  // never changes installation flags, actor stats, or unrelated Item data.
+  let latestCategoryRepairPlan = null;
+  game.sfrpgMechSheet.repairActorComponentCategories = async ({ dryRun = true, apply = false, token = null } = {}) => {
+    if (!game.user?.isGM) throw new Error("Only a GM can repair Mecha component categories.");
+    if (dryRun === false && apply !== true) {
+      throw new Error("Use { dryRun: true } to inspect, or { apply: true, token } to apply a reviewed repair.");
+    }
+    const pack = game.packs.get(PACK_ID);
+    if (!pack) throw new Error(`Canonical compendium ${PACK_ID} is unavailable.`);
+    const canonicalItems = await pack.getDocuments();
+    const canonicalById = new Map(canonicalItems
+      .filter(item => item.type === COMPONENT_TYPE)
+      .map(item => [item.id, item]));
+    const candidates = [];
+    const skipped = [];
+    for (const actor of game.actors) {
+      if (actor.type !== "vehicle" || !actor.getFlag(MODULE_ID, "mechData")) continue;
+      for (const item of actor.items) {
+        if (item.type !== COMPONENT_TYPE) continue;
+        const namespace = item.flags?.[MODULE_ID] ?? {};
+        const installation = namespace.installation ?? {};
+        const sourceId = installation.sourceComponentId;
+        if (!sourceId) {
+          skipped.push({ actor: actor.name, item: item.name, reason: "Missing sourceComponentId; left unchanged." });
+          continue;
+        }
+        const canonical = canonicalById.get(sourceId);
+        const canonicalDefinition = canonical?.flags?.[MODULE_ID]?.mechComponent;
+        if (!canonicalDefinition || canonicalDefinition.componentType !== "mech-component" ||
+            !canonicalDefinition.category || !canonicalDefinition.componentId) {
+          skipped.push({ actor: actor.name, item: item.name, sourceId, reason: "No matching canonical component; left unchanged." });
+          continue;
+        }
+        const flagDefinition = namespace.mechComponent ?? {};
+        const systemDefinition = item.system?.mechComponent ?? {};
+        const needsRepair = flagDefinition.category !== canonicalDefinition.category ||
+          systemDefinition.category !== canonicalDefinition.category ||
+          flagDefinition.componentId !== canonicalDefinition.componentId ||
+          systemDefinition.componentId !== canonicalDefinition.componentId;
+        if (!needsRepair) continue;
+        candidates.push({
+          actor, item, sourceId,
+          category: canonicalDefinition.category,
+          componentId: canonicalDefinition.componentId,
+          snapshot: {
+            id: item.id, type: item.type, name: item.name,
+            system: clone(item.system), flags: clone(item.flags)
+          },
+          canonicalSystem: clone(canonical.system?.mechComponent ?? {}),
+          canonicalFlags: clone(canonicalDefinition)
+        });
+      }
+    }
+
+    if (apply !== true) {
+      const repairToken = crypto.randomUUID();
+      latestCategoryRepairPlan = { token: repairToken, candidates };
+      const report = {
+        mode: "dry-run",
+        token: repairToken,
+        itemsToRepair: candidates.length,
+        skipped: skipped.length,
+        items: candidates.map(entry => ({
+          actor: entry.actor.name, actorId: entry.actor.id,
+          item: entry.item.name, itemId: entry.item.id,
+          categoryWillBe: entry.category,
+          sourceId: entry.sourceId
+        })),
+        skippedItems: skipped
+      };
+      console.group("SFRPG Mech Sheet | Component category repair dry run");
+      console.table(report.items);
+      if (skipped.length) console.table(skipped);
+      console.log(report);
+      console.groupEnd();
+      ui.notifications.info(`Component category repair dry run: ${candidates.length} Item(s) identified. No actors changed.`);
+      return report;
+    }
+
+    if (!latestCategoryRepairPlan || !token || token !== latestCategoryRepairPlan.token) {
+      throw new Error("No matching category-repair dry run. Run dryRun first and pass its exact token to apply.");
+    }
+    const plan = latestCategoryRepairPlan;
+    if (!plan.candidates.length) return { mode: "nothing-to-repair", itemsRepaired: 0 };
+    for (const entry of plan.candidates) {
+      const current = entry.actor.items.get(entry.item.id);
+      if (!current || current.type !== COMPONENT_TYPE ||
+          stableStringify(current.system) !== stableStringify(entry.snapshot.system) ||
+          stableStringify(current.flags) !== stableStringify(entry.snapshot.flags)) {
+        throw new Error(`Item ${entry.item.name} changed after the dry run. Run a new dry run.`);
+      }
+    }
+
+    const backups = [];
+    const updated = [];
+    try {
+      const byActor = buildGroups(plan.candidates);
+      for (const group of byActor) {
+        const backup = await JournalEntry.create({
+          name: `Mech Component Category Repair Backup — ${group.actor.name} — ${new Date().toISOString()}`,
+          ownership: { default: 0 },
+          flags: {
+            [MODULE_ID]: {
+              backupType: "actor-component-category-repair",
+              createdAt: new Date().toISOString(),
+              actorId: group.actor.id,
+              actorUuid: group.actor.uuid,
+              actorName: group.actor.name,
+              itemSnapshots: group.entries.map(entry => entry.snapshot)
+            }
+          }
+        });
+        if (!backup?.id) throw new Error(`Could not create a repair backup for ${group.actor.name}.`);
+        backups.push({ actor: group.actor.name, journalId: backup.id, journalName: backup.name });
+      }
+
+      for (const entry of plan.candidates) {
+        const item = entry.actor.items.get(entry.item.id);
+        const system = clone(item.system ?? {});
+        const oldSystemDefinition = system.mechComponent ?? {};
+        const oldFlagDefinition = item.flags?.[MODULE_ID]?.mechComponent ?? {};
+        const stats = {
+          ...(entry.canonicalSystem.stats ?? {}),
+          ...(oldSystemDefinition.stats ?? {}),
+          ...(oldFlagDefinition.stats ?? {})
+        };
+        system.mechComponent = {
+          ...entry.canonicalSystem,
+          ...oldSystemDefinition,
+          category: entry.category,
+          componentId: entry.componentId,
+          stats
+        };
+        const flags = clone(item.flags ?? {});
+        flags[MODULE_ID] ??= {};
+        flags[MODULE_ID].mechComponent = {
+          ...entry.canonicalFlags,
+          ...oldFlagDefinition,
+          category: entry.category,
+          componentId: entry.componentId,
+          componentType: "mech-component"
+        };
+        await item.update({
+          system: foundry.data.operators.ForcedReplacement.create(system),
+          flags: foundry.data.operators.ForcedReplacement.create(flags)
+        });
+        updated.push(entry);
+      }
+
+      const errors = [];
+      for (const entry of updated) {
+        const item = entry.actor.items.get(entry.item.id);
+        const flags = item?.flags?.[MODULE_ID] ?? {};
+        if (!item || item.system?.mechComponent?.category !== entry.category ||
+            flags.mechComponent?.category !== entry.category ||
+            item.system?.mechComponent?.componentId !== entry.componentId ||
+            flags.mechComponent?.componentId !== entry.componentId ||
+            stableStringify(flags.installation ?? {}) !== stableStringify(entry.snapshot.flags?.[MODULE_ID]?.installation ?? {})) {
+          errors.push(`${entry.actor.name} / ${entry.item.name}`);
+        }
+      }
+      if (errors.length) throw new Error("Post-repair verification failed: " + errors.join(", "));
+    } catch (error) {
+      const rollbackFailures = [];
+      for (const entry of [...updated].reverse()) {
+        try {
+          const current = entry.actor.items.get(entry.item.id);
+          if (current) await current.update({
+            system: foundry.data.operators.ForcedReplacement.create(clone(entry.snapshot.system)),
+            flags: foundry.data.operators.ForcedReplacement.create(clone(entry.snapshot.flags))
+          });
+        } catch (rollbackError) {
+          rollbackFailures.push({ actor: entry.actor.name, itemId: entry.item.id, error: rollbackError.message });
+        }
+      }
+      console.error("SFRPG Mech Sheet | Component category repair failed.", error);
+      return { mode: "failed", error: error.message, rollbackFailures, backups };
+    }
+
+    latestCategoryRepairPlan = null;
+    const result = { mode: "applied-and-verified", itemsRepaired: updated.length, backups };
+    console.log("SFRPG Mech Sheet | Component category repair verified.", result);
+    ui.notifications.info(`Repaired ${updated.length} Mech Component Item(s). Installation flags were preserved; backup JournalEntries were created.`);
+    return result;
+  };
+
+  console.log("SFRPG Mech Sheet | Component category repair ready. Run game.sfrpgMechSheet.repairActorComponentCategories({dryRun:true}) to inspect; no actors are changed automatically.");
+
 }
