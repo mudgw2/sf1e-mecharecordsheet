@@ -14,6 +14,9 @@ export function getMechComponent(item) {
   const merged = {
     ...(legacy ?? {}),
     ...structured,
+    stats: { ...(legacy?.stats ?? {}), ...(structured.stats ?? {}) },
+    modifiers: { ...(legacy?.modifiers ?? {}), ...(structured.modifiers ?? {}) },
+    details: { ...(legacy?.details ?? {}), ...(structured.details ?? {}) },
     componentType: "mech-component",
     abilities: structured.details?.abilities ?? legacy?.abilities ?? [],
     choices: structured.details?.choices ?? legacy?.choices ?? {},
