@@ -111,7 +111,7 @@ Hooks.once("ready", async () => {
       sort: snapshot.sort ?? 0,
       system: forcedSystem(snapshot.system),
       effects: clone(snapshot.effects ?? []),
-      flags: clone(snapshot.flags ?? {})
+      flags: forcedSystem(snapshot.flags ?? {})
     };
     if (current.type !== snapshot.type) updateData.type = snapshot.type;
     await current.update(updateData);
