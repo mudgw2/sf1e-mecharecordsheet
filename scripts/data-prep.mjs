@@ -299,6 +299,23 @@ export async function prepareMechData(sheetInstance, options) {
     return sum + (Number.isFinite(value) ? value : 0);
   }, 0);
   const calculatedStrengthModifier = frameItem ? tierStrengthModifier + frameNumber('Strength') + upperLimbStrengthBonus : null;
+  const combatManeuverBonuses = lowerItems.reduce((result, item) => {
+    const bonuses = getMechComponent(item)?.modifiers?.defenses?.combatManeuvers ?? {};
+    for (const [maneuver, raw] of Object.entries(bonuses)) {
+      const value = Number(raw);
+      if (Number.isFinite(value)) result[maneuver] = (result[maneuver] ?? 0) + value;
+    }
+    return result;
+  }, {});
+  const componentAbilities = installedComponentItems.flatMap(item => {
+    const abilities = getMechComponent(item)?.abilities;
+    if (!Array.isArray(abilities)) return [];
+    return abilities.map(ability => ({
+      ...ability,
+      componentId: item.id,
+      componentName: item.name
+    }));
+  });
 
   // Lower-limb speed modifiers affect the frame's primary movement speed.
   // Fleet upgrades add their listed bonus to every movement mode.
@@ -480,6 +497,9 @@ export async function prepareMechData(sheetInstance, options) {
     reflex: calculatedReflex,
     defenseBonuses,
     strength: calculatedStrengthModifier,
+    upperLimbAttackBonuses,
+    combatManeuverBonuses,
+    componentAbilities,
     speed: calculatedSpeed,
     lowerSpeedBonus,
     fleetBonus,
