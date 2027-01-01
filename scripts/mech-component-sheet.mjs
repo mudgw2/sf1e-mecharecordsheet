@@ -151,7 +151,9 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       for (const [path, , type] of Object.values(COMPONENT_FIELDS).flat()) {
         if (type !== "number") continue;
         const value = getPath(component.stats, path);
-        if (value === "" || value === null || value === undefined) continue;
+        // Foundry may submit an empty number input as NaN during live form updates.
+        // Treat that as an unset statistic; do not reject an otherwise valid component.
+        if (value === "" || value === null || value === undefined || (typeof value === "number" && Number.isNaN(value))) continue;
         const numeric = Number(value);
         if (!Number.isFinite(numeric)) throw new Error(`Invalid numeric component statistic: ${path}`);
         foundry.utils.setProperty(component.stats, path, numeric);
