@@ -258,7 +258,7 @@ function getMechWeaponStats(item) {
   return item.type === "weapon" && stats ? stats : null;
 }
 
-function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic) {
+function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic, effectiveStrengthModifier) {
   const stats = getMechWeaponStats(item);
   if (!stats) return null;
   const reference = item.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
@@ -298,7 +298,7 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic)
     const category = String(stats.damageCategory ?? stats.damage ?? "").toLowerCase();
     const dice = MECH_WEAPON_DAMAGE[level]?.[category];
     if (dice) {
-      const strength = melee ? (Number(mech.strMod) || 0) : 0;
+      const strength = melee ? (Number(effectiveStrengthModifier ?? mech.strMod) || 0) : 0;
       const bonus = tier + strength;
       const formula = `${dice}${bonus >= 0 ? " + " : " - "}${Math.abs(bonus)}`;
       const types = prior.damageParts[0]?.types ?? {};
@@ -408,7 +408,7 @@ export async function handleItemRoll(sheet, event) {
     }
   }
   await logAction(sheet.actor, `Rolled ${isDamage ? 'Damage' : 'Attack'} for ${item.name}${operator ? ` (operator: ${operator.name}, ${attackStatistic === "piloting" ? "Piloting" : "BAB"})` : ""}`);
-  const restore = mechWeaponStats ? prepareMechWeaponRoll(item, sheet.actor, isDamage, operator, attackStatistic) : null;
+  const restore = mechWeaponStats ? prepareMechWeaponRoll(item, sheet.actor, isDamage, operator, attackStatistic, sheet._lastMechData?.strMod) : null;
   if (!isDamage && mechWeaponStats && !restore) {
     ui.notifications.warn("The selected operator's attack statistic could not be applied.");
     return;
