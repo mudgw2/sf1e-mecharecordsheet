@@ -1,0 +1,57 @@
+<form class="{{cssClass}}" autocomplete="off">
+  <header class="sheet-header">
+    <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{item.name}}" height="64" width="64">
+    <div class="header-fields">
+      <h1 class="charname"><input name="name" type="text" value="{{item.name}}" placeholder="Component Name"></h1>
+      <div class="item-type">Mecha Component</div>
+    </div>
+  </header>
+
+  <nav class="sheet-tabs tabs" data-group="primary">
+    <a class="item" data-tab="description">Description</a>
+    <a class="item" data-tab="statistics">Statistics</a>
+  </nav>
+
+  <section class="sheet-body">
+    <div class="tab" data-group="primary" data-tab="description">
+      <div class="form-group">
+        <label>Component Category</label>
+        <select name="system.mechComponent.category">
+          {{#each componentCategories}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Source</label>
+        <input type="text" name="system.mechComponent.source" value="{{mechComponent.source}}">
+      </div>
+      <div class="form-group stacked">
+        <label>Summary</label>
+        <textarea name="system.mechComponent.summary" rows="3">{{mechComponent.summary}}</textarea>
+      </div>
+      <div class="form-group stacked">
+        <label>Description</label>
+        <textarea name="system.description.value" rows="10">{{{mechComponentDescription}}}{{{item.system.description.value}}}</textarea>
+      </div>
+    </div>
+
+    <div class="tab" data-group="primary" data-tab="statistics">
+      {{#each componentGroups}}
+      <section class="mech-component-stat-group" data-component-category="{{category}}" {{#unless active}}hidden{{/unless}}>
+        <h2>{{category}} Statistics</h2>
+        <div class="mech-component-stat-grid">
+          {{#each fields}}
+          <div class="form-group {{#if (eq type 'textarea')}}stacked{{/if}}">
+            <label>{{label}}</label>
+            {{#if (eq type 'textarea')}}
+              <textarea name="system.mechComponent.stats.{{path}}" rows="3">{{value}}</textarea>
+            {{else}}
+              <input type="{{type}}" name="system.mechComponent.stats.{{path}}" value="{{value}}" {{#if (eq type 'number')}}step="any"{{/if}}>
+            {{/if}}
+          </div>
+          {{/each}}
+        </div>
+      </section>
+      {{/each}}
+    </div>
+  </section>
+</form>
