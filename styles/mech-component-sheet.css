@@ -1,71 +1,43 @@
-/* Compact, full-width header for the dedicated Mech Component sheet.
-   Scoped to this sheet so native Goods and other Item sheets are unaffected. */
+/* Dedicated header layout for Mech Component Item sheets. */
 .mech-component-item-sheet .sheet-header {
   display: flex !important;
-  flex: 0 0 72px !important;
   align-items: center !important;
   gap: 10px !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
-  height: 72px !important;
-  min-height: 72px !important;
-  max-height: 72px !important;
-  margin: 0 !important;
-  padding: 4px 10px !important;
+  min-width: 0 !important;
   overflow: hidden !important;
 }
 
 .mech-component-item-sheet .sheet-header .image-container,
 .mech-component-item-sheet .sheet-header img.profile {
-  display: block !important;
-  flex: 0 0 56px !important;
-  width: 56px !important;
-  min-width: 56px !important;
-  max-width: 56px !important;
-  height: 56px !important;
-  min-height: 56px !important;
-  max-height: 56px !important;
-  margin: 0 !important;
+  flex: 0 0 64px !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  height: 64px !important;
   object-fit: contain !important;
 }
 
 .mech-component-item-sheet .sheet-header .header-fields {
-  display: flex !important;
   flex: 1 1 auto !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  align-items: stretch !important;
-  gap: 2px !important;
   min-width: 0 !important;
-  width: auto !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
   overflow: hidden !important;
 }
 
 .mech-component-item-sheet .sheet-header h1.charname {
   display: block !important;
-  flex: 0 0 32px !important;
   width: 100% !important;
   min-width: 0 !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  max-height: 32px !important;
+  height: auto !important;
+  min-height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
-  line-height: 32px !important;
+  font-size: 1.2rem !important;
+  line-height: 1.25 !important;
 }
 
 .mech-component-item-sheet .sheet-header h1.charname input[name="name"] {
-  display: block !important;
   width: 100% !important;
   min-width: 0 !important;
-  height: 30px !important;
-  min-height: 30px !important;
-  box-sizing: border-box !important;
-  margin: 0 !important;
-  padding: 2px 5px !important;
+  height: 34px !important;
   font-size: 1.1rem !important;
   line-height: 1.2 !important;
 }
@@ -73,27 +45,10 @@
 .mech-component-item-sheet .sheet-header .item-type,
 .mech-component-item-sheet .sheet-header .item-type-label,
 .mech-component-item-sheet .sheet-header .item-header-type {
-  flex: 0 1 auto !important;
-  min-width: 0 !important;
-  max-height: 22px !important;
-  margin: 0 !important;
-  padding: 0 2px !important;
   font-size: 0.75rem !important;
-  line-height: 18px !important;
+  line-height: 1.2 !important;
   font-weight: 600 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-}
-
-.mech-component-item-sheet .sheet-header .header-fields > * {
-  min-width: 0 !important;
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-}
-
-.mech-component-item-sheet nav.sheet-tabs {
-  flex: 0 0 auto !important;
-  min-height: 32px !important;
-  margin-top: 0 !important;
 }
