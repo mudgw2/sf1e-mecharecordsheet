@@ -456,9 +456,39 @@ export async function prepareMechData(sheetInstance, options) {
     .filter(item => ['Auxiliary System', 'Upgrade'].includes(String(getMechComponent(item)?.category ?? '')))
     .map(item => {
       const component = getMechComponent(item) ?? {};
+      const auxiliary = component.auxiliarySystem ?? null;
+      const asText = value => {
+        if (value === null || value === undefined) return '';
+        if (typeof value === 'string' || typeof value === 'number') return String(value);
+        return String(value.description ?? value.name ?? value.text ?? value.value ?? '');
+      };
       return {
         id: item.id, name: item.name, img: item.img,
-        category: component.category ?? 'Component'
+        category: component.category ?? 'Component',
+        auxiliaryRules: auxiliary ? {
+          verificationStatus: auxiliary.rulesVerificationStatus ?? 'unverified',
+          sourceTitle: auxiliary.rulesSource?.title ?? component.source ?? '',
+          sourcePages: auxiliary.rulesSource?.pages ?? '',
+          prerequisites: (auxiliary.prerequisites ?? []).map(asText).filter(Boolean),
+          passiveEffects: (auxiliary.passiveEffects ?? []).map(asText).filter(Boolean),
+          abilities: (auxiliary.abilities ?? []).map(ability => ({
+            name: ability.name ?? ability.id ?? 'Ability',
+            action: ability.activation?.action ?? ability.action ?? '',
+            cost: ability.cost?.powerPoints !== undefined ? `${ability.cost.powerPoints} PP` : (ability.powerPointCost !== undefined ? `${ability.powerPointCost} PP` : ''),
+            duration: ability.duration?.value !== undefined
+              ? `${ability.duration.value}${ability.duration.unit ? ` ${ability.duration.unit}` : ''}`
+              : '',
+            effects: (ability.effects ?? []).map(asText).filter(Boolean),
+            automationStatus: ability.automation?.status ?? '',
+            automationNotes: ability.automation?.notes ?? ''
+          })),
+          usageLimits: (auxiliary.usageLimits ?? []).map(asText).filter(Boolean),
+          selections: (auxiliary.selections ?? []).map(selection => ({
+            name: selection.name ?? selection.id ?? 'Selection',
+            description: asText(selection),
+            options: (selection.options ?? []).map(asText).filter(Boolean)
+          }))
+        } : null
       };
     });
   const constructionWarnings = [
