@@ -24,6 +24,46 @@
       <div class="item flexrow {{#if component.failureStatus}}mech-system-status mech-system-status-{{component.failureStatus}}{{/if}}" data-item-id="{{component.id}}" style="align-items:center;gap:8px;padding:4px;">
         <img src="{{component.img}}" width="28" height="28" style="border:0;flex:0 0 28px;" />
         <span style="flex:1;">{{component.name}} <small style="color:#00c4cc;">{{component.category}}</small></span>
+        {{#if component.auxiliaryRules}}
+          <details class="mech-auxiliary-system-reference" style="flex:0 0 100%;margin:2px 0 4px 36px;background:#202833;border-left:2px solid #71839b;">
+            <summary style="cursor:pointer;padding:5px 8px;list-style:none;color:#d8e2ef;">
+              <strong>Rules reference</strong>
+              <small style="margin-left:auto;color:{{#if (eq component.auxiliaryRules.verificationStatus 'verified')}}#70d69a{{else}}#e6b65c{{/if}};text-transform:uppercase;">{{component.auxiliaryRules.verificationStatus}}</small>
+            </summary>
+            <div style="padding:4px 10px 8px 20px;">
+              {{#if component.auxiliaryRules.prerequisites.length}}
+                <strong>Prerequisites</strong>
+                <ul>{{#each component.auxiliaryRules.prerequisites as |entry|}}<li>{{entry}}</li>{{/each}}</ul>
+              {{/if}}
+              {{#if component.auxiliaryRules.passiveEffects.length}}
+                <strong>Passive effects</strong>
+                <ul>{{#each component.auxiliaryRules.passiveEffects as |entry|}}<li>{{entry}}</li>{{/each}}</ul>
+              {{/if}}
+              {{#each component.auxiliaryRules.abilities as |ability|}}
+                <div style="margin:5px 0;padding:6px;background:rgba(0,0,0,.16);">
+                  <strong>{{ability.name}}</strong>
+                  {{#if ability.action}}<span> — {{ability.action}}</span>{{/if}}
+                  {{#if ability.cost}}<span> · {{ability.cost}}</span>{{/if}}
+                  {{#if ability.duration}}<span> · {{ability.duration}}</span>{{/if}}
+                  {{#if ability.effects.length}}<ul>{{#each ability.effects as |effect|}}<li>{{effect}}</li>{{/each}}</ul>{{/if}}
+                  {{#if ability.automationNotes}}<small style="display:block;opacity:.8;">Automation: {{ability.automationStatus}} — {{ability.automationNotes}}</small>{{/if}}
+                </div>
+              {{/each}}
+              {{#if component.auxiliaryRules.usageLimits.length}}
+                <strong>Usage limits</strong>
+                <ul>{{#each component.auxiliaryRules.usageLimits as |entry|}}<li>{{entry}}</li>{{/each}}</ul>
+              {{/if}}
+              {{#each component.auxiliaryRules.selections as |selection|}}
+                <div><strong>{{selection.name}}</strong>{{#if selection.description}} — {{selection.description}}{{/if}}
+                  {{#if selection.options.length}}<ul>{{#each selection.options as |option|}}<li>{{option}}</li>{{/each}}</ul>{{/if}}
+                </div>
+              {{/each}}
+              {{#if component.auxiliaryRules.sourceTitle}}
+                <small style="display:block;margin-top:6px;opacity:.7;">Source: {{component.auxiliaryRules.sourceTitle}}{{#if component.auxiliaryRules.sourcePages}}, pp. {{component.auxiliaryRules.sourcePages}}{{/if}}</small>
+              {{/if}}
+            </div>
+          </details>
+        {{/if}}
         <button type="button" class="item-edit" title="Edit {{component.name}}" style="flex:0 0 26px;"><i class="fas fa-edit"></i></button>
         <button type="button" class="mech-component-remove" title="Uninstall component" style="flex:0 0 26px;"><i class="fas fa-times"></i></button>
       </div>
