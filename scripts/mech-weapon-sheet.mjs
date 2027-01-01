@@ -38,6 +38,8 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
     const description = this.item.system?.description?.value ?? "";
     context.weapon = {
       name: this.item.name, img: this.item.img, description, level, category,
+      categoryLabel: category[0].toUpperCase() + category.slice(1),
+      weaponTypeLabel: String(stats.weaponType ?? stats.type ?? "ranged").replace(/\b\w/g, c => c.toUpperCase()),
       damageType: String(stats.damageType ?? "A"),
       weaponType: String(stats.weaponType ?? stats.type ?? "ranged").toLowerCase(),
       range: stats.range ?? "", critical: stats.critical ?? "", capacity: stats.capacity ?? "",
@@ -118,7 +120,7 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
     const multiplier = Number(value("mpCostMultiplier"));
     const capacityRaw = value("capacity");
     const capacity = capacityRaw === "" ? null : Number(capacityRaw);
-    const slotTypes = [...root.querySelectorAll('[name="slotTypes"] option:checked')].map(option => option.value.toLowerCase()).filter(v => SLOT_TYPES.includes(v));
+    const slotTypes = [...root.querySelectorAll('[name="slotTypes"]:checked')].map(input => input.value.toLowerCase()).filter(v => SLOT_TYPES.includes(v));
     if (!name || !Number.isInteger(level) || level < 1 || level > 20 || !Number.isInteger(slots) || slots < 1 || slots > 4
       || !slotTypes.length || !Number.isFinite(multiplier) || multiplier < 0
       || (capacity !== null && (!Number.isInteger(capacity) || capacity < 0))) {
@@ -126,7 +128,7 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
     }
     const {component, reference, stats} = readWeapon(this.item);
     const category = value("damageCategory");
-    if (!DAMAGE_TABLE[level]?.[category]) { ui.notifications.warn("Choose a valid damage category."); return; }
+    if (!MECH_WEAPON_DAMAGE[level]?.[category]) { ui.notifications.warn("Choose a valid damage category."); return; }
     const slotSummary = `${slots} (${slotTypes.join(", ")})`;
     const nextStats = {
       ...stats, type:value("weaponType"), weaponType:value("weaponType"), level, weaponLevel:level,
