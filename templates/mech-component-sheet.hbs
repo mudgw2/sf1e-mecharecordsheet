@@ -14,7 +14,8 @@
     <div class="tab" data-group="primary" data-tab="description">
       <div class="form-group">
         <label>Component Category</label>
-        <select name="system.mechComponent.category">
+        <select name="system.mechComponent.category" required>
+          <option value="" {{#unless mechComponent.category}}selected{{/unless}}>Choose a category...</option>
           {{#each componentCategories}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
         </select>
       </div>
