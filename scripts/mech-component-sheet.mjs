@@ -85,14 +85,12 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       data.componentCategories = Object.keys(COMPONENT_FIELDS).map(value => ({
         value, label: value, selected: value === category
       }));
-      data.componentGroups = Object.entries(COMPONENT_FIELDS).map(([group, fields]) => ({
-        category: group,
-        active: group === category,
-        fields: fields.map(([path,label,type]) => ({
-          path, label, type, isTextarea: type === "textarea", isNumber: type === "number",
-          disabled: group !== category,
-          value: getPath(data.mechComponent.stats, path) ?? ""
-        }))
+      // Render only the selected category's controls. Several categories reuse
+      // field names (for example ability and special); rendering every category
+      // creates duplicate form names and Foundry serializes those as arrays.
+      data.componentFields = (COMPONENT_FIELDS[category] ?? []).map(([path,label,type]) => ({
+        path, label, type, isTextarea: type === "textarea", isNumber: type === "number",
+        value: getPath(data.mechComponent.stats, path) ?? ""
       }));
       data.cssClass = `${data.cssClass || ""} mech-component-item-sheet`.trim();
       data.itemType = "Mecha Component";
