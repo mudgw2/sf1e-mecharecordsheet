@@ -284,6 +284,26 @@ export function createMechSheetClass() {
         }
       });
 
+      // Open an Auxiliary System's rules reference in a compact dialog,
+      // keeping the component list to a single row per installed component.
+      html.off("click.mechAuxiliaryHelp", ".mech-auxiliary-help");
+      html.on("click.mechAuxiliaryHelp", ".mech-auxiliary-help", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const row = event.currentTarget.closest("[data-item-id]");
+        const content = row?.nextElementSibling?.matches(".mech-auxiliary-reference-content")
+          ? row.nextElementSibling.innerHTML
+          : "";
+        if (!content.trim()) return;
+        const componentName = row.querySelector("span")?.textContent?.trim() || "Auxiliary System";
+        new Dialog({
+          title: `${componentName} — Rules Reference`,
+          content: `<div class="mech-auxiliary-dialog-content">${content}</div>`,
+          buttons: { close: { label: "Close" } },
+          default: "close"
+        }).render(true);
+      });
+
       html.find('.item .rollable').on('click', (e) => handleItemRoll(this, e));
       html.find('.item-edit').on('click', (e) => handleItemEdit(this, e));
       html.off("click.mechWeaponInstall", ".mech-weapon-install");
