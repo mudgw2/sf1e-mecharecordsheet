@@ -97,6 +97,7 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
     };
     root.querySelector("[name='weaponLevel']")?.addEventListener("input", refreshDamage);
     root.querySelector("[name='damageCategory']")?.addEventListener("change", refreshDamage);
+    root.querySelector("[name='weaponType']")?.addEventListener("change", refreshDamage);
     root.querySelector("[data-action='save-weapon']")?.addEventListener("click", event => {
       event.preventDefault(); event.stopPropagation();
       void this.#saveWeapon(root).catch(error => {
