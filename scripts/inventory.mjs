@@ -138,8 +138,8 @@ export async function handleWeaponInstallationChange(sheet, event) {
       installLocation: current.installLocation ?? null,
       uninstalledAt: new Date().toISOString()
     }});
-    await logAction(actor, \`Uninstalled weapon: \${weapon.name}\`);
-    ui.notifications.info(\`\${weapon.name} uninstalled. Its inventory record was retained.\`);
+    await logAction(actor, `Uninstalled weapon: ${weapon.name}`);
+    ui.notifications.info(`${weapon.name} uninstalled. Its inventory record was retained.`);
     await sheet.render(false);
     return true;
   }
@@ -160,19 +160,19 @@ export async function handleWeaponInstallationChange(sheet, event) {
   ));
 
   if (!locations.length) {
-    ui.notifications.warn(\`\${weapon.name} has no currently available allowed installation location. Install the required frame or limb component first.\`);
+    ui.notifications.warn(`${weapon.name} has no currently available allowed installation location. Install the required frame or limb component first.`);
     return false;
   }
-  const options = locations.map(([value, label]) => \`<option value="\${value}">\${label}</option>\`).join("");
+  const options = locations.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
   const DialogV2 = foundry.applications?.api?.DialogV2;
   if (!DialogV2?.input) {
     ui.notifications.error("Foundry DialogV2 is unavailable; weapon installation cannot be completed.");
     return false;
   }
   const result = await DialogV2.input({
-    window: { title: \`Install Weapon — \${weapon.name}\` },
+    window: { title: `Install Weapon — ${weapon.name}` },
     position: { width: 440 },
-    content: \`<form class="mech-weapon-install-form"><div class="form-group"><label>Installation location</label><select name="installLocation" required style="width:100%">\${options}</select><p class="hint">Only locations permitted by this weapon and present on the installed Mecha are listed. Slot capacity is checked before installation.</p></div></form>\`,
+    content: `<form class="mech-weapon-install-form"><div class="form-group"><label>Installation location</label><select name="installLocation" required style="width:100%">${options}</select><p class="hint">Only locations permitted by this weapon and present on the installed Mecha are listed. Slot capacity is checked before installation.</p></div></form>`,
     ok: { label: "Install Weapon" },
     rejectClose: false
   });
@@ -190,8 +190,8 @@ export async function handleWeaponInstallationChange(sheet, event) {
     slotCount: validation.required,
     installedAt: new Date().toISOString()
   }});
-  await logAction(actor, \`Installed weapon: \${weapon.name} in \${validation.location}\`);
-  ui.notifications.info(\`\${weapon.name} installed in \${validation.location} (\${validation.used + validation.required}/\${validation.capacity} slots used).\`);
+  await logAction(actor, `Installed weapon: ${weapon.name} in ${validation.location}`);
+  ui.notifications.info(`${weapon.name} installed in ${validation.location} (${validation.used + validation.required}/${validation.capacity} slots used).`);
   await sheet.render(false);
   return true;
 }
