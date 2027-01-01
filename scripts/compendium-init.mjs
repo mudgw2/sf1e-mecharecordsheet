@@ -1,6 +1,6 @@
 /**
  * Mech Components catalogue migration v8.
- * Reconciles canonical v7 records and safely migrates Goods components to the
+ * Reconciles canonical v8 records and safely migrates Goods components to the
  * dedicated Mech Component subtype without deleting/recreating existing Items.
  */
 Hooks.once("ready", async () => {
@@ -79,6 +79,7 @@ Hooks.once("ready", async () => {
           (expectedType === COMPONENT_TYPE &&
             (!structured || structured.schemaVersion !== 1 ||
              structured.category !== component.category ||
+             !structured.details || typeof structured.details !== "object" ||
              stableStringify(structured.stats) !== stableStringify(component.stats)))) {
         throw new Error("Invalid or duplicate catalogue record: " +
           (source.name ?? source._id ?? "unknown") + ".");
