@@ -71,6 +71,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
           missingCatalogueFields: legacyData?.missingCatalogueFields ?? [],
           catalogueCompleteness: legacyData?.catalogueCompleteness ?? ""
         },
+        modifiersJson: JSON.stringify(stored.modifiers ?? {}, null, 2),
         detailsJson: JSON.stringify(stored.details ?? {
           abilities: legacyData?.abilities ?? [],
           choices: legacyData?.choices ?? {},
@@ -124,6 +125,21 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
           ...(submitted.stats ?? {})
         }
       };
+      const modifiersText = formData.mechComponentModifiersJson;
+      if (modifiersText !== undefined) {
+        try {
+          const parsed = modifiersText.trim() ? JSON.parse(modifiersText) : {};
+          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") {
+            throw new Error("Component modifiers must be a JSON object.");
+          }
+          component.modifiers = parsed;
+        } catch (error) {
+          ui.notifications.error("Component modifiers must be valid JSON.");
+          throw error;
+        }
+        delete formData.mechComponentModifiersJson;
+        delete expanded.mechComponentModifiersJson;
+      }
       const detailsText = formData.mechComponentDetailsJson;
       if (detailsText !== undefined) {
         try {
