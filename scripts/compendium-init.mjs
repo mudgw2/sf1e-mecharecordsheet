@@ -207,7 +207,7 @@ Hooks.once("ready", async () => {
         folder: preserved.folder ?? source.folder ?? null,
         sort: preserved.sort ?? source.sort ?? 0,
         system: forcedSystem(system),
-        flags
+        flags: forcedSystem(flags)
       };
       if (typeChanged) updateData.type = source.type;
 
