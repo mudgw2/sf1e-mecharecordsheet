@@ -18,16 +18,18 @@
         </div>
       {{/each}}
     </div>
-    <div class="panel-header" style="margin-top:10px;">AUXILIARY SYSTEMS &amp; UPGRADES</div>
+    <details class="mech-additional-components-panel" open>
+      <summary class="panel-header">AUXILIARY SYSTEMS &amp; UPGRADES</summary>
     {{#each mech.construction.additionalComponents as |component|}}
       <div class="item flexrow {{#if component.failureStatus}}mech-system-status mech-system-status-{{component.failureStatus}}{{/if}}" data-item-id="{{component.id}}" style="align-items:center;gap:8px;padding:4px;">
         <img src="{{component.img}}" width="28" height="28" style="border:0;flex:0 0 28px;" />
         <span style="flex:1;">{{component.name}} <small style="color:#00c4cc;">{{component.category}}</small></span>
         <button type="button" class="item-edit" title="Edit {{component.name}}" style="flex:0 0 26px;"><i class="fas fa-edit"></i></button>
+        <button type="button" class="mech-auxiliary-help" title="View {{component.name}} rules reference" aria-label="View {{component.name}} rules reference"><i class="fas fa-question-circle"></i></button>
         <button type="button" class="mech-component-remove" title="Uninstall component" style="flex:0 0 26px;"><i class="fas fa-times"></i></button>
       </div>
       {{#if component.auxiliaryReference}}
-        <details class="mech-auxiliary-system-reference">
+        <div class="mech-auxiliary-reference-content" hidden>
           <summary>
             <strong>{{component.name}} — Rules Reference</strong>
             <small class="{{#if component.auxiliaryReference.isVerified}}verified{{else}}unverified{{/if}}">{{component.auxiliaryReference.verificationStatus}}</small>
@@ -55,7 +57,7 @@
             {{#if component.auxiliaryReference.selections.length}}<div><strong>Selections</strong><ul>{{#each component.auxiliaryReference.selections as |entry|}}<li>{{entry}}</li>{{/each}}</ul></div>{{/if}}
             {{#if component.auxiliaryReference.sourceTitle}}<small class="mech-auxiliary-source">{{component.auxiliaryReference.sourceTitle}}{{#if component.auxiliaryReference.sourcePages}}, pages {{component.auxiliaryReference.sourcePages}}{{/if}} · Reference only; activation is not automated.</small>{{/if}}
           </div>
-        </details>
+        </div>
       {{/if}}
     {{else}}
       <small style="color:#9eacc0;">No auxiliary systems or upgrades installed.</small>
@@ -64,6 +66,7 @@
     {{#if mech.componentEffects.referenceOnly.length}}
       <small class="mech-warning" style="margin-top:6px;"><i class="fas fa-triangle-exclamation mech-warning-icon" aria-hidden="true"></i><span>Some installed components remain reference-only; their special actions and unverified effects are not automated.</span></small>
     {{/if}}
+    </details>
   </div>
 
 
