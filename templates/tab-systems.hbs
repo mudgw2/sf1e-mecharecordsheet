@@ -34,7 +34,7 @@
       <details class="mech-auxiliary-system-reference" style="margin:5px 0 5px 34px;padding:5px 8px;background:#202833;border-left:2px solid #71839b;">
         <summary style="cursor:pointer;display:flex;align-items:center;gap:8px;">
           <strong style="flex:1;">{{system.name}} — Rules Reference</strong>
-          <small style="color:{{#if (eq system.verificationStatus 'verified')}}#70d69a{{else}}#e6b65c{{/if}};text-transform:uppercase;">{{system.verificationStatus}}</small>
+          <small style="color:{{#if system.isVerified}}#70d69a{{else}}#e6b65c{{/if}};text-transform:uppercase;">{{system.verificationStatus}}</small>
         </summary>
         {{#if system.summary}}<small style="display:block;margin:5px 0;opacity:.85;">{{system.summary}}</small>{{/if}}
         {{#if system.prerequisites.length}}
