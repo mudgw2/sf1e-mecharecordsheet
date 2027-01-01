@@ -3386,7 +3386,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -3466,7 +3475,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -3546,7 +3564,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -3626,7 +3653,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -3706,7 +3742,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -3786,7 +3831,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -3866,7 +3920,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -3946,7 +4009,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4026,7 +4098,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4106,7 +4187,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4186,7 +4276,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4266,7 +4365,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4346,7 +4454,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4426,7 +4543,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4506,7 +4632,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4586,7 +4721,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4666,7 +4810,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4746,7 +4899,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4826,7 +4988,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
@@ -4906,7 +5077,16 @@
             "fullRulesText"
           ],
           "catalogueCompleteness": "reference-only",
-          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification"
+          "rulesTextStatus": "summary-only; full activation, prerequisites, PP costs, and effects require entry-by-entry verification",
+          "auxiliarySystem": {
+            "schemaVersion": 1,
+            "prerequisites": [],
+            "passiveEffects": [],
+            "abilities": [],
+            "usageLimits": [],
+            "selections": [],
+            "rulesVerificationStatus": "unverified"
+          }
         },
         "mechWeapon": null
       }
