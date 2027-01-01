@@ -17,15 +17,15 @@ export async function handleDropItem(sheet, event, data) {
 
     // Mech components are installed as actor-owned native Item documents.
     // The source compendium document is never edited or moved.
+    // Weapons belong in the mounted-weapons workflow, even when their source
+    // also carries Mecha component metadata. Keep the source Item untouched.
+    if (item?.type === "weapon") {
+      return addMechWeaponReference(sheet, item, true);
+    }
+
     const installableComponent = item ? getMechComponentForInstallation(item) : null;
     if (installableComponent?.componentType === "mech-component") {
       return installMechComponent(sheet, item, installableComponent);
-    }
-
-    // A dragged Starfinder weapon becomes an actor-owned Mecha weapon instance.
-    // Its world/compendium source is preserved and the Mecha editor is used.
-    if (item?.type === "weapon") {
-      return addMechWeaponReference(sheet, item, true);
     }
 
     const targetElement = event.target?.closest('.item[data-item-id]');
