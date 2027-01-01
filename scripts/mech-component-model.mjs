@@ -27,7 +27,7 @@ export function registerMechComponentDataModel() {
       return {
         ...super.defineSchema(),
         mechComponent: new fields.SchemaField({
-          category: new fields.StringField({ required: true, blank: false, initial: "Frame" }),
+          category: new fields.StringField({ required: false, blank: true, initial: "" }),
           source: new fields.StringField({ initial: "" }),
           summary: new fields.StringField({ initial: "" }),
           componentId: new fields.StringField({ initial: "" }),
