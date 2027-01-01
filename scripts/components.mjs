@@ -11,7 +11,7 @@ export function getMechComponent(item) {
   if (!structured) return legacy;
   const hasStructuredData = Boolean(structured.componentId || Object.keys(structured.stats ?? {}).length);
   if (!hasStructuredData) return legacy;
-  return {
+  const merged = {
     ...(legacy ?? {}),
     ...structured,
     componentType: "mech-component",
@@ -20,6 +20,15 @@ export function getMechComponent(item) {
     auxiliarySystem: structured.details?.auxiliarySystem ?? legacy?.auxiliarySystem ?? {},
     rulesTextStatus: structured.details?.rulesTextStatus ?? legacy?.rulesTextStatus ?? ""
   };
+  // The legacy module flag is the compatibility mirror maintained by the
+  // component editor and catalogue sync. Prefer its identity/category fields
+  // over schema defaults that may have been materialized in system data.
+  for (const key of ["category", "componentId", "componentType", "schemaVersion", "catalogVersion"]) {
+    if (legacy?.[key] !== undefined && legacy[key] !== null && legacy[key] !== "") {
+      merged[key] = legacy[key];
+    }
+  }
+  return merged;
 }
 
 export const MECH_COMPONENT_ITEM_TYPE = `${MECH_MODULE_ID}.mechComponent`;
