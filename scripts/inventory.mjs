@@ -421,12 +421,12 @@ export async function handleItemRoll(sheet, event) {
   }
 }
 
-export function handleItemEdit(sheet, event) {
+export async function handleItemEdit(sheet, event) {
   event.preventDefault();
   event.stopPropagation();
   const itemId = $(event.currentTarget).closest('.item').data('item-id');
   const item = sheet.actor.items.get(itemId);
-  if (!item) return;
+  if (!item || !sheet.actor.isOwner) return;
   const flags = item.flags?.["sfrpg-mech-sheet"] ?? {};
   const isMechWeapon = item.type === "weapon" && (
     Boolean(flags.weaponReference) || String(flags.mechComponent?.category ?? "").toLowerCase() === "weapon"
@@ -434,6 +434,51 @@ export function handleItemEdit(sheet, event) {
   if (isMechWeapon) {
     openMechWeaponSheet(item);
     return;
+  }
+
+  // Purchaser-selected component options belong to the actor-owned installed
+  // copy, never to the shared compendium catalogue item.
+  const component = getMechComponent(item);
+  const choices = component?.choices && typeof component.choices === "object" ? component.choices : {};
+  const choiceEntries = Object.entries(choices).filter(([, definition]) =>
+    Array.isArray(definition?.options) && definition.options.length
+  );
+  if (choiceEntries.length) {
+    const DialogV2 = foundry.applications?.api?.DialogV2;
+    if (!DialogV2?.input) {
+      ui.notifications.error("Component choices require Foundry DialogV2.");
+      return;
+    }
+    const currentChoices = flags.installation?.choices ?? {};
+    const fields = choiceEntries.map(([key, definition]) => {
+      const options = definition.options.map(value =>
+        '<option value="' + escapeHtml(value) + '" ' +
+        (currentChoices[key] === value ? "selected" : "") + '>' +
+        escapeHtml(String(value).replace(/^./, character => character.toUpperCase())) +
+        '</option>'
+      ).join("");
+      return '<div class="form-group"><label>' + escapeHtml(definition.label ?? key) +
+        '</label><select name="' + escapeHtml(key) + '" style="width:100%">' +
+        '<option value="">Choose...</option>' + options + '</select>' +
+        (definition.description ? '<p class="hint">' + escapeHtml(definition.description) + '</p>' : '') +
+        '</div>';
+    }).join("");
+    const result = await DialogV2.input({
+      window: { title: "Component Options: " + item.name, resizable: true },
+      content: '<form class="mech-component-choice-form">' + fields + '</form>',
+      ok: { label: "Save Choices" },
+      rejectClose: false
+    });
+    if (!result) return;
+    const installation = foundry.utils.deepClone(flags.installation ?? {});
+    installation.choices = { ...(installation.choices ?? {}) };
+    for (const [key] of choiceEntries) {
+      const selected = String(result[key] ?? "");
+      if (selected) installation.choices[key] = selected;
+      else delete installation.choices[key];
+    }
+    await item.update({ "flags.sfrpg-mech-sheet.installation": installation });
+    ui.notifications.info("Component choices saved for " + item.name + ".");
   }
   item.sheet?.render(true);
 }
