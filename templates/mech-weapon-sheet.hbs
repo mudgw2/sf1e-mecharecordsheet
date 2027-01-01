@@ -34,7 +34,7 @@
   <header class="mech-weapon-header">
     <div class="mech-weapon-art"><img src="{{weapon.img}}" alt="{{weapon.name}}"><button type="button" data-action="select-image" title="Select weapon image"><i class="fas fa-image"></i></button></div>
     <div class="mech-weapon-title"><label>Weapon Name<input name="name" type="text" value="{{weapon.name}}" required></label><label>Image Path<input name="img" type="text" value="{{weapon.img}}"></label></div>
-    <div class="mech-weapon-level"><span>WEAPON LEVEL</span><strong>{{weapon.level}}</strong><small>Damage preview: <b data-damage-preview>{{weapon.damagePreview}}</b></small></div>
+    <div class="mech-weapon-level"><span>WEAPON LEVEL</span><strong>{{weapon.level}}</strong><small>Damage preview: <b data-damage-preview data-mech-tier="{{weapon.mechTier}}" data-strength-modifier="{{weapon.strengthModifier}}">{{weapon.damagePreview}}</b></small></div>
   </header>
   <nav class="mech-weapon-tabs" role="tablist">
     <a href="#description" role="tab" aria-selected="true" class="active" data-tab="description">Description</a>
