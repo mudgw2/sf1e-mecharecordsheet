@@ -84,3 +84,38 @@
 .mech-auxiliary-ability { margin: 4px 0 5px; padding: 5px 7px; background: rgba(0,0,0,.16); }
 .mech-auxiliary-ability small { display: block; opacity: .85; }
 .mech-auxiliary-source { display: block; margin-top: 6px; opacity: .7; }
+
+
+/* Compact, collapsible Auxiliary Systems & Upgrades section. */
+.mech-additional-components-panel {
+  margin-top: 10px;
+}
+.mech-additional-components-panel > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mech-additional-components-panel > summary::-webkit-details-marker { display: none; }
+.mech-additional-components-panel > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 12px;
+  color: #9eacc0;
+  transition: transform 120ms ease;
+}
+.mech-additional-components-panel[open] > summary::before { transform: rotate(90deg); }
+.mech-auxiliary-help {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: #596779;
+  color: #fff;
+  cursor: pointer;
+}
+.mech-auxiliary-help:hover { background: #71839b; }
+.mech-auxiliary-dialog-content .mech-auxiliary-system-reference-body { padding: 4px 2px 8px; }
