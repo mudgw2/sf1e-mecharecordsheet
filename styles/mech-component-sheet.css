@@ -119,3 +119,21 @@
 }
 .mech-auxiliary-help:hover { background: #71839b; }
 .mech-auxiliary-dialog-content .mech-auxiliary-system-reference-body { padding: 4px 2px 8px; }
+
+/* Structured Mecha Component editor fields. */
+.mech-component-item-sheet .sheet-body { overflow-y: auto; }
+.mech-component-item-sheet .mech-component-stat-group[hidden] { display: none !important; }
+.mech-component-item-sheet .mech-component-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+.mech-component-item-sheet .mech-component-stat-grid .form-group { min-width: 0; }
+.mech-component-item-sheet .mech-component-stat-grid input,
+.mech-component-item-sheet .mech-component-stat-grid textarea,
+.mech-component-item-sheet input[name="system.mechComponent.source"],
+.mech-component-item-sheet textarea { width: 100%; box-sizing: border-box; }
+.mech-component-item-sheet .mech-component-stat-grid .stacked { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .mech-component-item-sheet .mech-component-stat-grid { grid-template-columns: 1fr; }
+}
