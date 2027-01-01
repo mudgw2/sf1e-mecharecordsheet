@@ -151,11 +151,24 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       for (const [path, , type] of Object.values(COMPONENT_FIELDS).flat()) {
         if (type !== "number") continue;
         const value = getPath(component.stats, path);
-        // Foundry may submit an empty number input as NaN during live form updates.
-        // Treat that as an unset statistic; do not reject an otherwise valid component.
-        if (value === "" || value === null || value === undefined || (typeof value === "number" && Number.isNaN(value))) continue;
-        const numeric = Number(value);
-        if (!Number.isFinite(numeric)) throw new Error(`Invalid numeric component statistic: ${path}`);
+        const numeric = typeof value === "string" && value.trim() === "" ? NaN : Number(value);
+        if (!Number.isFinite(numeric)) {
+          // Foundry's live form submission can turn blank number inputs into NaN,
+          // the string "NaN", or another non-finite value. Never let those values
+          // poison the structured data. Restore the last saved value when present;
+          // otherwise leave this statistic unset.
+          const previous = getPath(base?.stats ?? {}, path);
+          const previousNumeric = typeof previous === "string" && previous.trim() === "" ? NaN : Number(previous);
+          if (previous !== undefined && previous !== null && previous !== "" && Number.isFinite(previousNumeric)) {
+            foundry.utils.setProperty(component.stats, path, previousNumeric);
+          } else {
+            const parts = path.split(".");
+            const leaf = parts.pop();
+            const parent = parts.reduce((object, key) => object?.[key], component.stats);
+            if (parent && typeof parent === "object") delete parent[leaf];
+          }
+          continue;
+        }
         foundry.utils.setProperty(component.stats, path, numeric);
       }
       expanded.system ??= {};
