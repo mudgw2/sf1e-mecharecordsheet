@@ -60,7 +60,19 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         category,
         source: stored.source ?? this.item.system?.source ?? "",
         summary: stored.summary ?? "",
-        stats: stored.stats ?? {}
+        stats: stored.stats ?? {},
+        details: stored.details ?? {
+          abilities: legacyData?.abilities ?? [],
+          choices: legacyData?.choices ?? {},
+          auxiliarySystem: legacyData?.auxiliarySystem ?? {},
+          rulesTextStatus: legacyData?.rulesTextStatus ?? ""
+        },
+        detailsJson: JSON.stringify(stored.details ?? {
+          abilities: legacyData?.abilities ?? [],
+          choices: legacyData?.choices ?? {},
+          auxiliarySystem: legacyData?.auxiliarySystem ?? {},
+          rulesTextStatus: legacyData?.rulesTextStatus ?? ""
+        }, null, 2)
       };
       data.componentCategories = Object.keys(COMPONENT_FIELDS).map(value => ({
         value, label: value, selected: value === category
@@ -91,11 +103,34 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
 
     async _updateObject(event, formData) {
       const expanded = foundry.utils.expandObject(formData);
-      const component = expanded.system?.mechComponent ?? {};
+      const submitted = expanded.system?.mechComponent ?? {};
+      const systemData = this.item.system?.mechComponent;
+      const legacyData = this.item.flags?.[MODULE_ID]?.mechComponent ?? {};
+      const base = (systemData?.componentId || Object.keys(systemData?.stats ?? {}).length)
+        ? systemData : legacyData;
+      const component = {
+        ...foundry.utils.deepClone(base ?? {}),
+        ...submitted,
+        stats: {
+          ...foundry.utils.deepClone(base?.stats ?? {}),
+          ...(submitted.stats ?? {})
+        }
+      };
+      const detailsText = formData.mechComponentDetailsJson;
+      if (detailsText !== undefined) {
+        try {
+          component.details = detailsText.trim() ? JSON.parse(detailsText) : {};
+        } catch (error) {
+          ui.notifications.error("Additional component data must be valid JSON.");
+          throw error;
+        }
+        delete formData.mechComponentDetailsJson;
+      }
       component.schemaVersion = 1;
       component.stats ??= {};
       component.modifiers ??= {};
       component.rules ??= {};
+      component.details ??= {};
       for (const [path, , type] of Object.values(COMPONENT_FIELDS).flat()) {
         if (type !== "number") continue;
         const value = getPath(component.stats, path);
