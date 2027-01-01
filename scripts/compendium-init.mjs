@@ -1,14 +1,15 @@
 /**
- * Mech Components catalogue migration v5.
- * Reconciles the 93 canonical records while preserving custom compendium entries,
- * unrelated flags, and user-edited document content where the schema permits.
+ * Mech Components catalogue migration v6.
+ * Reconciles canonical v6 records and safely migrates Goods components to the
+ * dedicated Mech Component subtype without deleting/recreating existing Items.
  */
 Hooks.once("ready", async () => {
   if (!game.user?.isGM || game.system?.id !== "sfrpg") return;
 
   const MODULE_ID = "sfrpg-mech-sheet";
+  const COMPONENT_TYPE = MODULE_ID + ".mechComponent";
   const PACK_NAME = "mech-components";
-  const CATALOG_VERSION = 5;
+  const CATALOG_VERSION = 6;
   let pack = null;
   let unlocked = false;
   const journal = [];
@@ -17,76 +18,106 @@ Hooks.once("ready", async () => {
   let recordsRetyped = 0;
 
   const clone = value => foundry.utils.deepClone(value);
+  const forcedSystem = value => foundry.data.operators.ForcedReplacement.create(clone(value ?? {}));
+
+  function stableStringify(value) {
+    if (Array.isArray(value)) return "[" + value.map(stableStringify).join(",") + "]";
+    if (value && typeof value === "object") {
+      return "{" + Object.keys(value).sort().map(key =>
+        JSON.stringify(key) + ":" + stableStringify(value[key])
+      ).join(",") + "}";
+    }
+    return JSON.stringify(value);
+  }
 
   function mergeCanonicalFlags(existingFlags, source) {
     const flags = clone(existingFlags ?? {});
     const namespace = clone(flags[MODULE_ID] ?? {});
-    const previous = clone(namespace.mechComponent ?? {});
-    const canonical = source.flags[MODULE_ID].mechComponent;
-
-    // Canonical fields win; unknown extension fields and unrelated module flags survive.
-    for (const [key, value] of Object.entries(canonical)) previous[key] = clone(value);
-    namespace.mechComponent = previous;
+    for (const [key, value] of Object.entries(source.flags?.[MODULE_ID] ?? {})) {
+      namespace[key] = clone(value);
+    }
     flags[MODULE_ID] = namespace;
     return flags;
   }
 
+  function mergeCanonicalSystem(sourceSystem, preservedSystem) {
+    const merged = foundry.utils.mergeObject(
+      clone(sourceSystem ?? {}),
+      clone(preservedSystem ?? {}),
+      { inplace: false, overwrite: true }
+    );
+    if (sourceSystem?.description &&
+        Object.prototype.hasOwnProperty.call(sourceSystem.description, "value")) {
+      merged.description ??= {};
+      merged.description.value = clone(sourceSystem.description.value);
+    }
+    return merged;
+  }
+
   function validateCatalogue(catalogue) {
     if (!Array.isArray(catalogue) || catalogue.length !== 93) {
-      throw new Error(`Catalogue validation failed: expected 93 records, received ${catalogue?.length ?? "invalid data"}.`);
+      throw new Error("Catalogue validation failed: expected 93 records, received " +
+        (catalogue?.length ?? "invalid data") + ".");
     }
     const ids = new Set();
     for (const source of catalogue) {
       const component = source.flags?.[MODULE_ID]?.mechComponent;
-      const expectedType = component?.category === "Weapon" ? "weapon" : "goods";
+      const expectedType = component?.category === "Weapon" ? "weapon" : COMPONENT_TYPE;
+      const expectedSchema = expectedType === "weapon" ? 3 : 2;
       if (!source._id || ids.has(source._id) || source.type !== expectedType ||
           !component?.componentId || !component?.category ||
           !component.stats || typeof component.stats !== "object" ||
-          component.schemaVersion !== 2 || component.componentType !== "mech-component" ||
+          component.schemaVersion !== expectedSchema ||
+          component.componentType !== "mech-component" ||
           component.catalogVersion !== CATALOG_VERSION) {
-        throw new Error(`Invalid or duplicate catalogue record: ${source.name ?? source._id ?? "unknown"}.`);
+        throw new Error("Invalid or duplicate catalogue record: " +
+          (source.name ?? source._id ?? "unknown") + ".");
+      }
+      if (expectedType === "weapon" &&
+          source.flags?.[MODULE_ID]?.mechWeapon?.schemaVersion !== 1) {
+        throw new Error("Weapon record is missing Mech Weapon metadata: " + source._id);
       }
       ids.add(source._id);
     }
   }
 
-  function componentMatches(actual, canonical) {
-    if (!actual) return false;
-    const requiredKeys = [
-      "componentId", "category", "source", "summary", "stats",
-      "schemaVersion", "componentType", "slotGroup", "displayType",
-      "modifiers", "automationStatus", "catalogVersion"
-    ];
-    return requiredKeys.every(key =>
-      JSON.stringify(actual[key]) === JSON.stringify(canonical[key])
+  function moduleFlagsMatch(actualFlags, sourceFlags) {
+    const actual = actualFlags?.[MODULE_ID] ?? {};
+    const canonical = sourceFlags?.[MODULE_ID] ?? {};
+    return Object.entries(canonical).every(([key, value]) =>
+      stableStringify(actual[key]) === stableStringify(value)
     );
   }
 
   async function restoreSnapshot(snapshot) {
     await pack.getIndex();
-    let current = await pack.getDocument(snapshot._id);
-    if (current && current.type !== snapshot.type) {
-      await current.delete();
-      current = null;
-    }
+    const current = await pack.getDocument(snapshot._id);
     if (!current) {
       const [restored] = await Item.createDocuments([clone(snapshot)], {
         pack: pack.collection,
         keepId: true
       });
       if (!restored || restored.id !== snapshot._id || restored.type !== snapshot.type) {
-        throw new Error(`Could not restore original compendium record ${snapshot.name} (${snapshot._id}).`);
+        throw new Error("Could not restore original compendium record " +
+          snapshot.name + " (" + snapshot._id + ").");
       }
       return;
     }
 
-    // Restore only fields this migration changes, avoiding unrelated document metadata.
-    await current.update({
+    const updateData = {
       name: snapshot.name,
       img: snapshot.img,
-      "system.description.value": snapshot.system?.description?.value ?? "",
-      "flags": clone(snapshot.flags ?? {})
-    });
+      folder: snapshot.folder ?? null,
+      sort: snapshot.sort ?? 0,
+      system: forcedSystem(snapshot.system),
+      effects: clone(snapshot.effects ?? []),
+      flags: clone(snapshot.flags ?? {})
+    };
+    if (current.type !== snapshot.type) updateData.type = snapshot.type;
+    await current.update(updateData);
+    if (current.type !== snapshot.type) {
+      throw new Error("Rollback restored the wrong Item type for " + snapshot._id);
+    }
   }
 
   async function rollback() {
@@ -102,7 +133,7 @@ Hooks.once("ready", async () => {
         }
       } catch (error) {
         failures.push({ id: entry.id, error });
-        console.error(`SFRPG Mech Sheet | Rollback failed for ${entry.id}.`, error);
+        console.error("SFRPG Mech Sheet | Rollback failed for " + entry.id + ".", error);
       }
     }
     await pack.getIndex();
@@ -110,7 +141,7 @@ Hooks.once("ready", async () => {
   }
 
   try {
-    pack = game.packs.get(`world.${PACK_NAME}`);
+    pack = game.packs.get("world." + PACK_NAME);
     if (!pack) {
       pack = await foundry.documents.collections.CompendiumCollection.createCompendium({
         name: PACK_NAME,
@@ -125,8 +156,8 @@ Hooks.once("ready", async () => {
       throw new Error("The Mech Components pack could not be opened as an Item compendium.");
     }
 
-    const response = await fetch(`modules/${MODULE_ID}/data/mech-components.json`);
-    if (!response.ok) throw new Error(`Could not load bundled catalogue (${response.status}).`);
+    const response = await fetch("modules/" + MODULE_ID + "/data/mech-components.json");
+    if (!response.ok) throw new Error("Could not load bundled catalogue (" + response.status + ").");
     const catalogue = await response.json();
     validateCatalogue(catalogue);
 
@@ -136,7 +167,6 @@ Hooks.once("ready", async () => {
 
     const existingIds = new Set(pack.index.keys());
     const missing = catalogue.filter(source => !existingIds.has(source._id));
-
     if (missing.length) {
       const created = await Item.createDocuments(missing, {
         pack: pack.collection,
@@ -145,124 +175,98 @@ Hooks.once("ready", async () => {
       for (const item of created) journal.push({ kind: "added", id: item.id });
       recordsAdded = created.length;
       if (created.length !== missing.length) {
-        throw new Error(`Only ${created.length} of ${missing.length} missing catalogue records were created.`);
+        throw new Error("Only " + created.length + " of " + missing.length +
+          " missing catalogue records were created.");
       }
     }
 
     for (const source of catalogue) {
-      // New records are already canonical; existing records are reconciled below.
       if (!existingIds.has(source._id)) continue;
-
       const current = await pack.getDocument(source._id);
-      if (!current) throw new Error(`Could not load existing catalogue record ${source._id}.`);
-      const preserved = current.toObject();
-      const canonicalComponent = source.flags[MODULE_ID].mechComponent;
-      const storedComponent = current.flags?.[MODULE_ID]?.mechComponent;
+      if (!current) throw new Error("Could not load existing catalogue record " + source._id + ".");
 
-      // Never downgrade a record written by a newer catalogue migration.
-      // A stale module script or cached catalogue may run after a newer version
-      // has already updated the world compendium.
-      if (Number(storedComponent?.catalogVersion) > Number(canonicalComponent.catalogVersion)) {
-        continue;
-      }
+      const preserved = current.toObject();
+      const storedComponent = current.flags?.[MODULE_ID]?.mechComponent;
+      if (Number(storedComponent?.catalogVersion) > CATALOG_VERSION) continue;
 
       const flags = mergeCanonicalFlags(preserved.flags, source);
+      const system = mergeCanonicalSystem(source.system, preserved.system);
+      const typeChanged = current.type !== source.type;
+      const needsRefresh = typeChanged ||
+        current.name !== source.name ||
+        current.img !== source.img ||
+        stableStringify(system) !== stableStringify(preserved.system ?? {}) ||
+        !moduleFlagsMatch(preserved.flags, source.flags);
 
-      if (current.type !== source.type) {
-        // Item type is immutable. Preserve document identity and user content while
-        // refreshing canonical module metadata and supplying native schema defaults.
-        const replacement = clone(source);
-        replacement._id = current.id;
-        replacement.name = preserved.name || source.name;
-        replacement.img = preserved.img || source.img;
-        replacement.folder = preserved.folder ?? source.folder ?? null;
-        replacement.sort = preserved.sort ?? source.sort ?? 0;
-        replacement.flags = flags;
-        replacement.system = foundry.utils.mergeObject(
-          clone(source.system ?? {}),
-          clone(preserved.system ?? {}),
-          { inplace: false, overwrite: true }
-        );
+      if (!needsRefresh) continue;
+      journal.push({ kind: "snapshot", id: source._id, snapshot: preserved });
 
-        // Journal before the first destructive operation so later failures can roll back.
-        journal.push({ kind: "snapshot", id: source._id, snapshot: preserved });
-        await current.delete();
-        const [created] = await Item.createDocuments([replacement], {
-          pack: pack.collection,
-          keepId: true
-        });
-        if (!created || created.id !== source._id || created.type !== source.type) {
-          throw new Error(`Could not recreate ${source.name} as ${source.type}.`);
-        }
-        recordsRetyped++;
-        continue;
+      const updateData = {
+        name: source.name,
+        img: source.img,
+        folder: preserved.folder ?? source.folder ?? null,
+        sort: preserved.sort ?? source.sort ?? 0,
+        system: forcedSystem(system),
+        flags
+      };
+      if (typeChanged) updateData.type = source.type;
+
+      await current.update(updateData);
+      if (current.id !== source._id || current.type !== source.type) {
+        throw new Error("Could not update " + source.name + " to canonical type " + source.type + ".");
       }
-
-      const needsRefresh =
-        Number(current.flags?.[MODULE_ID]?.mechComponent?.catalogVersion) < CATALOG_VERSION ||
-        !componentMatches(current.flags?.[MODULE_ID]?.mechComponent, canonicalComponent);
-
-      if (needsRefresh) {
-        journal.push({ kind: "snapshot", id: source._id, snapshot: preserved });
-        await current.update({
-          name: source.name,
-          img: source.img,
-          "system.description.value": source.system?.description?.value ?? "",
-          "flags": flags
-        });
-        recordsUpdated++;
-      }
+      if (typeChanged) recordsRetyped++;
+      else recordsUpdated++;
     }
 
     await pack.getIndex();
     const missingCanonical = catalogue.filter(source => !pack.index.has(source._id));
     if (missingCanonical.length) {
-      throw new Error(`Migration incomplete: ${missingCanonical.length} canonical records are missing.`);
+      throw new Error("Migration incomplete: " + missingCanonical.length + " canonical records are missing.");
     }
 
-    // Verify every canonical entry after all writes, not just that its ID exists.
     for (const source of catalogue) {
       const item = await pack.getDocument(source._id);
-      const canonicalComponent = source.flags[MODULE_ID].mechComponent;
       const storedComponent = item?.flags?.[MODULE_ID]?.mechComponent;
-      const newerCatalogueRecord = Number(storedComponent?.catalogVersion) > Number(canonicalComponent.catalogVersion);
-      if (!item || (!newerCatalogueRecord && (item.type !== source.type ||
-          !componentMatches(storedComponent, canonicalComponent)))) {
-        throw new Error(`Post-migration verification failed for ${source.name} (${source._id}).`);
+      const newer = Number(storedComponent?.catalogVersion) > CATALOG_VERSION;
+      if (!item || (!newer &&
+          (item.type !== source.type || !moduleFlagsMatch(item.flags, source.flags)))) {
+        throw new Error("Post-migration verification failed for " +
+          source.name + " (" + source._id + ").");
       }
     }
 
     await pack.configure({ locked: true });
     unlocked = false;
-
     const customCount = pack.index.size - catalogue.length;
-    console.log(
-      `SFRPG Mech Sheet | Catalogue v${CATALOG_VERSION} verified: ${catalogue.length} canonical entries; ${recordsAdded} added, ${recordsUpdated} refreshed, ${recordsRetyped} retyped; ${customCount} custom entries preserved.`
-    );
+    console.log("SFRPG Mech Sheet | Catalogue v" + CATALOG_VERSION +
+      " verified: " + catalogue.length + " canonical entries; " +
+      recordsAdded + " added, " + recordsUpdated + " refreshed, " +
+      recordsRetyped + " retyped; " + customCount + " custom entries preserved.");
+
     if (recordsAdded || recordsUpdated || recordsRetyped) {
-      ui.notifications.info(
-        `Mech Components catalogue updated: ${recordsAdded} added, ${recordsUpdated} refreshed, ${recordsRetyped} retyped.`
-      );
+      ui.notifications.info("Mech Components catalogue updated: " +
+        recordsAdded + " added, " + recordsUpdated + " refreshed, " +
+        recordsRetyped + " retyped.");
     }
   } catch (error) {
     console.error("SFRPG Mech Sheet | Mech Components catalogue migration failed.", error);
     if (pack && journal.length) {
       const failures = await rollback();
       if (failures.length) {
-        ui.notifications.error(
-          `Mech Components migration failed. Rollback also had ${failures.length} failure(s); inspect the console immediately.`
-        );
+        ui.notifications.error("Mech Components migration failed. Rollback also had " +
+          failures.length + " failure(s); inspect the console immediately.");
       } else {
         ui.notifications.warn("Mech Components migration failed; changes made during this run were rolled back.");
       }
     }
-    ui.notifications.error(`Mech Components catalogue update failed: ${error.message}`);
+    ui.notifications.error("Mech Components catalogue update failed: " + error.message);
   } finally {
     if (pack && unlocked) {
       try {
         await pack.configure({ locked: true });
       } catch (lockError) {
-        console.error("SFRPG Mech Sheet | Could not relock Mech Components pack.", lockError);
+        console.error("SFRPG Mech Sheet | Could not relock Mech Components compendium.", lockError);
         ui.notifications.error("Could not relock the Mech Components compendium. Check the console.");
       }
     }
