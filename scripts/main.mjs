@@ -1,11 +1,13 @@
 ﻿import { createMechSheetClass } from "./mech-sheet.mjs";
 import { processMechHpChange } from "./actions.mjs";
 import { registerMechComponentDataModel } from "./mech-component-model.mjs";
+import { registerActorComponentSync } from "./actor-component-sync.mjs";
 
 const mechHpBeforeUpdate = new Map();
 
 Hooks.once("init", async () => {
   registerMechComponentDataModel();
+  Hooks.once("ready", registerActorComponentSync);
 
   // Give dedicated Mech Component Items the native Goods editor.
   // The native sheet derives its template from Item.type, so override
