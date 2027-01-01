@@ -1,9 +1,11 @@
 import { createMechSheetClass } from "./mech-sheet.mjs";
 import { processMechHpChange } from "./actions.mjs";
+import { registerMechComponentDataModel } from "./mech-component-model.mjs";
 
 const mechHpBeforeUpdate = new Map();
 
 Hooks.once("init", async () => {
+  registerMechComponentDataModel();
   Hooks.on("preUpdateActor", (actor, changes) => {
     const hpChanged = foundry.utils.getProperty(changes, "system.attributes.hp.value") !== undefined
       || changes?.system?.attributes?.hp?.value !== undefined;
