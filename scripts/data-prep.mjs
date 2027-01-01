@@ -218,6 +218,7 @@ export async function prepareMechData(sheetInstance, options) {
         name: item.name,
         summary: component.summary ?? "",
         verificationStatus: rules.rulesVerificationStatus ?? "unverified",
+        isVerified: rules.rulesVerificationStatus === "verified",
         sourceTitle: rules.rulesSource?.title ?? "",
         sourcePages: rules.rulesSource?.pages ?? "",
         prerequisites: list(rules.prerequisites).map(formatAuxiliaryRecord).filter(Boolean),
