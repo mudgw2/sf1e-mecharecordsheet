@@ -96,7 +96,7 @@ export function validateMechComponentInstallation(actorItems = [], candidate, ca
 
 /** Validate auxiliary-system capacity without mutating actor documents. */
 export function validateMechAuxiliaryCapacity(actorItems = [], candidate, candidateItemId = null) {
-  const component = candidate?.flags?.[MECH_MODULE_ID]?.mechComponent ?? candidate ?? {};
+  const component = getMechComponent(candidate) ?? candidate ?? {};
   if (normalizeMechComponentCategory(component.category) !== "auxiliary system") return { valid: true };
   const installed = actorItems.filter(item => item.id !== candidateItemId && isInstalledMechComponent(item) &&
     normalizeMechComponentCategory(getMechComponent(item)?.category) === "auxiliary system");
