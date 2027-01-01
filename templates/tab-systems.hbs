@@ -25,42 +25,8 @@
         <img src="{{component.img}}" width="28" height="28" style="border:0;flex:0 0 28px;" />
         <span style="flex:1;">{{component.name}} <small style="color:#00c4cc;">{{component.category}}</small></span>
         <button type="button" class="item-edit" title="Edit {{component.name}}" style="flex:0 0 26px;"><i class="fas fa-edit"></i></button>
-        {{#if component.auxiliaryReference}}
-        <button type="button" class="mech-auxiliary-help" title="View {{component.name}} rules reference" aria-label="View {{component.name}} rules reference"><i class="fas fa-question-circle"></i></button>
-        {{/if}}
         <button type="button" class="mech-component-remove" title="Uninstall component" style="flex:0 0 26px;"><i class="fas fa-times"></i></button>
       </div>
-      {{#if component.auxiliaryReference}}
-        <div class="mech-auxiliary-reference-content" hidden>
-          <summary>
-            <strong>{{component.name}} — Rules Reference</strong>
-            <small class="{{#if component.auxiliaryReference.isVerified}}verified{{else}}unverified{{/if}}">{{component.auxiliaryReference.verificationStatus}}</small>
-          </summary>
-          <div class="mech-auxiliary-system-reference-body">
-            {{#if component.auxiliaryReference.prerequisites.length}}
-              <div><strong>Prerequisites</strong><ul>{{#each component.auxiliaryReference.prerequisites as |entry|}}<li>{{entry}}</li>{{/each}}</ul></div>
-            {{/if}}
-            {{#if component.auxiliaryReference.passiveEffects.length}}
-              <div><strong>Passive Effects</strong><ul>{{#each component.auxiliaryReference.passiveEffects as |entry|}}<li>{{entry}}</li>{{/each}}</ul></div>
-            {{/if}}
-            {{#if component.auxiliaryReference.abilities.length}}
-              <div><strong>Abilities</strong>
-                {{#each component.auxiliaryReference.abilities as |ability|}}
-                  <div class="mech-auxiliary-ability">
-                    <strong>{{ability.name}}</strong>
-                    <small>{{ability.activation}}{{#if ability.powerPointCost}} · {{ability.powerPointCost}} PP{{/if}}{{#if ability.duration}} · {{ability.duration}}{{/if}}</small>
-                    {{#if ability.effects.length}}<ul>{{#each ability.effects as |effect|}}<li>{{effect}}</li>{{/each}}</ul>{{/if}}
-                    {{#if ability.usageLimit}}<small>Usage limit: {{ability.usageLimit}}</small>{{/if}}
-                  </div>
-                {{/each}}
-              </div>
-            {{/if}}
-            {{#if component.auxiliaryReference.usageLimits.length}}<div><strong>Usage Limits</strong><ul>{{#each component.auxiliaryReference.usageLimits as |entry|}}<li>{{entry}}</li>{{/each}}</ul></div>{{/if}}
-            {{#if component.auxiliaryReference.selections.length}}<div><strong>Selections</strong><ul>{{#each component.auxiliaryReference.selections as |entry|}}<li>{{entry}}</li>{{/each}}</ul></div>{{/if}}
-            {{#if component.auxiliaryReference.sourceTitle}}<small class="mech-auxiliary-source">{{component.auxiliaryReference.sourceTitle}}{{#if component.auxiliaryReference.sourcePages}}, pages {{component.auxiliaryReference.sourcePages}}{{/if}} · Reference only; activation is not automated.</small>{{/if}}
-          </div>
-        </div>
-      {{/if}}
     {{else}}
       <small style="color:#9eacc0;">No auxiliary systems or upgrades installed.</small>
     {{/each}}
