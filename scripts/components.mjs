@@ -10,105 +10,25 @@ export function getMechComponent(item) {
   return item?.flags?.[MECH_MODULE_ID]?.mechComponent ?? null;
 }
 
+export const MECH_COMPONENT_ITEM_TYPE = `${MECH_MODULE_ID}.mechComponent`;
+
 const CUSTOM_COMPONENT_CATEGORIES = new Set([
   "frame", "upper limb", "lower limb", "power core", "power core template",
-  "auxiliary system", "upgrade", "weapon"
+  "auxiliary system", "upgrade"
 ]);
 
-function parseComponentValue(value) {
-  const text = String(value ?? "").trim().replace(/\s+/g, " ");
-  if (!text) return "";
-  if (/^-?\d+(?:\.\d+)?$/.test(text)) return Number(text);
-  return text;
-}
-
-function canonicalComponentStat(label) {
-  const key = String(label ?? "").trim().replace(/\s+/g, "").toLowerCase();
-  const names = {
-    basehp: "baseHP", hpadvancement: "hpAdvancement", hardness: "hardness",
-    eac: "EAC", kac: "KAC", fort: "Fort", fortitude: "Fort",
-    ref: "Ref", reflex: "Ref", speed: "speed", strength: "Strength",
-    frameslots: "frameSlots", auxslots: "auxSlots", operators: "operators",
-    slots: "slots", slotsrequired: "slotsRequired", level: "level",
-    weaponlevel: "weaponLevel", capacity: "capacity", range: "range",
-    damage: "damage", damagetype: "damageType", usage: "usage",
-    cost: "cost", critical: "critical", special: "special"
-  };
-  return names[key] ?? String(label ?? "").trim();
-}
-
-/**
- * Return component metadata from either the module flag or a user-created
- * Starfinder Goods item. Custom Goods are recognized only when their
- * description explicitly declares a supported Category and contains a
- * Component Statistics table. The source document is never modified here.
- */
 export function getMechComponentForInstallation(item) {
+  if (item?.type !== MECH_COMPONENT_ITEM_TYPE) return null;
   const stored = getMechComponent(item);
-  if (stored) {
-    const component = foundry.utils.deepClone(stored);
-    if (!component.componentType && CUSTOM_COMPONENT_CATEGORIES.has(normalizeMechComponentCategory(component.category))) {
-      component.componentType = "mech-component";
-      component.schemaVersion ??= MECH_COMPONENT_SCHEMA_VERSION;
-      component.automationStatus ??= "reference";
-      component.componentId ??= `custom-${item.id}`;
-    }
-    return component;
-  }
-  if (item?.type !== "goods") return null;
+  if (!stored || stored.componentType !== "mech-component") return null;
+  const category = normalizeMechComponentCategory(stored.category);
+  if (!CUSTOM_COMPONENT_CATEGORIES.has(category)) return null;
 
-  const description = item.system?.description?.value
-    ?? item.system?.description?.chat
-    ?? item.system?.description
-    ?? "";
-  if (!description) return null;
-
-  const parsed = new DOMParser().parseFromString(String(description), "text/html");
-  const text = parsed.body?.textContent ?? String(description).replace(/<[^>]*>/g, " ");
-  const categoryMatch = text.match(/\bCategory\s*:\s*(Frame|Upper\s+Limb|Lower\s+Limb|Power\s+Core(?:\s+Template)?|Auxiliary\s+System|Upgrade|Weapon)\b/i);
-  if (!categoryMatch) return null;
-  const category = categoryMatch[1].replace(/\s+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-  if (!CUSTOM_COMPONENT_CATEGORIES.has(normalizeMechComponentCategory(category))) return null;
-
-  const stats = {};
-  for (const row of parsed.querySelectorAll("table tr")) {
-    const cells = [...row.querySelectorAll("th, td")];
-    if (cells.length < 2) continue;
-    const label = cells[0].textContent.trim();
-    const value = cells.slice(1).map(cell => cell.textContent.trim()).filter(Boolean).join(" ");
-    if (!label || !value || /^component statistics$/i.test(label)) continue;
-    stats[canonicalComponentStat(label)] = parseComponentValue(value);
-  }
-
-  // Also support simple text-based key/value descriptions when a user has
-  // entered the statistics without an HTML table.
-  if (!Object.keys(stats).length) {
-    const statStart = text.search(/Component\s+Statistics/i);
-    if (statStart >= 0) {
-      const remainder = text.slice(statStart).replace(/^Component\s+Statistics/i, "");
-      for (const line of remainder.split(/[\r\n]+/)) {
-        const match = line.match(/^\s*([A-Za-z][A-Za-z0-9 ]{1,30})\s*[:=]\s*([^\r\n]+?)\s*$/);
-        if (match) stats[canonicalComponentStat(match[1])] = parseComponentValue(match[2]);
-      }
-    }
-  }
-  if (!Object.keys(stats).length) return null;
-
-  const sourceText = text.match(/\bSource\s*:\s*([^\n\r]+)/i)?.[1]?.trim() ?? "Custom";
-  return {
-    category,
-    source: sourceText,
-    summary: item.name,
-    stats,
-    kind: "component",
-    schemaVersion: MECH_COMPONENT_SCHEMA_VERSION,
-    componentType: "mech-component",
-    slotGroup: normalizeMechComponentCategory(category).replace(/\s+/g, "-"),
-    displayType: "Mech Component",
-    modifiers: {},
-    automationStatus: "reference",
-    componentId: `custom-${item.id}`
-  };
+  const component = foundry.utils.deepClone(stored);
+  component.schemaVersion ??= MECH_COMPONENT_SCHEMA_VERSION;
+  component.automationStatus ??= "reference";
+  component.componentId ??= `custom-${item.id}`;
+  return component;
 }
 
 /** Canonical fixed installation slots used by the Systems tab. */
@@ -245,7 +165,8 @@ export function validateMechWeaponInstallation(actorItems = [], weapon, installL
 
 export function isInstalledMechComponent(item) {
   return Boolean(
-    getMechComponent(item) &&
+    item?.type === MECH_COMPONENT_ITEM_TYPE &&
+    getMechComponent(item)?.componentType === "mech-component" &&
     item.flags?.[MECH_MODULE_ID]?.installation?.installed === true
   );
 }
