@@ -1,18 +1,8 @@
+import { MECH_WEAPON_DAMAGE, getMechWeaponDamage } from "./mech-weapon-damage.mjs";
+
 const MODULE_ID = "sfrpg-mech-sheet";
 const TEMPLATE = `modules/${MODULE_ID}/templates/mech-weapon-sheet.hbs`;
 
-const DAMAGE_TABLE = {
-  1:{low:"1d4",medium:"1d6",high:"1d10",extreme:"1d12"},2:{low:"1d6",medium:"1d8",high:"2d6",extreme:"2d8"},
-  3:{low:"2d4",medium:"2d6",high:"2d8",extreme:"2d10"},4:{low:"2d6",medium:"2d8",high:"2d10",extreme:"2d12"},
-  5:{low:"3d4",medium:"3d6",high:"3d8",extreme:"3d10"},6:{low:"3d6",medium:"3d8",high:"3d10",extreme:"3d12"},
-  7:{low:"5d4",medium:"4d6",high:"4d8",extreme:"4d10"},8:{low:"6d4",medium:"5d6",high:"4d10",extreme:"4d12"},
-  9:{low:"7d4",medium:"4d8",high:"5d8",extreme:"5d10"},10:{low:"8d4",medium:"6d6",high:"5d10",extreme:"5d12"},
-  11:{low:"9d4",medium:"6d8",high:"6d10",extreme:"6d12"},12:{low:"10d4",medium:"9d6",high:"7d10",extreme:"7d12"},
-  13:{low:"11d4",medium:"10d6",high:"8d10",extreme:"8d12"},14:{low:"12d4",medium:"9d8",high:"9d10",extreme:"9d12"},
-  15:{low:"10d6",medium:"10d8",high:"10d10",extreme:"10d12"},16:{low:"11d6",medium:"11d8",high:"11d10",extreme:"11d12"},
-  17:{low:"12d6",medium:"12d8",high:"12d10",extreme:"12d12"},18:{low:"13d6",medium:"13d8",high:"13d10",extreme:"13d12"},
-  19:{low:"14d6",medium:"14d8",high:"14d10",extreme:"14d12"},20:{low:"15d6",medium:"15d8",high:"15d10",extreme:"15d12"}
-};
 const DAMAGE_TYPES = ["A","B","C","E","F","P","S","So","E&F","F&P","P or S","P&F"];
 const SLOT_TYPES = ["frame","upper limb","lower limb"];
 
@@ -30,7 +20,8 @@ function readWeapon(item) {
   const rawSlotTypes = stats.slotTypes ?? stats.allowedSlotLocations;
   const slotTypes = Array.isArray(rawSlotTypes) ? rawSlotTypes.map(v => String(v).toLowerCase())
     : String(stats.slotType ?? "upper limb").toLowerCase().split(/\s+or\s+/).map(v => v.trim());
-  return { component, reference, stats, category, level, slotTypes };
+  const actorStrengthModifier = Number(item.parent?.getFlag?.(MODULE_ID, "mechData")?.strMod) || 0;
+  return { component, reference, stats, category, level, slotTypes, actorTier, actorStrengthModifier };
 }
 
 export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2) {
@@ -43,7 +34,7 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const { stats, reference, category, level, slotTypes } = readWeapon(this.item);
+    const { stats, reference, category, level, slotTypes, actorTier, actorStrengthModifier } = readWeapon(this.item);
     const description = this.item.system?.description?.value ?? "";
     context.weapon = {
       name: this.item.name, img: this.item.img, description, level, category,
@@ -53,7 +44,8 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
       usage: stats.usage ?? "", slots: stats.slotCount ?? stats.slotsRequired ?? (Number.parseInt(stats.slots, 10) || 1),
       multiplier: Number(stats.mpCostMultiplier ?? stats.mpCostPerTier ?? String(stats.cost ?? "2").match(/[\d.]+/)?.[0] ?? 2),
       special: stats.special ?? "", modifiers: reference.modifiersText ?? "",
-      slotTypes, damagePreview: DAMAGE_TABLE[level]?.[category] ?? "—"
+      slotTypes, mechTier: actorTier || 0, strengthModifier: actorStrengthModifier,
+      damagePreview: actorTier ? getMechWeaponDamage(stats, reference, actorTier, actorStrengthModifier).formula : (MECH_WEAPON_DAMAGE[level]?.[category] ?? "—")
     };
     context.damageTypes = DAMAGE_TYPES.map(value => ({value, selected:value === context.weapon.damageType}));
     context.damageCategories = ["low","medium","high","extreme"].map(value => ({value,label:value[0].toUpperCase()+value.slice(1),selected:value===category}));
@@ -94,7 +86,14 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
       const level = Number(root.querySelector("[name='weaponLevel']")?.value);
       const category = root.querySelector("[name='damageCategory']")?.value;
       const preview = root.querySelector("[data-damage-preview]");
-      if (preview) preview.textContent = DAMAGE_TABLE[level]?.[category] ?? "—";
+      if (preview) {
+        const tier = Number(preview.dataset.mechTier) || 0;
+        const strength = Number(preview.dataset.strengthModifier) || 0;
+        const weaponType = root.querySelector('[name="weaponType"]')?.value ?? "ranged";
+        const baseDice = MECH_WEAPON_DAMAGE[level]?.[category] ?? null;
+        const formula = tier ? getMechWeaponDamage({ level, damageCategory: category, weaponType }, { weaponLevel: level }, tier, strength).formula : baseDice;
+        preview.textContent = formula ?? "—";
+      }
     };
     root.querySelector("[name='weaponLevel']")?.addEventListener("input", refreshDamage);
     root.querySelector("[name='damageCategory']")?.addEventListener("change", refreshDamage);
