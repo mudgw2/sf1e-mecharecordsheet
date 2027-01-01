@@ -129,7 +129,11 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       const detailsText = formData.mechComponentDetailsJson;
       if (detailsText !== undefined) {
         try {
-          component.details = detailsText.trim() ? JSON.parse(detailsText) : {};
+          const parsed = detailsText.trim() ? JSON.parse(detailsText) : {};
+          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") {
+            throw new Error("Additional component data must be a JSON object.");
+          }
+          component.details = parsed;
         } catch (error) {
           ui.notifications.error("Additional component data must be valid JSON.");
           throw error;
