@@ -65,13 +65,21 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
           abilities: legacyData?.abilities ?? [],
           choices: legacyData?.choices ?? {},
           auxiliarySystem: legacyData?.auxiliarySystem ?? {},
-          rulesTextStatus: legacyData?.rulesTextStatus ?? ""
+          rulesTextStatus: legacyData?.rulesTextStatus ?? "",
+          reference: legacyData?.reference ?? "",
+          kind: legacyData?.kind ?? "component",
+          missingCatalogueFields: legacyData?.missingCatalogueFields ?? [],
+          catalogueCompleteness: legacyData?.catalogueCompleteness ?? ""
         },
         detailsJson: JSON.stringify(stored.details ?? {
           abilities: legacyData?.abilities ?? [],
           choices: legacyData?.choices ?? {},
           auxiliarySystem: legacyData?.auxiliarySystem ?? {},
-          rulesTextStatus: legacyData?.rulesTextStatus ?? ""
+          rulesTextStatus: legacyData?.rulesTextStatus ?? "",
+          reference: legacyData?.reference ?? "",
+          kind: legacyData?.kind ?? "component",
+          missingCatalogueFields: legacyData?.missingCatalogueFields ?? [],
+          catalogueCompleteness: legacyData?.catalogueCompleteness ?? ""
         }, null, 2)
       };
       data.componentCategories = Object.keys(COMPONENT_FIELDS).map(value => ({
@@ -130,6 +138,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         delete expanded.mechComponentDetailsJson;
         delete expanded.mechComponentDetailsJson;
       }
+      component.componentId = component.componentId || `custom-${this.item.id}`;
       component.schemaVersion = 1;
       component.stats ??= {};
       component.modifiers ??= {};
