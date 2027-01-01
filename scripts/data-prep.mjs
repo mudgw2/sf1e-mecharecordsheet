@@ -465,6 +465,7 @@ export async function prepareMechData(sheetInstance, options) {
       return {
         id: item.id, name: item.name, img: item.img,
         category: component.category ?? 'Component',
+        isAuxiliarySystem: component.category === 'Auxiliary System',
         auxiliaryRules: auxiliary ? {
           verificationStatus: auxiliary.rulesVerificationStatus ?? 'unverified',
           sourceTitle: auxiliary.rulesSource?.title ?? component.source ?? '',
