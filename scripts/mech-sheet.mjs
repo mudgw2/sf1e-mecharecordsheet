@@ -1,6 +1,6 @@
 import { prepareMechData } from "./data-prep.mjs";
 import { logAction, usePPAbility, rollSystemFailure } from "./actions.mjs";
-import { handleDropItem, handleReloadOrUnload, handleItemRoll, handleItemEdit, handleItemDelete, handleRemoveMechComponent, handleRemoveCrewMember, handleCrewDrop, handleAddMechWeapon, handleAddWeapon, handleAddAmmunition, handleWeaponOperatorChange, handleWeaponAttackStatisticChange } from "./inventory.mjs";
+import { handleDropItem, handleReloadOrUnload, handleItemRoll, handleItemEdit, handleItemDelete, handleRemoveMechComponent, handleRemoveCrewMember, handleCrewDrop, handleAddMechWeapon, handleAddWeapon, handleAddAmmunition, handleWeaponOperatorChange, handleWeaponAttackStatisticChange, handleWeaponInstallationChange } from "./inventory.mjs";
 import { persistMechField, persistPPAbilities, addPPAbility, removePPAbility, resetMechResource, clearActionLog } from "./persistence.mjs";
 
 function updateMechResourceProgress(html, resource) {
@@ -286,6 +286,15 @@ export function createMechSheetClass() {
 
       html.find('.item .rollable').on('click', (e) => handleItemRoll(this, e));
       html.find('.item-edit').on('click', (e) => handleItemEdit(this, e));
+      html.off("click.mechWeaponInstall", ".mech-weapon-install");
+      html.on("click.mechWeaponInstall", ".mech-weapon-install", async (event) => {
+        try {
+          await handleWeaponInstallationChange(this, event);
+        } catch (error) {
+          console.error("[sfrpg-mech-sheet] Weapon installation failed:", error);
+          ui.notifications.error("Could not change weapon installation. Check the console for details.");
+        }
+      });
       html.find('.item-delete').on('click', (e) => handleItemDelete(this, e));
       html.find('.reload-ammo, .unload-ammo').on('click', (e) => handleReloadOrUnload(this, e));
       // Persist the firing operator and attack statistic on the actor-owned
