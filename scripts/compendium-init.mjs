@@ -240,8 +240,13 @@ Hooks.once("ready", async () => {
       const item = await pack.getDocument(source._id);
       const storedComponent = item?.flags?.[MODULE_ID]?.mechComponent;
       const newer = Number(storedComponent?.catalogVersion) > CATALOG_VERSION;
+      const structured = item?.system?.mechComponent;
+      const structuredMismatch = source.type === COMPONENT_TYPE &&
+        (!structured || structured.category !== source.system.mechComponent.category ||
+         stableStringify(structured.stats) !== stableStringify(source.system.mechComponent.stats) ||
+         stableStringify(structured.details) !== stableStringify(source.system.mechComponent.details));
       if (!item || (!newer &&
-          (item.type !== source.type || !moduleFlagsMatch(item.flags, source.flags)))) {
+          (item.type !== source.type || !moduleFlagsMatch(item.flags, source.flags) || structuredMismatch))) {
         throw new Error("Post-migration verification failed for " +
           source.name + " (" + source._id + ").");
       }
