@@ -1,5 +1,5 @@
 import { logAction } from "./actions.mjs";
-import { getMechComponent, getMechComponentForInstallation, validateMechComponentInstallation, validateMechAuxiliaryCapacity, synchronizeNativeComponentModifier } from "./components.mjs";
+import { getMechComponent, getMechComponentForInstallation, validateMechComponentInstallation, validateMechAuxiliaryCapacity, validateMechWeaponInstallation, isInstalledMechComponent, normalizeMechComponentCategory, synchronizeNativeComponentModifier } from "./components.mjs";
 import { openMechWeaponSheet } from "./mech-weapon-sheet.mjs";
 
 export async function handleDropItem(sheet, event, data) {
@@ -120,6 +120,80 @@ async function installMechComponent(sheet, sourceItem, resolvedComponent = getMe
   ui.notifications.info(`Installed ${installed.name} on ${actor.name}.`);
   await logAction(actor, `Installed ${installed.name}`);
   return sheet.render(false);
+}
+
+export async function handleWeaponInstallationChange(sheet, event) {
+  event.preventDefault();
+  event.stopPropagation();
+  const actor = sheet.actor;
+  if (!actor?.isOwner) return false;
+  const row = event.currentTarget.closest(".weapon-row");
+  const weapon = row ? actor.items.get(row.dataset.itemId) : null;
+  if (!weapon || weapon.type !== "weapon") return false;
+
+  const current = weapon.flags?.["sfrpg-mech-sheet"]?.weaponInstallation ?? {};
+  if (current.installed === true) {
+    await weapon.update({ "flags.sfrpg-mech-sheet.weaponInstallation": {
+      installed: false,
+      installLocation: current.installLocation ?? null,
+      uninstalledAt: new Date().toISOString()
+    }});
+    await logAction(actor, \`Uninstalled weapon: \${weapon.name}\`);
+    ui.notifications.info(\`\${weapon.name} uninstalled. Its inventory record was retained.\`);
+    await sheet.render(false);
+    return true;
+  }
+
+  const component = getMechComponent(weapon);
+  const reference = weapon.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
+  const stats = component?.stats ?? reference.editedStats ?? reference.mechStats ?? {};
+  const allowedRaw = stats.allowedSlotLocations ?? stats.slotTypes ?? stats.slotType ?? "";
+  const allowed = (Array.isArray(allowedRaw) ? allowedRaw : String(allowedRaw).split(/\s+or\s+|[,;]/))
+    .map(normalizeMechComponentCategory).filter(Boolean);
+  const locations = [
+    ["frame", "Frame"],
+    ["upper limb", "Upper Limb"],
+    ["lower limb", "Lower Limb"]
+  ].filter(([key]) => allowed.includes(key) && actor.items.some(item =>
+    isInstalledMechComponent(item) &&
+    normalizeMechComponentCategory(getMechComponent(item)?.category) === key
+  ));
+
+  if (!locations.length) {
+    ui.notifications.warn(\`\${weapon.name} has no currently available allowed installation location. Install the required frame or limb component first.\`);
+    return false;
+  }
+  const options = locations.map(([value, label]) => \`<option value="\${value}">\${label}</option>\`).join("");
+  const DialogV2 = foundry.applications?.api?.DialogV2;
+  if (!DialogV2?.input) {
+    ui.notifications.error("Foundry DialogV2 is unavailable; weapon installation cannot be completed.");
+    return false;
+  }
+  const result = await DialogV2.input({
+    window: { title: \`Install Weapon — \${weapon.name}\` },
+    position: { width: 440 },
+    content: \`<form class="mech-weapon-install-form"><div class="form-group"><label>Installation location</label><select name="installLocation" required style="width:100%">\${options}</select><p class="hint">Only locations permitted by this weapon and present on the installed Mecha are listed. Slot capacity is checked before installation.</p></div></form>\`,
+    ok: { label: "Install Weapon" },
+    rejectClose: false
+  });
+  if (!result?.installLocation) return false;
+
+  const validation = validateMechWeaponInstallation([...actor.items], weapon, result.installLocation, weapon.id);
+  if (!validation.valid) {
+    ui.notifications.warn(validation.reason);
+    return false;
+  }
+  await weapon.update({ "flags.sfrpg-mech-sheet.weaponInstallation": {
+    installed: true,
+    installLocation: validation.location,
+    hostItemId: validation.hostItemId,
+    slotCount: validation.required,
+    installedAt: new Date().toISOString()
+  }});
+  await logAction(actor, \`Installed weapon: \${weapon.name} in \${validation.location}\`);
+  ui.notifications.info(\`\${weapon.name} installed in \${validation.location} (\${validation.used + validation.required}/\${validation.capacity} slots used).\`);
+  await sheet.render(false);
+  return true;
 }
 
 export async function handleRemoveMechComponent(sheet, event) {
