@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Auger">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#303a44"/><stop offset="1" stop-color="#171e25"/></linearGradient><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#edf2f5"/><stop offset="1" stop-color="#8495a3"/></linearGradient></defs>
+<rect x="4" y="4" width="88" height="88" rx="15" fill="url(#bg)" stroke="#48545f" stroke-width="2"/>
+<path d="M12 22H84M12 74H84" stroke="#65727d" stroke-width="1" opacity=".3"/>
+<g fill="url(#metal)" stroke="#8fa7b8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M34 18H62L59 43L55 64L69 76L66 84H43L34 77L42 61L43 43Z"/><path d="M37 28H59M40 44H57M41 60L56 65M43 77H66"/><circle cx="50" cy="44" r="6"/></g>
+<circle cx="14" cy="14" r="2" fill="#8fa7b8"/><circle cx="82" cy="82" r="2" fill="#8fa7b8"/>
+</svg>

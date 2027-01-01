@@ -1,0 +1,34 @@
+<header class="sheet-header flexrow">
+  <div class="image-container">
+    <img class="profile" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" height="112" width="112"/>
+    <a class="hover-icon" data-action="show-image"><i class="fas fa-image fa-fw"></i></a>
+  </div>
+
+  <div class="header-details flexcol">
+    <div class="header-background flexrow" style="flex: 0 0 60px;">
+      <h1 class="charname">
+        <input name="name" type="text" value="{{actor.name}}" placeholder="Mech Name" />
+      </h1>
+      <div class="charlevel">
+        <div class="level noxp">
+          <label>TIER</label>
+          <input class="mech-input level-value" style="width:68px; min-width:68px; flex:0 0 68px; text-align:center;" type="number" min="0" step="any" data-field="tier" value="{{mech.tier}}" />
+        </div>
+      </div>
+    </div>
+    <div class="header-line flexrow">
+      <div class="header-fields flexrow">
+        <label>Frame:</label>
+        <span class="mech-derived-value" aria-label="Frame">{{mech.frame}}</span>
+        <label>Size:</label>
+        <span class="mech-derived-value" aria-label="Size">{{mech.size}}</span>
+      </div>
+    </div>
+    <div class="header-line flexrow">
+      <div class="header-fields flexrow">
+        <label>Operators:</label>
+        <span class="mech-derived-value" aria-label="Operators">{{mech.operators}}</span>
+      </div>
+    </div>
+  </div>
+</header>

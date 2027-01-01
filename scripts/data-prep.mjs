@@ -1,0 +1,637 @@
+import { DAMAGE_TYPE_ABBR } from "./constants.mjs";
+import { getMechComponent, isInstalledMechComponent, calculateMechComponentEffects, synchronizeNativeComponentModifier, migrateLegacyMechHitPoints } from "./components.mjs";
+
+// Tech Revolution Table 4-5: Mech weapon damage by weapon level and damage category.
+const MECH_WEAPON_DAMAGE = {
+  1:{low:'1d4',medium:'1d6',high:'1d10',extreme:'1d12'},2:{low:'1d6',medium:'1d8',high:'2d6',extreme:'2d8'},
+  3:{low:'2d4',medium:'2d6',high:'2d8',extreme:'2d10'},4:{low:'2d6',medium:'2d8',high:'2d10',extreme:'2d12'},
+  5:{low:'3d4',medium:'3d6',high:'3d8',extreme:'3d10'},6:{low:'3d6',medium:'3d8',high:'3d10',extreme:'3d12'},
+  7:{low:'5d4',medium:'4d6',high:'4d8',extreme:'4d10'},8:{low:'6d4',medium:'5d6',high:'4d10',extreme:'4d12'},
+  9:{low:'7d4',medium:'4d8',high:'5d8',extreme:'5d10'},10:{low:'8d4',medium:'6d6',high:'5d10',extreme:'5d12'},
+  11:{low:'9d4',medium:'6d8',high:'6d10',extreme:'6d12'},12:{low:'10d4',medium:'9d6',high:'7d10',extreme:'7d12'},
+  13:{low:'11d4',medium:'10d6',high:'8d10',extreme:'8d12'},14:{low:'12d4',medium:'9d8',high:'9d10',extreme:'9d12'},
+  15:{low:'10d6',medium:'10d8',high:'10d10',extreme:'10d12'},16:{low:'11d6',medium:'11d8',high:'11d10',extreme:'11d12'},
+  17:{low:'12d6',medium:'12d8',high:'12d10',extreme:'12d12'},18:{low:'13d6',medium:'13d8',high:'13d10',extreme:'13d12'},
+  19:{low:'14d6',medium:'14d8',high:'14d10',extreme:'14d12'},20:{low:'15d6',medium:'15d8',high:'15d10',extreme:'15d12'}
+};
+
+
+// Normalize Starfinder/custom item location metadata for display. The system
+// normally stores these as arrays, but world/imported Goods may contain strings
+// or keyed objects. This is display-only: it never mutates the source Item.
+function normalizeLocationList(value) {
+  if (Array.isArray(value)) return value.map(entry => String(entry ?? '').trim()).filter(Boolean);
+  if (typeof value === 'string') return value.split(/[,;\n]/).map(entry => entry.trim()).filter(Boolean);
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value);
+    if (entries.every(([, enabled]) => typeof enabled === 'boolean')) {
+      return entries.filter(([, enabled]) => enabled).map(([location]) => location);
+    }
+    return Object.values(value).flatMap(entry => normalizeLocationList(entry));
+  }
+  return [];
+}
+
+export async function prepareMechData(sheetInstance, options) {
+  const actor = sheetInstance.actor;
+  const legacyMechData = actor.getFlag("sfrpg-mech-sheet", "mechData") || {};
+
+  // Tech Revolution universal abilities and special actions. The PP amount and
+  // action type are separate fields so players can adjust variable costs (such
+  // as Called Shot) without changing the action requirement.
+  const universalPPAbilities = [
+    { cost: "1", action: "NA", name: "Aim" },
+    { cost: "3", action: "NA", name: "Devastating Hit" },
+    { cost: "1", action: "NA", name: "Maneuver" },
+    { cost: "2", action: "NA", name: "Replenish" },
+    { cost: "1", action: "NA", name: "Resist" },
+    { cost: "1", action: "Standard", name: "Called Shot" },
+    { cost: "", action: "Full", name: "Hurl" },
+    { cost: "", action: "Move", name: "Scan" }
+  ];
+  const normalizeAbility = (row) => {
+    const name = String(row?.name ?? "").trim();
+    let action = String(row?.action ?? "").trim();
+    let cost = String(row?.cost ?? "").trim();
+    // Migrate the combined action labels used by 1.0.81/1.0.82.
+    if (!action && row?.actionCost) {
+      const legacy = String(row.actionCost);
+      action = /^standard/i.test(legacy) ? "Standard" : /^full/i.test(legacy) ? "Full" : /^move/i.test(legacy) ? "Move" : "NA";
+      if (name === "Called Shot" && !cost) cost = "1";
+    }
+    if (!action) action = "NA";
+    if (!["NA", "Standard", "Full", "Move"].includes(action)) action = "NA";
+    return { cost, action, name };
+  };
+  if (!Object.prototype.hasOwnProperty.call(legacyMechData, "ppAbilities")) {
+    await actor.setFlag("sfrpg-mech-sheet", "mechData.ppAbilities", universalPPAbilities);
+  } else if (Array.isArray(legacyMechData.ppAbilities)) {
+    const existing = legacyMechData.ppAbilities.map(normalizeAbility);
+    const existingNames = new Set(existing.map(row => row.name.toLowerCase()));
+    const merged = [...existing];
+    for (const defaultRow of universalPPAbilities) {
+      if (!existingNames.has(defaultRow.name.toLowerCase())) merged.push(defaultRow);
+    }
+    // Preserve user-entered PP values, but migrate the old combined action field
+    // into the new Actions column and give Called Shot its adjustable 1 PP default.
+    const normalized = merged.map(row => {
+      const original = legacyMechData.ppAbilities.find(item => String(item?.name ?? "").trim().toLowerCase() === row.name.toLowerCase());
+      const result = normalizeAbility(original ?? row);
+      if (result.name === "Called Shot" && result.cost === "") result.cost = "1";
+      return result;
+    });
+    if (JSON.stringify(normalized) !== JSON.stringify(legacyMechData.ppAbilities)) {
+      await actor.setFlag("sfrpg-mech-sheet", "mechData.ppAbilities", normalized);
+    }
+  }
+
+  await migrateLegacyMechHitPoints(actor, legacyMechData);
+  const data = await super_getData(sheetInstance, options);
+
+  const defaultMech = {
+    size: "", tier: "", operators: "", strScore: "", strMod: "",
+    hpCurrent: 0, hpMax: 0, spCurrent: 0, spMax: 0, hardness: 0,
+    eac: 0, kac: 0, fortSave: "", refSave: "", initiative: "", ppCurrent: 0, ppMax: 0,
+    ppInitial: 0, ppPerTurn: 0, bab: "", frame: "", upperLimbs: "",
+    lowerLimbs: "", powerCore: "", speeds: "", auxSystems: "",
+    upgrades: "", ppAbilities: "", notes: "", installedComponents: [], componentEffects: {},
+    pilotActorUuid: "", passengerActorUuids: "", crew: { entries: [], count: 0, valid: true, message: "" }
+  };
+
+  const storedFlags = actor.getFlag("sfrpg-mech-sheet", "mechData") || {};
+  data.mech = foundry.utils.mergeObject(defaultMech, storedFlags);
+  data.mech.failureThresholds = storedFlags.failureThresholds || { twoThirds: false, oneThird: false };
+  data.mech.wrecked = Boolean(storedFlags.wrecked);
+  data.mech.destroyed = Boolean(storedFlags.destroyed);
+  data.mech.failureStatus = data.mech.destroyed ? "DESTROYED" : data.mech.wrecked ? "WRECKED" : "OPERATIONAL";
+  const failureKeys = ["failUpperLimbs", "failLowerLimbs", "failFrame", "failAux", "failPowerCore", "failCockpit"];
+  const hasInoperableSystem = failureKeys.some(key => Boolean(data.mech[key]?.inop));
+  const hasMalfunctioningSystem = failureKeys.some(key => Boolean(data.mech[key]?.malf));
+  data.mech.failureTabStatus = hasInoperableSystem ? "inoperable" : hasMalfunctioningSystem ? "malfunction" : "";
+
+  // Older sheet data sometimes stored signed bonuses as strings such as "+2".
+  // Normalize numeric fields for number inputs while preserving genuinely textual
+  // values (for example, a custom speed description).
+  const numericFields = ["tier", "hpCurrent", "hpMax", "spCurrent", "spMax", "ppCurrent", "ppMax", "ppInitial", "ppPerTurn", "fortSave", "refSave", "bab", "initiative", "strMod"];
+  for (const key of numericFields) {
+    const raw = data.mech[key];
+    if (typeof raw === "string") {
+      const normalized = raw.trim().replace(/^\+/, "");
+      if (normalized !== "" && Number.isFinite(Number(normalized))) data.mech[key] = Number(normalized);
+    }
+  }
+
+  const nativeHp = foundry.utils.getProperty(actor.system, "attributes.hp");
+  if (nativeHp && Number(nativeHp.max) > 0) data.mech.hpMax = Number(nativeHp.max);
+  if (nativeHp && nativeHp.value !== undefined && nativeHp.value !== null) data.mech.hpCurrent = Number(nativeHp.value) || 0;
+
+  // These statistics are native vehicle fields. Read them from the same source
+  // that the sheet writes to, rather than leaving stale module-flag values visible.
+  const nativeStats = {
+    threshold: "attributes.hp.threshold",
+    hardness: "attributes.hardness",
+    eac: "attributes.eac.value",
+    kac: "attributes.kac.value"
+  };
+  for (const [displayKey, systemPath] of Object.entries(nativeStats)) {
+    const nativeValue = foundry.utils.getProperty(actor.system, systemPath);
+    if (nativeValue !== undefined && nativeValue !== null && nativeValue !== "") {
+      data.mech[displayKey] = Number.isFinite(Number(nativeValue)) ? Number(nativeValue) : nativeValue;
+    }
+  }
+  data.mech.actionLog = storedFlags.actionLog || [];
+
+  // Installed component documents are native Starfinder Items with module-owned metadata.
+  const actorItems = Array.from(sheetInstance.actor.items ?? []);
+  const installedComponentItems = actorItems.filter(item =>
+    isInstalledMechComponent(item) && getMechComponent(item)?.category !== "Weapon"
+  );
+  const tierAttackBonus = {1:8,2:8,3:8,4:8,5:9,6:9,7:9,8:9,9:9,10:10,11:10,12:10,13:10,14:10,15:11,16:11,17:11,18:11,19:11,20:12};
+  const tier = Math.max(1, Math.min(20, Math.floor(Number(data.mech.tier) || 1)));
+  const strengthModifier = Number(data.mech.strMod) || 0;
+  const upperLimbItems = installedComponentItems.filter(item => String(getMechComponent(item)?.category ?? '').toLowerCase() === 'upper limb');
+  const upperLimbAttackBonus = upperLimbItems.reduce((total, item) => {
+    const stats = getMechComponent(item)?.stats ?? {};
+    return total + (Number(stats.attackBonus) || 0) + (Number(stats.meleeAttackBonus) || 0) + (Number(stats.rangedAttackBonus) || 0);
+  }, 0);
+  // This is the mech's chassis/limb base only. The firing operator's BAB or
+  // Piloting ranks are applied at roll time for the individual weapon.
+  const mechBaseAttack = (tierAttackBonus[tier] ?? 8) + upperLimbAttackBonus;
+
+
+  // Keep the native Starfinder Item modifier in sync with the Mecha tier. The
+  // helper is idempotent and only updates the module-owned modifier when needed.
+  const nativeModifierItemIds = new Set();
+  for (const item of installedComponentItems) {
+    const synchronized = await synchronizeNativeComponentModifier(item, data.mech.tier, true);
+    if (synchronized) nativeModifierItemIds.add(item.id);
+  }
+  // Re-read after any native Item modifier updates so the sheet displays the
+  // system-prepared maximum rather than a stale pre-modifier value.
+  const preparedNativeHp = foundry.utils.getProperty(actor.system, "attributes.hp");
+  if (preparedNativeHp && Number(preparedNativeHp.max) > 0) data.mech.hpMax = Number(preparedNativeHp.max);
+  if (preparedNativeHp && preparedNativeHp.value !== undefined && preparedNativeHp.value !== null) {
+    data.mech.hpCurrent = Number(preparedNativeHp.value) || 0;
+  }
+  const componentEffects = calculateMechComponentEffects(installedComponentItems, data.mech.tier, nativeModifierItemIds);
+  data.mech.componentEffects = componentEffects;
+  data.mech.installedComponents = installedComponentItems.map(item => {
+    const component = getMechComponent(item) ?? {};
+    return {
+      id: item.id,
+      name: item.name,
+      img: item.img,
+      category: component.category ?? "Component",
+      displayType: component.displayType ?? "Mech Component",
+      summary: component.summary ?? item.system?.description?.value ?? "",
+      automationStatus: component.automationStatus ?? "reference",
+      slotKey: item.flags?.["sfrpg-mech-sheet"]?.installation?.slotKey ?? null,
+      slotLabel: item.flags?.["sfrpg-mech-sheet"]?.installation?.slotLabel ?? null,
+      hasAutomatedEffect: nativeModifierItemIds.has(item.id) && component.componentId === "reinforcedframe0"
+    };
+  });
+
+  // Build the automatic construction profile from structured catalogue fields.
+  // Calculations are display/preparation values only; no component or actor data is mutated here.
+  const componentByCategory = category => installedComponentItems.filter(item =>
+    String(getMechComponent(item)?.category ?? '').trim().toLowerCase() === category.toLowerCase()
+  );
+  const frameItem = componentByCategory('Frame')[0] ?? null;
+  const upperItems = componentByCategory('Upper Limb');
+  const lowerItems = componentByCategory('Lower Limb');
+  const frameComponent = getMechComponent(frameItem) ?? {};
+  const frameStats = frameComponent.stats ?? {};
+  // Frame size and crew capacity are part of the frame's published details.
+  // Prefer structured fields, then read the existing item description as a
+  // compatibility fallback for custom/world-created Goods frames.
+  const frameDescription = String(frameItem?.system?.description?.value ?? frameItem?.system?.description ?? '');
+  const frameText = frameDescription
+    .replace(/<\/(?:p|div|tr|li)>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&ndash;|&#8211;/gi, '–')
+    .replace(/&mdash;|&#8212;/gi, '—')
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ').trim();
+  const readFrameDetail = (keys, pattern) => {
+    for (const key of keys) {
+      const value = frameStats[key] ?? frameComponent[key];
+      if (value !== undefined && value !== null && String(value).trim() !== '') return String(value).trim();
+    }
+    const match = frameText.match(pattern);
+    return match?.[1]?.trim() ?? '';
+  };
+  const sizeText = readFrameDetail(['size', 'frameSize'], /\b(Colossal|Gargantuan|Huge|Large|Medium|Small|Tiny)\b/i);
+  const normalizedFrameSize = sizeText
+    ? sizeText.charAt(0).toUpperCase() + sizeText.slice(1).toLowerCase() : '';
+  const operatorText = readFrameDetail(['operators', 'operatorCapacity', 'crew'], /(?:operators?|crew capacity)\s*:?\s*(\d+\s*(?:[–—-]|to)\s*\d+|\d+)/i);
+  const parseOperatorCapacity = value => {
+    const text = String(value ?? '').trim().replace(/[—–]/g, '-');
+    const range = text.match(/^(\d+)\s*(?:-|to)\s*(\d+)$/i);
+    if (range) return { min: Number(range[1]), max: Number(range[2]), display: `${range[1]}–${range[2]}` };
+    const single = text.match(/^(\d+)$/);
+    if (single) return { min: Number(single[1]), max: Number(single[1]), display: single[1] };
+    return { min: null, max: null, display: text };
+  };
+  const operatorCapacity = parseOperatorCapacity(operatorText);
+  if (frameItem) {
+    data.mech.frame = frameItem.name;
+    data.mech.size = normalizedFrameSize || data.mech.size || '';
+    data.mech.operators = operatorCapacity.display || '';
+  }
+  const numericStat = (items, key) => items.reduce((sum, item) => {
+    const value = Number(getMechComponent(item)?.stats?.[key]);
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
+  const frameNumber = key => {
+    const value = Number(frameStats[key]);
+    return Number.isFinite(value) ? value : 0;
+  };
+  const upgradeItems = componentByCategory('Upgrade');
+  const sumModifier = (path) => upgradeItems.reduce((sum, item) => {
+    const value = Number(foundry.utils.getProperty(getMechComponent(item), path));
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
+  const reinforced = {
+    base: sumModifier('modifiers.hitPoints.base'),
+    advancement: sumModifier('modifiers.hitPoints.advancement')
+  };
+  // Tech Revolution Table 4-3: tier-based chassis statistics. These are
+  // separate from the frame/limb bonuses stored in the component catalogue.
+  const profileTier = tier;
+  const tierProfile = {
+    1:[0,14,2,0], 2:[1,15,3,0], 3:[1,16,4,0], 4:[2,18,5,1],
+    5:[2,19,5,1], 6:[3,20,6,1], 7:[3,21,7,2], 8:[4,23,8,2],
+    9:[4,24,8,2], 10:[5,25,9,3], 11:[5,26,10,3], 12:[6,28,11,3],
+    13:[6,29,11,4], 14:[7,30,12,4], 15:[7,31,13,4], 16:[8,33,14,5],
+    17:[8,34,14,5], 18:[9,35,15,5], 19:[9,36,16,6], 20:[10,38,17,6]
+  };
+  const [tierHardnessBonus, tierBaseAC, tierBaseSave, tierStrengthModifier] = tierProfile[tier];
+  const derivedBaseHp = frameNumber('baseHP') + numericStat(lowerItems, 'baseHP') + reinforced.base;
+  const derivedHpPerTier = frameNumber('hpAdvancement') + numericStat(lowerItems, 'hpAdvancement') +
+    numericStat(upperItems, 'hpAdvancement') + reinforced.advancement;
+  const calculatedHP = derivedBaseHp + derivedHpPerTier * profileTier;
+
+  // Defenses and saves include only explicit numeric modifiers in the catalogue.
+  const defenseBonuses = {
+    eac: sumModifier('modifiers.defenses.eac'),
+    kac: sumModifier('modifiers.defenses.kac'),
+    fort: sumModifier('modifiers.savingThrows.fortitude'),
+    reflex: sumModifier('modifiers.savingThrows.reflex')
+  };
+  // Table 4-3 base values are tier-based. Frame and limb values are additive
+  // bonuses; Fortitude/Reflex receive frame + lower-limb bonuses only.
+  const calculatedHardness = frameItem ? frameNumber('hardness') + tierHardnessBonus : null;
+  const calculatedEAC = frameItem ? tierBaseAC + frameNumber('EAC') + numericStat(lowerItems, 'EAC') + numericStat(upperItems, 'EAC') + defenseBonuses.eac : null;
+  const calculatedKAC = frameItem ? tierBaseAC + frameNumber('KAC') + numericStat(lowerItems, 'KAC') + numericStat(upperItems, 'KAC') + defenseBonuses.kac : null;
+  const calculatedFort = frameItem ? tierBaseSave + frameNumber('Fort') + numericStat(lowerItems, 'Fort') + defenseBonuses.fort : null;
+  const calculatedReflex = frameItem ? tierBaseSave + frameNumber('Ref') + numericStat(lowerItems, 'Ref') + defenseBonuses.reflex : null;
+  const calculatedStrengthModifier = frameItem ? tierStrengthModifier + frameNumber('Strength') : null;
+
+  // Lower-limb speed modifiers affect the frame's primary movement speed.
+  // Fleet upgrades add their listed bonus to every movement mode.
+  const parseFeet = value => {
+    const match = String(value ?? '').match(/([+−-]?\s*\d+(?:\.\d+)?)\s*ft\.?/i);
+    if (!match) return null;
+    return Number(match[1].replace(/[−\s]/g, m => m === '−' ? '-' : ''));
+  };
+  const movement = new Map();
+  const frameSpeedParts = String(frameStats.speed ?? '').split(';').map(part => part.trim()).filter(Boolean);
+  for (const part of frameSpeedParts) {
+    const match = part.match(/^(?:(walk|land|fly|swim|burrow|climb)\s*)?([+−-]?\s*\d+(?:\.\d+)?)\s*ft\.?\s*(.*)$/i);
+    if (!match) continue;
+    const mode = (match[1] || 'land').toLowerCase();
+    const amount = Number(match[2].replace(/[−\s]/g, m => m === '−' ? '-' : ''));
+    if (!Number.isFinite(amount)) continue;
+    movement.set(mode, { value: amount, detail: match[3] || '' });
+  }
+  const lowerSpeedBonus = lowerItems.reduce((sum, item) => sum + (parseFeet(getMechComponent(item)?.stats?.speedModifier) ?? 0), 0);
+  const fleetBonus = upgradeItems.reduce((sum, item) => {
+    const value = Number(getMechComponent(item)?.modifiers?.movement?.allSpeeds);
+    return sum + (Number.isFinite(value) ? value : 0);
+  }, 0);
+  if (movement.has('land')) movement.get('land').value += lowerSpeedBonus;
+  else if (lowerSpeedBonus) movement.set('land', { value: lowerSpeedBonus, detail: '' });
+
+  // Some lower-limb options provide an additional movement mode rather than a
+  // simple land-speed adjustment (for example, a hoverpad's limited flight).
+  for (const item of lowerItems) {
+    const other = String(getMechComponent(item)?.stats?.otherMovement ?? '');
+    const match = other.match(/\b(fly|swim|burrow|climb)\s*([+−-]?\s*\d+(?:\.\d+)?)\s*ft\.?([^;]*)/i);
+    if (!match) continue;
+    const mode = match[1].toLowerCase();
+    const amount = Number(match[2].replace(/[−\s]/g, m => m === '−' ? '-' : ''));
+    if (!Number.isFinite(amount)) continue;
+    const current = movement.get(mode) ?? { value: 0, detail: match[3].trim() };
+    current.value += amount;
+    if (!current.detail && match[3].trim()) current.detail = match[3].trim();
+    movement.set(mode, current);
+  }
+  for (const entry of movement.values()) entry.value += fleetBonus;
+  const movementLabels = { land: 'Land', fly: 'Fly', swim: 'Swim', burrow: 'Burrow', climb: 'Climb', walk: 'Land' };
+  const calculatedSpeed = Array.from(movement.entries()).map(([mode, entry]) =>
+    `${movementLabels[mode] || mode.replace(/^./, c => c.toUpperCase())} ${entry.value} ft.${entry.detail ? ` ${entry.detail}` : ''}`
+  ).join('; ') || '—';
+
+  const minOperators = operatorCapacity.min;
+  const maxOperators = operatorCapacity.max;
+  const crewPassengers = String(data.mech.passengerActorUuids ?? '').split(/\r?\n/).map(value => value.trim()).filter(Boolean);
+  const crewEntries = [];
+  const resolveCrewActor = async uuid => {
+    try { return await fromUuid(uuid); } catch (_) { return null; }
+  };
+  const readNumber = (...values) => {
+    for (const value of values) {
+      const number = Number(value);
+      if (value !== null && value !== undefined && value !== '' && Number.isFinite(number)) return number;
+    }
+    return null;
+  };
+  const getOperatorStats = operator => {
+    const system = operator?.system ?? {};
+    const attributes = system.attributes ?? {};
+    const skills = system.skills ?? {};
+    const skillRanks = {};
+    for (const [key, skill] of Object.entries(skills)) {
+      const ranks = readNumber(skill?.ranks, skill?.rank, typeof skill === 'number' ? skill : null);
+      if (ranks !== null) skillRanks[key] = ranks;
+    }
+    const piloting = skills.pil ?? skills.piloting ?? null;
+    const pilotingRanks = readNumber(piloting?.ranks, piloting?.rank, typeof piloting === 'number' ? piloting : null);
+    const bab = readNumber(attributes.baseAttackBonus?.value, attributes.baseAttackBonus?.total, attributes.bab?.value, attributes.bab?.total, attributes.bab, system.baseAttackBonus?.value, system.bab?.value, system.bab);
+    const initiative = readNumber(attributes.init?.total, attributes.init?.value, attributes.init?.mod, attributes.initiative?.total, attributes.initiative?.value);
+    return {
+      actorType: operator?.type ?? null,
+      bab,
+      pilotingRanks,
+      initiative,
+      skillRanks,
+      hasPilotingSkill: piloting !== null && piloting !== undefined
+    };
+  };
+  const pilotUuid = String(data.mech.pilotActorUuid ?? '').trim();
+  if (pilotUuid) {
+    const pilot = await resolveCrewActor(pilotUuid);
+    const stats = getOperatorStats(pilot);
+    const valid = Boolean(pilot && ['character', 'npc', 'npc2'].includes(pilot.type) && stats.hasPilotingSkill);
+    crewEntries.push({
+      role: 'Pilot', uuid: pilotUuid, name: pilot?.name ?? 'Unresolved crew member',
+      img: pilot?.img ?? 'icons/svg/mystery-man.svg', valid,
+      validationMessage: !pilot ? 'Actor could not be resolved.' : (!stats.hasPilotingSkill ? 'Piloting skill is not defined.' : ''),
+      stats
+    });
+  }
+  for (const uuid of crewPassengers) {
+    const passenger = await resolveCrewActor(uuid);
+    const stats = getOperatorStats(passenger);
+    crewEntries.push({
+      role: 'Passenger / Operator', uuid, name: passenger?.name ?? 'Unresolved crew member',
+      img: passenger?.img ?? 'icons/svg/mystery-man.svg',
+      valid: Boolean(passenger && ['character', 'npc', 'npc2'].includes(passenger.type)),
+      validationMessage: passenger ? '' : 'Actor could not be resolved.',
+      stats
+    });
+  }
+  const crewCount = crewEntries.length;
+  const pilotEntry = crewEntries.find(entry => entry.role === 'Pilot') ?? null;
+  const crewActorsValid = crewEntries.every(entry => entry.valid);
+  const crewValid = crewActorsValid && (!frameItem || (crewCount >= (minOperators ?? 0) && crewCount <= (maxOperators ?? Infinity)));
+  data.mech.crew = {
+    entries: crewEntries, pilot: pilotEntry, passengers: crewEntries.filter(entry => entry.role !== 'Pilot'),
+    operators: crewEntries.filter(entry => entry.valid), count: crewCount, min: minOperators, max: maxOperators,
+    capacityText: operatorCapacity.display || 'Install a frame to determine crew capacity.',
+    valid: crewValid,
+    message: !crewActorsValid ? (pilotEntry && !pilotEntry.valid ? `Pilot invalid: ${pilotEntry.validationMessage}` : 'One or more assigned crew actors are invalid.') :
+      (!frameItem ? 'Install a frame to determine operator capacity.' :
+        (crewValid ? 'Crew count and operator assignments are valid.' : `This frame supports ${operatorCapacity.display || 'an unspecified number of'} operators; currently assigned: ${crewCount}.`))
+  };
+  const toSlotComponent = item => item ? ({ id: item.id, name: item.name, img: item.img }) : null;
+  const firstByCategory = category => componentByCategory(category)[0] ?? null;
+  const additionalComponents = installedComponentItems.filter(item => ['Auxiliary System', 'Upgrade'].includes(String(getMechComponent(item)?.category ?? ''))).map(item => ({ id: item.id, name: item.name, img: item.img, category: getMechComponent(item)?.category ?? 'Component' }));
+  const constructionWarnings = [
+    ...(!frameItem ? ['A frame is required to calculate the chassis profile.'] : []),
+    ...(frameItem && upperItems.length === 0 ? ['No upper limbs installed.'] : []),
+    ...(frameItem && lowerItems.length === 0 ? ['No lower limbs installed.'] : []),
+    ...(componentByCategory('Power Core').length === 0 ? ['No standalone power-core component is present in the supplied catalogue; PP core calculations remain manual.'] : []),
+    ...(crewCount && crewEntries.some(entry => !entry.valid) ? ['One or more assigned crew members are invalid or missing required Pilot skill data.'] : []),
+    ...(frameItem && !crewValid ? [`Crew assignment is outside the ${operatorCapacity.display || 'frame'} operator capacity.`] : [])
+  ];
+  const failureState = key => {
+    const state = data.mech[key] || {};
+    return state.inop ? 'inoperable' : state.malf ? 'malfunction' : '';
+  };
+  const slotGroups = [
+    { key: 'frame', label: 'Frame', component: toSlotComponent(firstByCategory('Frame')), failureKey: 'failFrame' },
+    { key: 'upperLimb', label: 'Upper Limbs', component: toSlotComponent(firstByCategory('Upper Limb')), failureKey: 'failUpperLimbs' },
+    { key: 'lowerLimb', label: 'Lower Limbs', component: toSlotComponent(firstByCategory('Lower Limb')), failureKey: 'failLowerLimbs' },
+    { key: 'powerCore', label: 'Power Plant / Core', component: toSlotComponent(firstByCategory('Power Core')), failureKey: 'failPowerCore' },
+    { key: 'powerCoreTemplate', label: 'Power Core Template', component: toSlotComponent(firstByCategory('Power Core Template')), failureKey: 'failPowerCore' }
+  ].map(slot => ({ ...slot, failureStatus: failureState(slot.failureKey) }));
+  const markedAdditionalComponents = additionalComponents.map(component => ({
+    ...component,
+    failureStatus: failureState('failAux')
+  }));
+  data.mech.construction = {
+    hasFrame: Boolean(frameItem),
+    slotGroups,
+    additionalComponents: markedAdditionalComponents,
+    hasPowerCoreTemplate: componentByCategory('Power Core Template').length > 0,
+    frameName: frameItem?.name ?? 'No frame installed',
+    size: normalizedFrameSize || null,
+    operators: operatorCapacity.display || null,
+    frameSlots: frameItem ? frameNumber('frameSlots') : null,
+    auxSlots: frameItem ? frameNumber('auxSlots') : null,
+    upperLimbSlots: numericStat(upperItems, 'upperLimbSlots'),
+    baseHP: derivedBaseHp,
+    hpPerTier: derivedHpPerTier,
+    calculatedHP,
+    hardness: calculatedHardness,
+    eac: calculatedEAC,
+    kac: calculatedKAC,
+    fort: calculatedFort,
+    reflex: calculatedReflex,
+    defenseBonuses,
+    strength: calculatedStrengthModifier,
+    speed: calculatedSpeed,
+    lowerSpeedBonus,
+    fleetBonus,
+    powerCoreInstalled: componentByCategory('Power Core').length > 0,
+    powerCoreTemplateInstalled: componentByCategory('Power Core Template').length > 0,
+    warnings: constructionWarnings
+  };
+
+  // Keep automatic calculations separate from optional player overrides.
+  // Overrides are module-owned flags and never alter component data or the
+  // calculated construction profile. An absent/blank override uses the result.
+  const mechOverrides = storedFlags.overrides && typeof storedFlags.overrides === "object"
+    ? storedFlags.overrides : {};
+  const overrideValue = (key, calculated) => {
+    const raw = mechOverrides[key];
+    if (raw === null || raw === undefined || String(raw).trim() === "") return calculated;
+    if (typeof calculated === "number") {
+      const numeric = Number(raw);
+      return Number.isFinite(numeric) ? numeric : calculated;
+    }
+    return String(raw);
+  };
+  data.mech.calculatedStats = {
+    eac: calculatedEAC, kac: calculatedKAC, fortSave: calculatedFort,
+    refSave: calculatedReflex, speeds: calculatedSpeed,
+    strMod: calculatedStrengthModifier,
+    // BAB and Initiative do not currently have an independent chassis formula
+    // in this module. Their existing values are the automatic/base references.
+    bab: data.mech.bab, initiative: data.mech.initiative
+  };
+  data.mech.overrides = { ...mechOverrides };
+
+  // Populate the Details display with effective values. Calculated values remain
+  // available to the reusable override dialog even while an override is active.
+  if (frameItem) {
+    data.mech.hpMax = calculatedHP;
+    data.mech.hardness = data.mech.construction.hardness;
+    data.mech.eac = overrideValue("eac", calculatedEAC);
+    data.mech.kac = overrideValue("kac", calculatedKAC);
+    data.mech.fortSave = overrideValue("fortSave", calculatedFort);
+    data.mech.refSave = overrideValue("refSave", calculatedReflex);
+    data.mech.speeds = overrideValue("speeds", calculatedSpeed);
+    data.mech.strMod = overrideValue("strMod", calculatedStrengthModifier);
+    data.mech.bab = overrideValue("bab", data.mech.bab);
+    data.mech.initiative = overrideValue("initiative", data.mech.initiative);
+  }
+
+  // Power Abilities use independent editable PP and Actions columns.
+  let abilityRows = [];
+  if (Array.isArray(data.mech.ppAbilities)) {
+    abilityRows = data.mech.ppAbilities.map(row => ({
+      cost: String(row?.cost ?? ""),
+      action: ["NA", "Standard", "Full", "Move"].includes(row?.action) ? row.action : "NA",
+      name: String(row?.name ?? "")
+    }));
+  } else if (typeof data.mech.ppAbilities === "string") {
+    abilityRows = data.mech.ppAbilities.split("\n").filter(line => line.trim()).map(line => {
+      const match = line.match(/^\s*\(\s*(\d+(?:\.\d+)?)\s*PP\s*\):\s*(.*)$/i);
+      return { cost: match ? match[1] : "", action: "NA", name: match ? match[2].trim() : line.trim() };
+    });
+  }
+  const universalPPDescriptions = {
+    "Called Shot": "Standard action. Expend either 1 PP or 3 PP and make an attack against a single mech. If the attack's damage causes system damage, choose which component takes that damage. At 1 PP, the power core and cockpit are excluded; at 3 PP, any component can be selected.",
+    "Hurl": "Full action; no PP cost. Grab a nearby object and throw it as a ranged attack with a 30-foot range increment. The largest object is two size categories smaller than the mech. An object of the maximum or next-smallest size deals medium damage; a smaller object deals light damage, using a weapon level equal to the mech's tier. To throw a creature or moving vehicle, first succeed at a grapple combat maneuver. If that maneuver fails, the Hurl action fails but the mech gains a move action (effectively wasting a standard action).",
+    "Scan": "Move action. Study one creature, mech, or object observed with a precise sense using the mech's sensors. Against a creature, use the mech's Computers bonus to identify it; on success, gain a +1 insight bonus to the next attack against it before the end of the mech's next turn. Against a mech or object, attempt a Computers check (DC 10 if unattended; otherwise DC 10 + target tier or item level). On success, identify two listed facts, plus one more for every 5 by which the check exceeds the DC. Each additional scan attempt against the same target within 1 hour costs 1 PP for each previous attempt in that hour.",
+    "Aim": "No action. Spend 1 PP before an attack roll to roll 1d4 and add it as an insight bonus to the attack roll.",
+    "Devastating Hit": "No action. Spend 3 PP after hitting a creature and before damage to increase the weapon's damage value by one step. If already extreme, add 1 damage per damage die. Cannot be used against an intersection.",
+    "Maneuver": "No action. Spend 1 PP and choose one skill. Until the beginning of the mech's next turn, operators add applicable insight bonuses to the mech's checks with that skill.",
+    "Replenish": "No action. When regaining Shield Points, spend 2 PP to increase SP regained by 1d8, plus another 1d8 at tier 5 and every 5 tiers thereafter.",
+    "Resist": "No action. Spend 1 PP before a saving throw to roll 1d4 and add it as a resistance bonus to the save."
+  };
+  // Use the current PP value prepared from the actor's mechData flag when
+  // determining whether an ability's USE button should be disabled.
+  const currentPP = Math.max(0, Number(data.mech.ppCurrent) || 0);
+  data.mech.ppAbilitiesList = abilityRows.map((ability, index) => {
+    const parsedCost = ability.cost.trim() === "" ? 0 : Number(ability.cost);
+    const cost = Number.isFinite(parsedCost) && parsedCost >= 0 ? String(parsedCost) : "";
+    return {
+      cost,
+      action: ability.action,
+      isNA: ability.action === "NA",
+      isStandard: ability.action === "Standard",
+      isFull: ability.action === "Full",
+      isMove: ability.action === "Move",
+      name: ability.name,
+      description: universalPPDescriptions[ability.name] ?? "",
+      hasCost: cost !== "" && Number(cost) > 0,
+      isDisabled: cost !== "" && Number(cost) > currentPP,
+      index
+    };
+  });
+
+  // Items & Weapons processing
+  const allItems = sheetInstance.actor.items;
+  data.ammunition = allItems.filter(i =>
+    ["ammunition", "goods", "consumable"].includes(i.type) && !getMechComponent(i)
+  );
+
+  data.weapons = allItems.filter(i => ["weapon", "starshipWeapon"].includes(i.type)).map(weapon => {
+    const wObj = weapon.toObject(false);
+    wObj.id = weapon.id;
+    wObj.img = weapon.img;
+    wObj.system = weapon.system;
+    const weaponReference = weapon.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
+    const component = getMechComponent(weapon);
+    const mechWeaponStats = component?.stats ?? weaponReference.editedStats ?? weaponReference.mechStats ?? null;
+    wObj.isMechWeapon = Boolean(weapon.type === "weapon" && mechWeaponStats);
+    if (wObj.isMechWeapon) {
+      const operators = data.mech.crew?.operators ?? [];
+      const selectedOperator = operators.find(entry => entry.uuid === weaponReference.operatorUuid) ?? null;
+      const attackStatistic = weaponReference.attackStatistic === "piloting" ? "piloting" : "bab";
+      const selectedStatistic = attackStatistic === "piloting" ? selectedOperator?.stats?.pilotingRanks : selectedOperator?.stats?.bab;
+      wObj.operatorOptions = [
+        { value: "", label: "Unassigned", selected: !weaponReference.operatorUuid },
+        ...operators.map(entry => ({
+          value: entry.uuid,
+          label: `${entry.name}${entry.role === "Pilot" ? " (Pilot)" : ""}`,
+          selected: entry.uuid === weaponReference.operatorUuid
+        }))
+      ];
+      wObj.attackStatistic = attackStatistic;
+      wObj.attackStatisticOptions = [
+        { value: "bab", label: "BAB", selected: attackStatistic === "bab" },
+        { value: "piloting", label: "Piloting", selected: attackStatistic === "piloting" }
+      ];
+      const previewBonus = selectedStatistic === null || selectedStatistic === undefined || !Number.isFinite(Number(selectedStatistic))
+        ? null
+        : (tierAttackBonus[tier] ?? 8) + upperLimbAttackBonus + Number(selectedStatistic);
+      wObj.attackBonusDisplay = previewBonus === null ? "-" : `${previewBonus >= 0 ? "+" : ""}${previewBonus}`;
+    } else {
+      wObj.attackBonusDisplay = weapon.system?.attackBonus ?? "—";
+    }
+
+    const parts = weapon.system?.damage?.parts || [];
+    if (parts.length > 0) {
+      wObj.formattedDamage = parts.map(part => {
+        const formula = part.formula || part[0] || "";
+        let activeTypes = [];
+        if (part.types && typeof part.types === "object") {
+          activeTypes = Object.keys(part.types).filter(k => part.types[k]);
+        } else if (typeof part[1] === "string") {
+          activeTypes = [part[1]];
+        } else if (typeof part.damageType === "string") {
+          activeTypes = [part.damageType];
+        }
+
+        const typeAbbrs = activeTypes
+          .map(t => DAMAGE_TYPE_ABBR[t.toLowerCase()] || t.substring(0, 1).toUpperCase())
+          .join("/");
+
+        return `${formula} ${typeAbbrs}`.trim();
+      }).join(" / ");
+    } else {
+      wObj.formattedDamage = "Damage";
+    }
+
+    let ammoId = weapon.system?.container?.contents?.[0]?.id 
+      || weapon.system?.container?.contents?.[0] 
+      || weapon.system?.container?.gearId;
+
+    if (ammoId) wObj.loadedAmmo = allItems.get(ammoId);
+
+    return wObj;
+  });
+
+  // Progress-bar widths are presentation-only and always clamped to 0–100%.
+  const resourcePercent = (current, maximum) => {
+    const max = Number(maximum);
+    const value = Number(current);
+    if (!Number.isFinite(max) || max <= 0 || !Number.isFinite(value)) return 0;
+    return Math.max(0, Math.min(100, (value / max) * 100));
+  };
+  data.mech.hpPercent = resourcePercent(data.mech.hpCurrent, data.mech.hpMax);
+  data.mech.spPercent = resourcePercent(data.mech.spCurrent, data.mech.spMax);
+  data.mech.ppPercent = resourcePercent(data.mech.ppCurrent, data.mech.ppMax);
+
+  return data;
+}
+
+// Helper for calling super.getData safely
+async function super_getData(instance, options) {
+  return Object.getPrototypeOf(Object.getPrototypeOf(instance)).getData.call(instance, options);
+}

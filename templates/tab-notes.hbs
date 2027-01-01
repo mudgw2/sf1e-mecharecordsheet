@@ -1,0 +1,41 @@
+<div class="tab notes flexcol" data-group="primary" data-tab="notes" style="flex: 1 1 auto; min-height: 0;">
+  
+  {{!-- SUB-TAB NAVIGATION --}}
+  <nav class="subnav-notes flexrow" style="margin: 0 0 8px; flex: 0 0 auto; gap: 6px;">
+    <a class="item active" data-tab="text-notes">NOTES</a>
+    <a class="item" data-tab="action-log">SYSTEM LOG</a>
+  </nav>
+
+  {{!-- SUB-TAB CONTENT CONTAINER --}}
+  <section class="subbody-notes flexcol" style="flex: 1;">
+    
+    {{!-- SUB-TAB 1: TEXT NOTES --}}
+    <div class="notes-subtab text-notes active flexcol" data-tab="text-notes" style="flex: 1 1 auto; min-height: 0;">
+      <div class="panel flexcol" style="flex: 1 1 auto; min-height: 0; margin-bottom: 0; padding: 8px;">
+        <textarea class="mech-input" data-field="notes" style="width: 100%; flex: 1; min-height: 0; resize: vertical; font-family: monospace;">{{mech.notes}}</textarea>
+      </div>
+    </div>
+
+    {{!-- SUB-TAB 2: ACTION LOG --}}
+    <div class="notes-subtab action-log flexcol" data-tab="action-log" style="flex: 1 1 auto; min-height: 0; display: none;">
+      <div class="panel flexcol" style="flex: 1 1 auto; min-height: 0; margin-bottom: 0; padding: 8px;">
+          <button type="button" class="clear-log-btn" title="Clear Log" style="width: auto; height: 20px; line-height: 1; padding: 0 8px; font-size: 0.75em; background: #c4321e; color: white; border: 1px solid #ff6b6b; border-radius: 2px; cursor: pointer; flex: 0 0 auto;">
+            <i class="fas fa-trash" style="font-size: 10px; margin-right: 3px;"></i> Clear
+          </button>
+        <div class="action-log-container" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; font-size: 0.85em; background: #10141d; padding: 6px; border: 1px solid #2d3848;">
+          {{#each mech.actionLog as |entry|}}
+            <div style="border-bottom: 1px solid #232a36; padding: 3px 0; font-family: monospace;">
+              <span style="color: #8fa0b8;">[{{entry.timestamp}}]</span>
+              <strong style="color: #00c4cc;">{{entry.user}}:</strong>
+              <span style="color: #d1d9e6;">{{entry.text}}</span>
+            </div>
+          {{else}}
+            <div style="color: #6c7a89; font-style: italic; padding: 6px;">No recorded events in log.</div>
+          {{/each}}
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+</div>

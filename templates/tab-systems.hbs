@@ -1,0 +1,59 @@
+<div class="tab systems flexcol" data-group="primary" data-tab="systems" style="height:100%;">
+  <div class="panel flexcol" style="flex:0 0 auto; margin-top:8px;">
+    <div class="panel-header">MECH COMPONENT SLOTS</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+      {{#each mech.construction.slotGroups as |slot|}}
+        <div class="mech-component-slot {{#if slot.failureStatus}}mech-system-status mech-system-status-{{slot.failureStatus}}{{/if}}" style="background:#263246;padding:7px;min-height:76px;">
+          <strong style="display:block;color:#00c4cc;text-transform:uppercase;margin-bottom:5px;">{{slot.label}}</strong>
+          {{#if slot.component}}
+            <div class="flexrow" data-item-id="{{slot.component.id}}" style="align-items:center;gap:6px;">
+              <img src="{{slot.component.img}}" width="28" height="28" style="border:0;flex:0 0 28px;" />
+              <span style="flex:1;">{{slot.component.name}}</span>
+              <button type="button" class="mech-component-remove" title="Remove {{slot.label}}" style="flex:0 0 26px;"><i class="fas fa-times"></i></button>
+            </div>
+          {{else}}
+            <span style="color:#9eacc0;">Empty — drag a {{slot.label}} component here or onto the sheet.</span>
+          {{/if}}
+        </div>
+      {{/each}}
+    </div>
+    <div class="panel-header" style="margin-top:10px;">AUXILIARY SYSTEMS &amp; UPGRADES</div>
+    {{#each mech.construction.additionalComponents as |component|}}
+      <div class="item flexrow {{#if component.failureStatus}}mech-system-status mech-system-status-{{component.failureStatus}}{{/if}}" data-item-id="{{component.id}}" style="align-items:center;gap:8px;padding:4px;">
+        <img src="{{component.img}}" width="28" height="28" style="border:0;flex:0 0 28px;" />
+        <span style="flex:1;">{{component.name}} <small style="color:#00c4cc;">{{component.category}}</small></span>
+        <button type="button" class="mech-component-remove" title="Uninstall component" style="flex:0 0 26px;"><i class="fas fa-times"></i></button>
+      </div>
+    {{else}}
+      <small style="color:#9eacc0;">No auxiliary systems or upgrades installed.</small>
+    {{/each}}
+    {{#if mech.componentEffects.referenceOnly.length}}
+      <small class="mech-warning" style="margin-top:6px;"><i class="fas fa-triangle-exclamation mech-warning-icon" aria-hidden="true"></i><span>Some installed components remain reference-only; their special actions and unverified effects are not automated.</span></small>
+    {{/if}}
+  </div>
+
+  <div class="panel flexcol" style="flex:0 0 auto;">
+    <div class="panel-header">CALCULATED MECH PROFILE</div>
+    {{#if mech.construction.hasFrame}}
+      <div style="display:flex;flex-wrap:wrap;gap:10px;padding:5px;">
+        <span>Frame: {{mech.construction.frameName}}</span><span>Tier: {{mech.tier}}</span>
+        <span>Frame slots: {{mech.construction.frameSlots}}</span><span>Auxiliary slots: {{mech.construction.auxSlots}}</span>
+        <span>Upper-limb weapon slots: {{mech.construction.upperLimbSlots}}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;padding:5px;">
+        <span>HP: {{mech.construction.calculatedHP}}</span><span>Hardness: {{mech.construction.hardness}}</span>
+        <span>EAC: {{mech.construction.eac}}</span><span>KAC: {{mech.construction.kac}}</span>
+        <span>Fort: {{mech.construction.fort}}</span><span>Ref: {{mech.construction.reflex}}</span>
+        <span>Strength: {{mech.construction.strength}}</span><span>Speed: {{mech.construction.speed}}</span>
+      </div>
+    {{else}}
+      <p class="mech-warning" style="padding:5px;"><i class="fas fa-triangle-exclamation mech-warning-icon" aria-hidden="true"></i><span>Install a frame to calculate the mech profile.</span></p>
+    {{/if}}
+    {{#each mech.construction.warnings as |warning|}}
+      <small class="mech-warning" style="padding:2px 5px;"><i class="fas fa-triangle-exclamation mech-warning-icon" aria-hidden="true"></i><span>{{warning}}</span></small>
+    {{/each}}
+    {{#if mech.construction.hasPowerCoreTemplate}}
+      <small class="mech-warning" style="padding:5px;"><i class="fas fa-triangle-exclamation mech-warning-icon" aria-hidden="true"></i><span>A power-core template modifies a compatible core; it is not itself a power plant. PP values remain manual until a standalone core is installed.</span></small>
+    {{/if}}
+  </div>
+</div>

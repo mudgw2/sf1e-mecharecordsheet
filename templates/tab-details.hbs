@@ -1,0 +1,205 @@
+<div class="tab details flexcol active" data-group="primary" data-tab="details">
+  <div class="flexrow">
+    <div class="attribute-scores flexrow">
+
+      <ul class="attributes flexrow">
+
+        <!-- HP BLOCK -->
+        <li class="attribute health">
+          <h4 class="attribute-name box-title">HP</h4>
+          <div class="attribute-value multiple flexrow" style="align-items: center; justify-content: center; gap: 2px;">
+            <input class="mech-input" type="number" data-path="system.attributes.hp.value" value="{{mech.hpCurrent}}" data-dtype="Number" />
+            <span class="sep"> / </span>
+            <input class="mech-input" type="number" data-path="system.attributes.hp.max" value="{{mech.hpMax}}" data-dtype="Number" />
+            <button type="button" class="reset-stat-btn" data-target="hp" title="Restore to Max HP" style="width: 20px; height: 20px; padding: 0; cursor: pointer; flex: 0 0 auto; border: 0; background: transparent;">
+              <i class="fas fa-recycle" style="font-size: 11px; color: white;"></i>
+            </button>
+          </div>
+          <footer class="attribute-footer">
+            <div class="flexrow">
+              <label>Threshold</label>
+              <input data-path="system.attributes.hp.threshold" class="mech-input" type="number" value="{{mech.threshold}}" data-dtype="Number"/>
+            </div>
+            <div class="flexrow">
+              <label>Hardness</label>
+              <input data-path="system.attributes.hardness" class="mech-input" type="number" value="{{mech.hardness}}" data-dtype="Number"/>
+            </div>
+          </footer>
+          <div class="mech-resource-progress" role="progressbar" aria-label="Hit Points" aria-valuemin="0" aria-valuemax="{{mech.hpMax}}" aria-valuenow="{{mech.hpCurrent}}">
+            <span class="mech-resource-progress-fill hp-progress" style="width: {{mech.hpPercent}}%;"></span>
+          </div>
+        </li>
+
+        <!-- SP BLOCK -->
+        <li class="attribute shields">
+          <h4 class="attribute-name box-title">SP</h4>
+          <div class="attribute-value multiple flexrow" style="align-items: center; justify-content: center; gap: 2px;">
+            <input class="mech-input" type="number" data-field="spCurrent" value="{{mech.spCurrent}}" />
+            <span class="sep"> / </span>
+            <input class="mech-input" type="number" data-field="spMax" value="{{mech.spMax}}" />
+            <button type="button" class="reset-stat-btn" data-target="sp" title="Restore to Max SP" 
+            style="width: 20px; height: 20px; padding: 0; cursor: pointer; flex: 0 0 auto; border: 0; background: transparent;">
+              <i class="fas fa-recycle" style="font-size: 11px; color: white;"></i>
+            </button>
+          </div>
+          <div class="mech-resource-progress" role="progressbar" aria-label="Shield Points" aria-valuemin="0" aria-valuemax="{{mech.spMax}}" aria-valuenow="{{mech.spCurrent}}">
+            <span class="mech-resource-progress-fill sp-progress" style="width: {{mech.spPercent}}%;"></span>
+          </div>
+        </li>
+
+        <!-- PP BLOCK -->
+        <li class="attribute power">
+          <h4 class="attribute-name box-title">PP</h4>
+          <div class="attribute-value multiple flexrow" style="align-items: center; justify-content: center; gap: 2px;">
+            <input class="mech-input" type="number" data-field="ppCurrent" value="{{mech.ppCurrent}}" />
+            <span class="sep"> / </span>
+            <input class="mech-input" type="number" data-field="ppMax" value="{{mech.ppMax}}" />
+            <button type="button" class="reset-stat-btn" data-target="pp" title="Restore to Max PP" style="width: 20px; height: 20px; padding: 0; cursor: pointer; flex: 0 0 auto; border: 0; background: transparent;">
+              <i class="fas fa-recycle" style="font-size: 11px; color: white;"></i>
+            </button>
+          </div>
+
+          <footer class="attribute-footer">
+            <div class="flexrow" style="padding-right:20px;">
+              <label>Initial PP</label>
+              <input class="mech-input" type="number" data-field="ppInitial" value="{{mech.ppInitial}}" />
+            </div>
+
+            <div class="flexrow">
+              <label>PP / Turn</label>
+              <input class="mech-input" type="number" data-field="ppPerTurn" value="{{mech.ppPerTurn}}" />
+              <button type="button" class="add-turn-pp-btn" title="Add PP Per Turn" 
+                style="width: 20px; height: 20px; padding: 0; cursor: pointer; flex: 0 0 auto; border: 0; background: transparent;">
+                <i class="fas fa-plus" style="font-size: 11px; color: white;"></i>
+              </button>
+            </div>
+          </footer>
+          <div class="mech-resource-progress" role="progressbar" aria-label="Power Points" aria-valuemin="0" aria-valuemax="{{mech.ppMax}}" aria-valuenow="{{mech.ppCurrent}}">
+            <span class="mech-resource-progress-fill pp-progress" style="width: {{mech.ppPercent}}%;"></span>
+          </div>
+        </li>
+
+      </ul>
+
+    </div>
+  </div>
+
+  <div class="mech-details-stat-grid">
+    <section class="panel flexcol mech-details-stat-panel mech-defense-panel">
+      <div class="panel-header mech-panel-header">
+        <span>ARMOR CLASS &amp; SAVING THROWS</span>
+        <button type="button" class="mech-override-settings" data-override-group="defenses" title="Configure calculated-stat overrides" aria-label="Configure armor class and saving throw overrides"><i class="fas fa-cog"></i></button>
+      </div>
+      <div class="mech-details-stat-rows">
+        <div class="mech-details-stat-row">
+          <span class="mech-stat-label">EAC</span>
+          <span class="mech-stat-value" title="Use the settings cog to override.">{{mech.eac}}</span>
+          <span class="mech-stat-label">KAC</span>
+          <span class="mech-stat-value" title="Use the settings cog to override.">{{mech.kac}}</span>
+        </div>
+        <div class="mech-details-stat-row">
+          <span class="mech-stat-label">FORT</span>
+          <span class="mech-stat-value" title="Use the settings cog to override.">{{mech.fortSave}}</span>
+          <span class="mech-stat-label">REF</span>
+          <span class="mech-stat-value" title="Use the settings cog to override.">{{mech.refSave}}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel flexcol mech-details-stat-panel mech-mobility-panel">
+      <div class="panel-header mech-panel-header">
+        <span>MOBILITY &amp; COMBAT STATS</span>
+        <button type="button" class="mech-override-settings" data-override-group="mobility" title="Configure calculated-stat overrides" aria-label="Configure mobility and combat stat overrides"><i class="fas fa-cog"></i></button>
+      </div>
+      <div class="mech-details-stat-rows">
+        <div class="mech-details-stat-row mech-details-mobility-row">
+          <span class="mech-stat-label">SPEEDS</span>
+          <span class="mech-stat-value" title="Use the settings cog to override.">{{mech.speeds}}</span>
+          <span class="mech-stat-label">BAB</span>
+          <span class="mech-stat-value" title="Use the settings cog to override.">{{mech.bab}}</span>
+        </div>
+        <div class="mech-details-stat-row">
+          <span class="mech-stat-label">INIT</span>
+          <span class="mech-stat-value" title="Use the settings cog to override.">{{mech.initiative}}</span>
+          <span class="mech-stat-label">STR MOD</span>
+          <span class="mech-stat-value" title="Use the settings cog to override.">{{mech.strMod}}</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel flexcol mech-defense-traits-panel">
+    <div class="panel-header">SENSES &amp; IMMUNITIES</div>
+    <div class="mech-defense-traits-grid">
+      <div class="mech-defense-trait-field">
+        <label for="mech-senses">SENSES</label>
+        <input id="mech-senses" class="mech-input" type="text" data-field="senses" value="{{mech.senses}}" placeholder="e.g. blindsense (vibration) 30 ft., darkvision 120 ft., low-light vision" />
+      </div>
+      <div class="mech-defense-trait-field">
+        <label>IMMUNITIES</label>
+        <a class="mech-immunity-value" href="#" data-uuid="Compendium.sfrpg.universal-creature-rules.Item.WDA0r8UZTRB7Ny8J" role="button" title="Open Construct Immunities">Construct Immunities</a>
+      </div>
+    </div>
+  </section>
+
+  <details class="panel flexcol mech-power-abilities" open>
+    <summary class="panel-header mech-collapsible-header">
+      <span>POWER ABILITIES</span>
+      <i class="fas fa-chevron-down mech-collapse-indicator" aria-hidden="true"></i>
+    </summary>
+    <div style="padding: 4px 8px; font-size: 0.82em; opacity: 0.85;">Select USE to announce an ability in chat. PP is deducted from the Mecha's current Power Points when a cost is entered.</div>
+
+    <table class="pp-abilities-table" style="width: 100%; table-layout: fixed; border-collapse: collapse;">
+      <colgroup>
+        <col style="width: 64px;" />
+        <col style="width: 82px;" />
+        <col />
+        <col style="width: 54px;" />
+        <col style="width: 38px;" />
+      </colgroup>
+      <thead>
+        <tr style="background: #1a202c; color: white; text-align: left; font-size: 0.85em;">
+          <th style="padding: 4px; text-align: center;">PP</th>
+          <th style="padding: 4px; text-align: center;">ACTIONS</th>
+          <th style="padding: 4px;">ABILITY</th>
+          <th style="padding: 4px; text-align: center;">USE</th>
+          <th style="padding: 4px; text-align: center;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each mech.ppAbilitiesList as |ability index|}}
+          <tr class="pp-ability-row" style="border-bottom: 1px solid #232a36;">
+            <td style="padding: 2px 4px; text-align: center; vertical-align: middle;">
+              <input class="mech-input pp-cost-input" type="number" data-index="{{index}}" min="0" step="1" value="{{ability.cost}}" placeholder="—" title="PP spent when this ability is used" style="width:48px;min-width:0;box-sizing:border-box;text-align:center;padding:2px;" />
+            </td>
+            <td style="padding: 2px 4px; text-align: center;">
+              <select class="mech-input pp-action-input" data-index="{{index}}" title="Action required" style="width:100%;min-width:0;box-sizing:border-box;padding:2px;">
+                <option value="NA" {{#if ability.isNA}}selected{{/if}}>NA</option>
+                <option value="Standard" {{#if ability.isStandard}}selected{{/if}}>Standard</option>
+                <option value="Full" {{#if ability.isFull}}selected{{/if}}>Full</option>
+                <option value="Move" {{#if ability.isMove}}selected{{/if}}>Move</option>
+              </select>
+            </td>
+            <td style="padding: 2px 4px;">
+              <input class="mech-input pp-name-input" type="text" data-index="{{index}}" title="{{ability.description}}" value="{{ability.name}}" placeholder="Ability Name..." style="width:100%;min-width:0;box-sizing:border-box;padding:2px 6px;" />
+            </td>
+            <td style="padding: 2px 4px; text-align: center; vertical-align: middle;">
+              <button type="button" class="use-pp-ability-btn" data-name="{{ability.name}}" data-index="{{index}}" title="Use ability and post a card to chat" style="width:48px;height:22px;padding:0;border:0;background:#235683;color:#fff;border-radius:3px;cursor:pointer;font-size:0.75em;font-weight:bold;">USE</button>
+            </td>
+            <td style="padding: 2px 4px; text-align: center; vertical-align: middle;">
+              <button type="button" class="remove-pp-ability-btn" data-index="{{index}}" title="Delete this Power Ability" aria-label="Delete {{ability.name}}" style="width:24px;height:24px;padding:0;border:0;background:#666;color:#fff;border-radius:3px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
+                <i class="fas fa-trash-alt" aria-hidden="true" style="font-size:11px;"></i>
+              </button>
+            </td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    <div class="flexrow" style="justify-content:flex-end;margin-top:6px;">
+      <button type="button" class="add-pp-ability-btn" style="width:auto;padding:3px 9px;background:#235683;color:#fff;border:1px solid #3b7ab3;border-radius:3px;cursor:pointer;">
+        <i class="fas fa-plus"></i> Add Power Ability
+      </button>
+    </div>
+  </details>
+
+</div>
