@@ -443,11 +443,16 @@ export function registerActorComponentSync() {
           componentId: entry.componentId,
           componentType: "mech-component"
         };
-        await item.update({
-          system: foundry.data.operators.ForcedReplacement.create(system),
-          flags: foundry.data.operators.ForcedReplacement.create(flags)
-        });
+        // Update only the four identity/category leaves. Replacing the full
+        // system/flags objects through ForcedReplacement is not reliable for
+        // embedded Item document updates and risks unrelated actor data.
         updated.push(entry);
+        await item.update({
+          "system.mechComponent.category": entry.category,
+          "system.mechComponent.componentId": entry.componentId,
+          [`flags.${MODULE_ID}.mechComponent.category`]: entry.category,
+          [`flags.${MODULE_ID}.mechComponent.componentId`]: entry.componentId
+        });
       }
 
       const errors = [];
@@ -469,8 +474,10 @@ export function registerActorComponentSync() {
         try {
           const current = entry.actor.items.get(entry.item.id);
           if (current) await current.update({
-            system: foundry.data.operators.ForcedReplacement.create(clone(entry.snapshot.system)),
-            flags: foundry.data.operators.ForcedReplacement.create(clone(entry.snapshot.flags))
+            "system.mechComponent.category": entry.snapshot.system?.mechComponent?.category ?? "",
+            "system.mechComponent.componentId": entry.snapshot.system?.mechComponent?.componentId ?? "",
+            [`flags.${MODULE_ID}.mechComponent.category`]: entry.snapshot.flags?.[MODULE_ID]?.mechComponent?.category ?? "",
+            [`flags.${MODULE_ID}.mechComponent.componentId`]: entry.snapshot.flags?.[MODULE_ID]?.mechComponent?.componentId ?? ""
           });
         } catch (rollbackError) {
           rollbackFailures.push({ actor: entry.actor.name, itemId: entry.item.id, error: rollbackError.message });
