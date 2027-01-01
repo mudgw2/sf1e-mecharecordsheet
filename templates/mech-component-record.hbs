@@ -1,0 +1,81 @@
+<form class="{{cssClass}} mech-component-record-sheet" autocomplete="off">
+  <header class="component-record-header">
+    <img src="{{item.img}}" data-edit="img" title="Click to change image" />
+    <div class="component-record-title">
+      <input name="name" type="text" value="{{item.name}}" placeholder="Component name" />
+      <div class="component-record-badges">
+        <span class="component-record-badge">{{componentRecord.category}}</span>
+        {{#if componentRecord.source}}<span class="component-record-badge">{{componentRecord.source}}</span>{{/if}}
+        {{#if componentRecord.automationStatus}}<span class="component-record-badge">Automation: {{componentRecord.automationStatus}}</span>{{/if}}
+      </div>
+    </div>
+  </header>
+
+  {{#if componentRecord.summary}}
+    <section class="component-record-section">
+      <h3>Summary</h3>
+      <p>{{componentRecord.summary}}</p>
+    </section>
+  {{/if}}
+
+  {{#if componentRecord.stats.length}}
+    <section class="component-record-section">
+      <h3>Component Statistics</h3>
+      {{#each componentRecord.stats as |stat|}}
+        <div class="component-record-stat"><strong>{{stat.label}}</strong><span>{{stat.value}}</span></div>
+      {{/each}}
+    </section>
+  {{/if}}
+
+  {{#if componentRecord.prerequisites.length}}
+    <section class="component-record-section">
+      <h3>Prerequisites</h3>
+      <ul>{{#each componentRecord.prerequisites as |entry|}}<li>{{entry}}</li>{{/each}}</ul>
+    </section>
+  {{/if}}
+  {{#if componentRecord.passiveEffects.length}}
+    <section class="component-record-section">
+      <h3>Passive Effects</h3>
+      <ul>{{#each componentRecord.passiveEffects as |entry|}}<li>{{entry}}</li>{{/each}}</ul>
+    </section>
+  {{/if}}
+  {{#if componentRecord.abilities.length}}
+    <section class="component-record-section">
+      <h3>Abilities</h3>
+      {{#each componentRecord.abilities as |ability|}}
+        <div class="component-record-ability">
+          <strong>{{ability.name}}</strong>
+          {{#if ability.activation}}<div>{{ability.activation}}</div>{{/if}}
+          {{#if ability.powerPointCost}}<div>Power Point Cost: {{ability.powerPointCost}} PP</div>{{/if}}
+          {{#if ability.duration}}<div>Duration: {{ability.duration}}</div>{{/if}}
+          {{#if ability.effects.length}}<ul>{{#each ability.effects as |effect|}}<li>{{effect}}</li>{{/each}}</ul>{{/if}}
+          {{#if ability.usageLimit}}<div>Usage limit: {{ability.usageLimit}}</div>{{/if}}
+        </div>
+      {{/each}}
+    </section>
+  {{/if}}
+  {{#if componentRecord.usageLimits.length}}
+    <section class="component-record-section"><h3>Usage Limits</h3><ul>{{#each componentRecord.usageLimits as |entry|}}<li>{{entry}}</li>{{/each}}</ul></section>
+  {{/if}}
+  {{#if componentRecord.selections.length}}
+    <section class="component-record-section"><h3>Selections</h3><ul>{{#each componentRecord.selections as |entry|}}<li>{{entry}}</li>{{/each}}</ul></section>
+  {{/if}}
+  {{#if componentRecord.rulesSource}}
+    <section class="component-record-section">
+      <h3>Rules Source</h3>
+      <div>{{componentRecord.rulesSource.title}} {{#if componentRecord.rulesSource.pages}}— pages {{componentRecord.rulesSource.pages}}{{/if}}</div>
+      {{#if componentRecord.verificationStatus}}<div>Verification: {{componentRecord.verificationStatus}}</div>{{/if}}
+    </section>
+  {{else if componentRecord.verificationStatus}}
+    <section class="component-record-section"><h3>Rules Verification</h3>{{componentRecord.verificationStatus}}</section>
+  {{/if}}
+
+  <section class="component-record-section component-record-description">
+    <h3>Description</h3>
+    <textarea name="system.description.value">{{item.system.description.value}}</textarea>
+  </section>
+
+  <footer class="sheet-footer flexrow">
+    <button type="submit"><i class="fas fa-save"></i> Save Changes</button>
+  </footer>
+</form>
