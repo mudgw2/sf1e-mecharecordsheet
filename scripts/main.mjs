@@ -19,6 +19,13 @@ Hooks.once("init", async () => {
     get template() {
       return "systems/sfrpg/templates/items/goods.hbs";
     }
+
+    async getData(options) {
+      const data = await super.getData(options);
+      data.cssClass = `${data.cssClass || ""} mech-component-item-sheet`.trim();
+      data.itemType = "Mech Component";
+      return data;
+    }
   }
 
   foundry.documents.collections.Items.registerSheet(

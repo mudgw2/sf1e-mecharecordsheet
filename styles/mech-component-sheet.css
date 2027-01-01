@@ -1,0 +1,54 @@
+/* Dedicated header layout for Mech Component Item sheets. */
+.mech-component-item-sheet .sheet-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.mech-component-item-sheet .sheet-header .image-container,
+.mech-component-item-sheet .sheet-header img.profile {
+  flex: 0 0 64px !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  height: 64px !important;
+  object-fit: contain !important;
+}
+
+.mech-component-item-sheet .sheet-header .header-fields {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+.mech-component-item-sheet .sheet-header h1.charname {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 1.2rem !important;
+  line-height: 1.25 !important;
+}
+
+.mech-component-item-sheet .sheet-header h1.charname input[name="name"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  font-size: 1.1rem !important;
+  line-height: 1.2 !important;
+}
+
+.mech-component-item-sheet .sheet-header .item-type,
+.mech-component-item-sheet .sheet-header .item-type-label,
+.mech-component-item-sheet .sheet-header .item-header-type {
+  font-size: 0.75rem !important;
+  line-height: 1.2 !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
