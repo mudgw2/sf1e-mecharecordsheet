@@ -52,3 +52,35 @@
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
+
+
+/* Auxiliary System references stay attached to their own installed component row. */
+.mech-auxiliary-system-reference {
+  margin: 0 0 5px 36px;
+  border-left: 2px solid #71839b;
+  background: #202833;
+}
+.mech-auxiliary-system-reference > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.mech-auxiliary-system-reference > summary::-webkit-details-marker { display: none; }
+.mech-auxiliary-system-reference > summary::before {
+  content: "▸";
+  flex: 0 0 12px;
+  color: #9eacc0;
+  transition: transform 120ms ease;
+}
+.mech-auxiliary-system-reference[open] > summary::before { transform: rotate(90deg); }
+.mech-auxiliary-system-reference > summary strong { flex: 1; }
+.mech-auxiliary-system-reference .verified { color: #70d69a; text-transform: uppercase; }
+.mech-auxiliary-system-reference .unverified { color: #e6b65c; text-transform: uppercase; }
+.mech-auxiliary-system-reference-body { padding: 4px 10px 8px 20px; }
+.mech-auxiliary-system-reference-body ul { margin: 3px 0 5px 18px; }
+.mech-auxiliary-ability { margin: 4px 0 5px; padding: 5px 7px; background: rgba(0,0,0,.16); }
+.mech-auxiliary-ability small { display: block; opacity: .85; }
+.mech-auxiliary-source { display: block; margin-top: 6px; opacity: .7; }
