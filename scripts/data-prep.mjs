@@ -559,6 +559,9 @@ export async function prepareMechData(sheetInstance, options) {
     const component = getMechComponent(weapon);
     const mechWeaponStats = component?.stats ?? weaponReference.editedStats ?? weaponReference.mechStats ?? null;
     wObj.isMechWeapon = Boolean(weapon.type === "weapon" && mechWeaponStats);
+    const weaponInstallation = weapon.flags?.["sfrpg-mech-sheet"]?.weaponInstallation ?? {};
+    wObj.mechWeaponInstalled = weaponInstallation.installed === true;
+    wObj.mechWeaponInstallLocation = weaponInstallation.installLocation ?? "";
     if (wObj.isMechWeapon) {
       const operators = data.mech.crew?.operators ?? [];
       const selectedOperator = operators.find(entry => entry.uuid === weaponReference.operatorUuid) ?? null;
