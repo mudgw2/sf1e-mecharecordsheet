@@ -67,7 +67,8 @@
             "frameSlots": 3,
             "auxSlots": 5,
             "operators": "2–6",
-            "cost": "4 × tier"
+            "cost": "4 × tier",
+            "size": "Gargantuan"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -156,7 +157,8 @@
             "frameSlots": 2,
             "auxSlots": 2,
             "operators": "1–2",
-            "cost": "2 × tier"
+            "cost": "2 × tier",
+            "size": "Huge"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -245,7 +247,8 @@
             "frameSlots": 2,
             "auxSlots": 3,
             "operators": "1–2",
-            "cost": "2.5 × tier"
+            "cost": "2.5 × tier",
+            "size": "Huge"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -334,7 +337,8 @@
             "frameSlots": 2,
             "auxSlots": 5,
             "operators": "2–6",
-            "cost": "4 × tier"
+            "cost": "4 × tier",
+            "size": "Gargantuan"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -423,7 +427,8 @@
             "frameSlots": 3,
             "auxSlots": 5,
             "operators": "1–2",
-            "cost": "4.5 × tier"
+            "cost": "4.5 × tier",
+            "size": "Colossal"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -512,7 +517,8 @@
             "frameSlots": 3,
             "auxSlots": 4,
             "operators": "2–6",
-            "cost": "3.5 × tier"
+            "cost": "3.5 × tier",
+            "size": "Gargantuan"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -601,7 +607,8 @@
             "frameSlots": 4,
             "auxSlots": 4,
             "operators": "2–6",
-            "cost": "4 × tier"
+            "cost": "4 × tier",
+            "size": "Colossal"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -690,7 +697,8 @@
             "frameSlots": 3,
             "auxSlots": 4,
             "operators": "2–6",
-            "cost": "3.5 × tier"
+            "cost": "3.5 × tier",
+            "size": "Gargantuan"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -779,7 +787,8 @@
             "frameSlots": 4,
             "auxSlots": 4,
             "operators": "2–6",
-            "cost": "4 × tier"
+            "cost": "4 × tier",
+            "size": "Colossal"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -868,7 +877,8 @@
             "frameSlots": 1,
             "auxSlots": 3,
             "operators": "1–2",
-            "cost": "2 × tier"
+            "cost": "2 × tier",
+            "size": "Huge"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -957,7 +967,8 @@
             "frameSlots": 1,
             "auxSlots": 4,
             "operators": "1–2",
-            "cost": "2.5 × tier"
+            "cost": "2.5 × tier",
+            "size": "Huge"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -1046,7 +1057,8 @@
             "frameSlots": 4,
             "auxSlots": 4,
             "operators": "2–6",
-            "cost": "4 × tier"
+            "cost": "4 × tier",
+            "size": "Colossal"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -1135,7 +1147,8 @@
             "frameSlots": 2,
             "auxSlots": 2,
             "operators": "1–2",
-            "cost": "2.5 × tier"
+            "cost": "2.5 × tier",
+            "size": "Huge"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -1224,7 +1237,8 @@
             "frameSlots": 2,
             "auxSlots": 2,
             "operators": "1–2",
-            "cost": "2 × tier"
+            "cost": "2 × tier",
+            "size": "Huge"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -1313,7 +1327,8 @@
             "frameSlots": 1,
             "auxSlots": 3,
             "operators": "1–2",
-            "cost": "2.5 × tier"
+            "cost": "2.5 × tier",
+            "size": "Huge"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -1402,7 +1417,8 @@
             "frameSlots": 3,
             "auxSlots": 4,
             "operators": "2–6",
-            "cost": "3.5 × tier"
+            "cost": "3.5 × tier",
+            "size": "Gargantuan"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -1491,7 +1507,8 @@
             "frameSlots": 2,
             "auxSlots": 5,
             "operators": "2–6",
-            "cost": "3 × tier"
+            "cost": "3 × tier",
+            "size": "Gargantuan"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -1580,7 +1597,8 @@
             "frameSlots": 2,
             "auxSlots": 5,
             "operators": "2–6",
-            "cost": "3 × tier"
+            "cost": "3 × tier",
+            "size": "Gargantuan"
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -1851,7 +1869,14 @@
           "rulesPage": "https://www.aonsrd.com/Mech_Limbs.aspx?Limb=Lower",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [],
-          "catalogueCompleteness": "complete"
+          "catalogueCompleteness": "complete",
+          "abilities": [
+            {
+              "id": "sprint",
+              "name": "Sprint",
+              "powerPointCost": 1
+            }
+          ]
         },
         "mechWeapon": null
       }
@@ -1937,7 +1962,14 @@
           "rulesPage": "https://www.aonsrd.com/Mech_Limbs.aspx?Limb=Lower",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [],
-          "catalogueCompleteness": "complete"
+          "catalogueCompleteness": "complete",
+          "abilities": [
+            {
+              "id": "trample",
+              "name": "Trample",
+              "powerPointCost": 2
+            }
+          ]
         },
         "mechWeapon": null
       }
@@ -2008,7 +2040,16 @@
             "lowerLimbSlots": 0,
             "speedModifier": "+0 ft.",
             "otherMovement": "fly +10 ft. (perfect; maximum elevation 5 ft.)",
-            "cost": "1 × tier"
+            "cost": "1 × tier",
+            "movementModes": [
+              {
+                "mode": "fly",
+                "speed": 10,
+                "maneuverability": "perfect",
+                "maximumElevation": 5,
+                "unit": "ft"
+              }
+            ]
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -2104,7 +2145,14 @@
           "componentId": "quadruped0000000",
           "slotGroup": "lowerLimb",
           "displayType": "Mech Component",
-          "modifiers": {},
+          "modifiers": {
+            "defenses": {
+              "combatManeuvers": {
+                "bullRush": 4,
+                "trip": 4
+              }
+            }
+          },
           "automationStatus": "reference",
           "catalogVersion": 6,
           "rulesPage": "https://www.aonsrd.com/Mech_Limbs.aspx?Limb=Lower",
@@ -2268,7 +2316,14 @@
             "speedModifier": "−10 ft.",
             "otherMovement": "burrow 40 ft.",
             "ability": "Excavate (2 PP)",
-            "cost": "2 × tier"
+            "cost": "2 × tier",
+            "movementModes": [
+              {
+                "mode": "burrow",
+                "speed": 40,
+                "unit": "ft"
+              }
+            ]
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -2283,7 +2338,14 @@
           "rulesPage": "https://www.aonsrd.com/Mech_Limbs.aspx?Limb=Lower",
           "sourceClassification": "Mechageddon!",
           "missingCatalogueFields": [],
-          "catalogueCompleteness": "complete"
+          "catalogueCompleteness": "complete",
+          "abilities": [
+            {
+              "id": "excavate",
+              "name": "Excavate",
+              "powerPointCost": 2
+            }
+          ]
         },
         "mechWeapon": null
       }
@@ -2349,10 +2411,12 @@
             "EAC": 1,
             "KAC": 2,
             "upperLimbSlots": 3,
-            "meleeAttack": "+0*",
-            "rangedAttack": "+0*",
             "ability": "Dual Strike (1 PP)",
-            "cost": "1 × tier"
+            "cost": "1 × tier",
+            "attackBonuses": {
+              "melee": 0,
+              "ranged": 0
+            }
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -2367,7 +2431,25 @@
           "rulesPage": "https://www.aonsrd.com/Mech_Limbs.aspx?Limb=Upper",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [],
-          "catalogueCompleteness": "complete"
+          "catalogueCompleteness": "complete",
+          "choices": {
+            "attackFocus": {
+              "label": "Attack focus",
+              "options": [
+                "melee",
+                "ranged"
+              ],
+              "bonus": 1,
+              "description": "Choose melee or ranged attacks; the selected attack type gains +1."
+            }
+          },
+          "abilities": [
+            {
+              "id": "dual-strike",
+              "name": "Dual Strike",
+              "powerPointCost": 1
+            }
+          ]
         },
         "mechWeapon": null
       }
@@ -2433,9 +2515,11 @@
             "EAC": 1,
             "KAC": 1,
             "upperLimbSlots": 2,
-            "meleeAttack": "+0",
-            "rangedAttack": "+0",
-            "cost": "0 × tier"
+            "cost": "0 × tier",
+            "attackBonuses": {
+              "melee": 0,
+              "ranged": 0
+            }
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -2516,10 +2600,12 @@
             "EAC": 1,
             "KAC": 2,
             "upperLimbSlots": 2,
-            "meleeAttack": "+1",
-            "rangedAttack": "+0",
             "special": "Strength modifier +1",
-            "cost": "1 × tier"
+            "cost": "1 × tier",
+            "attackBonuses": {
+              "melee": 1,
+              "ranged": 0
+            }
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -2528,7 +2614,11 @@
           "componentId": "powerfularms0000",
           "slotGroup": "upperLimb",
           "displayType": "Mech Component",
-          "modifiers": {},
+          "modifiers": {
+            "abilityScores": {
+              "strength": 1
+            }
+          },
           "automationStatus": "reference",
           "catalogVersion": 6,
           "rulesPage": "https://www.aonsrd.com/Mech_Limbs.aspx?Limb=Upper",
@@ -2600,9 +2690,11 @@
             "EAC": 1,
             "KAC": 1,
             "upperLimbSlots": 2,
-            "meleeAttack": "+1*",
-            "rangedAttack": "+1*",
-            "cost": "1 × tier"
+            "cost": "1 × tier",
+            "attackBonuses": {
+              "melee": 1,
+              "ranged": 1
+            }
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
@@ -2617,7 +2709,18 @@
           "rulesPage": "https://www.aonsrd.com/Mech_Limbs.aspx?Limb=Upper",
           "sourceClassification": "Tech Revolution",
           "missingCatalogueFields": [],
-          "catalogueCompleteness": "complete"
+          "catalogueCompleteness": "complete",
+          "choices": {
+            "attackFocus": {
+              "label": "Attack focus",
+              "options": [
+                "melee",
+                "ranged"
+              ],
+              "bonus": 1,
+              "description": "Choose melee or ranged attacks; the selected attack type gains +1."
+            }
+          }
         },
         "mechWeapon": null
       }
@@ -2683,9 +2786,11 @@
             "EAC": 2,
             "KAC": 2,
             "upperLimbSlots": 2,
-            "meleeAttack": "+0",
-            "rangedAttack": "+0",
-            "cost": "1 × tier"
+            "cost": "1 × tier",
+            "attackBonuses": {
+              "melee": 0,
+              "ranged": 0
+            }
           },
           "kind": "component",
           "reference": "https://www.aonsrd.com/",
