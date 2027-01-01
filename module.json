@@ -23,7 +23,8 @@
   "esmodules": [
     "scripts/main.mjs",
     "scripts/mech-item-editor.mjs",
-    "scripts/compendium-init.mjs"
+    "scripts/compendium-init.mjs",
+    "scripts/mech-component-sheet.mjs"
   ],
   "documentTypes": {
     "Item": {
