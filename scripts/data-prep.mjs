@@ -199,6 +199,45 @@ export async function prepareMechData(sheetInstance, options) {
     };
   });
 
+  // Present verified Auxiliary System rules as read-only reference data.
+  // This stage intentionally has no activation controls and writes no actor state.
+  const formatAuxiliaryRecord = record => {
+    if (record == null) return "";
+    if (typeof record === "string") return record;
+    if (typeof record !== "object") return String(record);
+    return String(record.description ?? record.name ?? record.label ?? record.type ?? "").trim();
+  };
+  data.mech.auxiliarySystems = installedComponentItems
+    .filter(item => String(getMechComponent(item)?.category ?? "").toLowerCase() === "auxiliary system")
+    .map(item => {
+      const component = getMechComponent(item) ?? {};
+      const rules = component.auxiliarySystem ?? {};
+      const list = value => Array.isArray(value) ? value : [];
+      return {
+        id: item.id,
+        name: item.name,
+        summary: component.summary ?? "",
+        verificationStatus: rules.rulesVerificationStatus ?? "unverified",
+        sourceTitle: rules.rulesSource?.title ?? "",
+        sourcePages: rules.rulesSource?.pages ?? "",
+        prerequisites: list(rules.prerequisites).map(formatAuxiliaryRecord).filter(Boolean),
+        passiveEffects: list(rules.passiveEffects).map(formatAuxiliaryRecord).filter(Boolean),
+        selections: list(rules.selections).map(formatAuxiliaryRecord).filter(Boolean),
+        usageLimits: list(rules.usageLimits).map(formatAuxiliaryRecord).filter(Boolean),
+        abilities: list(rules.abilities).map(ability => ({
+          name: String(ability?.name ?? "Unnamed ability"),
+          activation: [ability?.activation?.action, ability?.activation?.type]
+            .filter(value => value && value !== "not specified").join(" · ") || "Activation details not specified",
+          powerPointCost: ability?.cost?.powerPoints == null ? null : ability.cost.powerPoints,
+          duration: ability?.duration
+            ? (ability.duration.text ?? [ability.duration.value, ability.duration.unit].filter(value => value != null).join(" "))
+            : "",
+          effects: list(ability?.effects).map(formatAuxiliaryRecord).filter(Boolean),
+          usageLimit: ability?.usageLimitId ?? ""
+        }))
+      };
+    });
+
   // Build the automatic construction profile from structured catalogue fields.
   // Calculations are display/preparation values only; no component or actor data is mutated here.
   const componentByCategory = category => installedComponentItems.filter(item =>
