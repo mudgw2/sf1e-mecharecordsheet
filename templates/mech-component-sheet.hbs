@@ -40,9 +40,9 @@
           <div class="form-group {{#if isTextarea}}stacked{{/if}}">
             <label>{{label}}</label>
             {{#if isTextarea}}
-              <textarea name="system.mechComponent.stats.{{path}}" rows="3">{{value}}</textarea>
+              <textarea name="system.mechComponent.stats.{{path}}" rows="3" {{#if disabled}}disabled{{/if}}>{{value}}</textarea>
             {{else}}
-              <input type="{{type}}" name="system.mechComponent.stats.{{path}}" value="{{value}}" {{#if isNumber}}step="any"{{/if}}>
+              <input type="{{type}}" name="system.mechComponent.stats.{{path}}" value="{{value}}" {{#if isNumber}}step="any"{{/if}} {{#if disabled}}disabled{{/if}}>
             {{/if}}
           </div>
           {{/each}}
