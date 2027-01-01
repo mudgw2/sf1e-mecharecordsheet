@@ -25,7 +25,9 @@
         <img src="{{component.img}}" width="28" height="28" style="border:0;flex:0 0 28px;" />
         <span style="flex:1;">{{component.name}} <small style="color:#00c4cc;">{{component.category}}</small></span>
         <button type="button" class="item-edit" title="Edit {{component.name}}" style="flex:0 0 26px;"><i class="fas fa-edit"></i></button>
+        {{#if component.auxiliaryReference}}
         <button type="button" class="mech-auxiliary-help" title="View {{component.name}} rules reference" aria-label="View {{component.name}} rules reference"><i class="fas fa-question-circle"></i></button>
+        {{/if}}
         <button type="button" class="mech-component-remove" title="Uninstall component" style="flex:0 0 26px;"><i class="fas fa-times"></i></button>
       </div>
       {{#if component.auxiliaryReference}}
