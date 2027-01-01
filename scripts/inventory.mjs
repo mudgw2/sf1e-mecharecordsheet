@@ -101,6 +101,10 @@ async function installMechComponent(sheet, sourceItem, resolvedComponent = getMe
 
   const source = sourceItem.toObject();
   delete source._id;
+  // Set both structured system data and the compatibility flag. Relying on
+  // the subtype model's initial defaults here can silently turn every dropped
+  // component into a Frame (the model's former default category).
+  foundry.utils.setProperty(source, "system.mechComponent", component);
   foundry.utils.setProperty(source, "flags.sfrpg-mech-sheet.mechComponent", component);
   foundry.utils.setProperty(source, "flags.sfrpg-mech-sheet.installation", {
     installed: true,
