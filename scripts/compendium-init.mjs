@@ -1,5 +1,5 @@
 /**
- * Mech Components catalogue migration v7.
+ * Mech Components catalogue migration v8.
  * Reconciles canonical v7 records and safely migrates Goods components to the
  * dedicated Mech Component subtype without deleting/recreating existing Items.
  */
@@ -9,7 +9,7 @@ Hooks.once("ready", async () => {
   const MODULE_ID = "sfrpg-mech-sheet";
   const COMPONENT_TYPE = MODULE_ID + ".mechComponent";
   const PACK_NAME = "mech-components";
-  const CATALOG_VERSION = 7;
+  const CATALOG_VERSION = 8;
   let pack = null;
   let unlocked = false;
   const journal = [];
@@ -51,6 +51,11 @@ Hooks.once("ready", async () => {
       merged.description ??= {};
       merged.description.value = clone(sourceSystem.description.value);
     }
+    // Canonical component data is authoritative; do not let blank model defaults
+    // from existing compendium documents overwrite the structured catalogue data.
+    if (sourceSystem?.mechComponent) {
+      merged.mechComponent = clone(sourceSystem.mechComponent);
+    }
     return merged;
   }
 
@@ -64,12 +69,17 @@ Hooks.once("ready", async () => {
       const component = source.flags?.[MODULE_ID]?.mechComponent;
       const expectedType = component?.category === "Weapon" ? "weapon" : COMPONENT_TYPE;
       const expectedSchema = expectedType === "weapon" ? 3 : 2;
+      const structured = source.system?.mechComponent;
       if (!source._id || ids.has(source._id) || source.type !== expectedType ||
           !component?.componentId || !component?.category ||
           !component.stats || typeof component.stats !== "object" ||
           component.schemaVersion !== expectedSchema ||
           component.componentType !== "mech-component" ||
-          component.catalogVersion !== CATALOG_VERSION) {
+          component.catalogVersion !== CATALOG_VERSION ||
+          (expectedType === COMPONENT_TYPE &&
+            (!structured || structured.schemaVersion !== 1 ||
+             structured.category !== component.category ||
+             stableStringify(structured.stats) !== stableStringify(component.stats)))) {
         throw new Error("Invalid or duplicate catalogue record: " +
           (source.name ?? source._id ?? "unknown") + ".");
       }
