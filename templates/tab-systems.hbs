@@ -21,14 +21,14 @@
     <details class="mech-additional-components-panel" open>
       <summary class="panel-header">AUXILIARY SYSTEMS &amp; UPGRADES</summary>
     {{#each mech.construction.additionalComponents as |component|}}
-      <div class="item flexrow {{#if component.failureStatus}}mech-system-status mech-system-status-{{component.failureStatus}}{{/if}}" data-item-id="{{component.id}}" style="align-items:center;gap:8px;padding:4px;">
+      <div class="item flexrow {{#if component.failureStatus}}mech-system-status mech-system-status-{{component.failureStatus}}{{/if}}" data-item-id="{{component.id}}" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px;">
         <img src="{{component.img}}" width="28" height="28" style="border:0;flex:0 0 28px;" />
         <span style="flex:1;">{{component.name}} <small style="color:#00c4cc;">{{component.category}}</small></span>
         {{#if component.auxiliaryRules}}
           <details class="mech-auxiliary-system-reference" style="flex:0 0 100%;margin:2px 0 4px 36px;background:#202833;border-left:2px solid #71839b;">
             <summary style="cursor:pointer;padding:5px 8px;list-style:none;color:#d8e2ef;">
               <strong>Rules reference</strong>
-              <small style="margin-left:auto;color:{{#if (eq component.auxiliaryRules.verificationStatus 'verified')}}#70d69a{{else}}#e6b65c{{/if}};text-transform:uppercase;">{{component.auxiliaryRules.verificationStatus}}</small>
+              <small style="margin-left:auto;opacity:.8;text-transform:uppercase;">{{component.auxiliaryRules.verificationStatus}}</small>
             </summary>
             <div style="padding:4px 10px 8px 20px;">
               {{#if component.auxiliaryRules.prerequisites.length}}
