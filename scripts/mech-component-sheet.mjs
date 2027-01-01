@@ -128,6 +128,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         }
         delete formData.mechComponentDetailsJson;
         delete expanded.mechComponentDetailsJson;
+        delete expanded.mechComponentDetailsJson;
       }
       component.schemaVersion = 1;
       component.stats ??= {};
