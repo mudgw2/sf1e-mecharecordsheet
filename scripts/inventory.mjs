@@ -20,7 +20,7 @@ export async function handleDropItem(sheet, event, data) {
     // Weapons belong in the mounted-weapons workflow, even when their source
     // also carries Mecha component metadata. Keep the source Item untouched.
     if (item?.type === "weapon") {
-      return addMechWeaponReference(sheet, item, true);
+      return addMechWeaponReference(sheet, item, false);
     }
 
     const installableComponent = item ? getMechComponentForInstallation(item) : null;
