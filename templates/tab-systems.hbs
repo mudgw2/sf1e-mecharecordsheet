@@ -39,7 +39,6 @@
       <details class="panel flexcol mech-component-effects">
         <summary class="panel-header mech-collapsible-header">
           <span>INSTALLED COMPONENT EFFECTS</span>
-          <i class="fas fa-chevron-down mech-collapse-indicator" aria-hidden="true"></i>
         </summary>
         {{#if mech.componentEffects.hpMaxBonus}}
           <div style="padding:6px 8px;border-bottom:1px solid #303b4b;">
@@ -73,8 +72,10 @@
       </details>
     {{/if}}
 
-  <div class="panel flexcol" style="flex:0 0 auto;">
-    <div class="panel-header">CALCULATED MECH PROFILE</div>
+  <details class="panel flexcol mech-calculated-profile">
+    <summary class="panel-header mech-collapsible-header">
+      <span>CALCULATED MECH PROFILE</span>
+    </summary>
     {{#if mech.construction.hasFrame}}
       <div style="display:flex;flex-wrap:wrap;gap:10px;padding:5px;">
         <span>Frame: {{mech.construction.frameName}}</span><span>Tier: {{mech.tier}}</span>
@@ -96,5 +97,5 @@
     {{#if mech.construction.hasPowerCoreTemplate}}
       <small class="mech-warning" style="padding:5px;"><i class="fas fa-triangle-exclamation mech-warning-icon" aria-hidden="true"></i><span>A power-core template modifies a compatible core; it is not itself a power plant. PP values remain manual until a standalone core is installed.</span></small>
     {{/if}}
-  </div>
+  </details>
 </div>
