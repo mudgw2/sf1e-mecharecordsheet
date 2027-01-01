@@ -6,7 +6,20 @@ export const MECH_COMPONENT_SCHEMA_VERSION = 2;
 export const MECH_MODULE_ID = "sfrpg-mech-sheet";
 
 export function getMechComponent(item) {
-  return item?.flags?.[MECH_MODULE_ID]?.mechComponent ?? null;
+  const legacy = item?.flags?.[MECH_MODULE_ID]?.mechComponent ?? null;
+  const structured = item?.system?.mechComponent ?? null;
+  if (!structured) return legacy;
+  const hasStructuredData = Boolean(structured.componentId || Object.keys(structured.stats ?? {}).length);
+  if (!hasStructuredData) return legacy;
+  return {
+    ...(legacy ?? {}),
+    ...structured,
+    componentType: "mech-component",
+    abilities: structured.details?.abilities ?? legacy?.abilities ?? [],
+    choices: structured.details?.choices ?? legacy?.choices ?? {},
+    auxiliarySystem: structured.details?.auxiliarySystem ?? legacy?.auxiliarySystem ?? {},
+    rulesTextStatus: structured.details?.rulesTextStatus ?? legacy?.rulesTextStatus ?? ""
+  };
 }
 
 export const MECH_COMPONENT_ITEM_TYPE = `${MECH_MODULE_ID}.mechComponent`;
@@ -44,7 +57,7 @@ export function normalizeMechComponentCategory(value) {
 }
 
 export function getMechComponentSlot(componentOrItem) {
-  const component = componentOrItem?.flags?.[MECH_MODULE_ID]?.mechComponent ?? componentOrItem ?? {};
+  const component = getMechComponent(componentOrItem) ?? componentOrItem ?? {};
   const category = normalizeMechComponentCategory(component.category);
   for (const slot of Object.values(MECH_FIXED_COMPONENT_SLOTS)) {
     if (slot.categories.includes(category)) return { key: slot.key, label: slot.label };
@@ -58,7 +71,7 @@ export function getMechComponentSlot(componentOrItem) {
  * auxiliary systems and upgrades retain their existing repeatability behavior.
  */
 export function validateMechComponentInstallation(actorItems = [], candidate, candidateItemId = null) {
-  const component = candidate?.flags?.[MECH_MODULE_ID]?.mechComponent ?? candidate ?? {};
+  const component = getMechComponent(candidate) ?? candidate ?? {};
   const slot = getMechComponentSlot(component);
   if (!slot) return { valid: true, slotKey: null, slotLabel: null };
 
