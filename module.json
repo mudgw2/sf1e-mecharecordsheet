@@ -2,7 +2,7 @@
   "id": "sfrpg-mech-sheet",
   "title": "Starfinder 1e Mech Record Sheet",
   "description": "Adds a dedicated Mech Record Sheet with isolated styling, persistent Mecha data, component support, and weapon/ammunition management.",
-  "version": "1.0.106",
+  "version": "1.0.107",
   "compatibility": {
     "minimum": "12",
     "verified": "14"
