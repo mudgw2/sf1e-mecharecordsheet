@@ -42,3 +42,26 @@ Persistent component definitions remain on each actor-owned Item under `mechComp
 Never store activation state in the shared catalogue definition. Updating a component definition must preserve `installation`, `sourceComponentId`, `sourcePack`, `installedAt`, and any existing installation choices.
 
 This initial schema is descriptive only. It does not spend Power Points, apply effects, or change existing actor-owned components.
+
+
+## Verified Tech Revolution records
+
+Catalogue version 7 populates the structured records for the 16 auxiliary systems sourced from *Starfinder: Tech Revolution*, pages 106–108. Each of those records uses:
+
+- `rulesVerificationStatus: "verified"`
+- `rulesSource` with the book title and page range
+- Structured prerequisite, passive-effect, ability, usage-limit, and purchase-selection records
+- `automation.status: "reference-only"` for abilities that still need runtime support
+
+Verification means the rule details have been transcribed from the cited rules reference; it does **not** mean the ability is already automated in Foundry. The 16 records are intentionally not marked as mechanically automated.
+
+The structured data preserves distinctions that short catalogue summaries can obscure, including:
+
+- The Cloaker's Fade and Cloak abilities, including the combat-start PP consequence for Fade.
+- The three separate EMP Cannon attacks and their individual PP costs and effects.
+- Plasma-Shock Circuits' reaction trigger and one-weapon pending damage effect.
+- Weapon Core's two distinct energy-type selections at purchase and its two separate abilities.
+- The Cargo Hold's transporter-frame prerequisite and two-system maximum.
+- The Weapon Rack's combined upper-limb slot capacity and move-action swap.
+
+Four additional-source systems remain `unverified` and are not included in this rules-data pass. No runtime activation, PP spending, condition application, or actor-owned Item migration is performed by this catalogue update.
