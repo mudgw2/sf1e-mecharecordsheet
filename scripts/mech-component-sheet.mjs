@@ -53,8 +53,18 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       const systemData = this.item.system?.mechComponent;
       const legacyData = this.item.flags?.[MODULE_ID]?.mechComponent;
       const hasStructuredData = Boolean(systemData?.componentId || Object.keys(systemData?.stats ?? {}).length);
-      const stored = foundry.utils.deepClone(hasStructuredData ? systemData : (legacyData ?? systemData ?? {}));
-      const category = stored.category || "Frame";
+      const stored = {
+        ...foundry.utils.deepClone(legacyData ?? {}),
+        ...foundry.utils.deepClone(hasStructuredData ? systemData : {})
+      };
+      // Do not let the Item data model's old default ("Frame") override the
+      // category preserved in the module compatibility metadata.
+      stored.category = legacyData?.category || stored.category || "";
+      stored.componentId = stored.componentId || legacyData?.componentId || "";
+      if (!Object.keys(systemData?.stats ?? {}).length && Object.keys(legacyData?.stats ?? {}).length) {
+        stored.stats = foundry.utils.deepClone(legacyData.stats);
+      }
+      const category = stored.category;
       data.mechComponent = {
         ...stored,
         category,
@@ -115,8 +125,15 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       const submitted = expanded.system?.mechComponent ?? {};
       const systemData = this.item.system?.mechComponent;
       const legacyData = this.item.flags?.[MODULE_ID]?.mechComponent ?? {};
-      const base = (systemData?.componentId || Object.keys(systemData?.stats ?? {}).length)
-        ? systemData : legacyData;
+      const base = {
+        ...foundry.utils.deepClone(legacyData),
+        ...foundry.utils.deepClone((systemData?.componentId || Object.keys(systemData?.stats ?? {}).length) ? systemData : {})
+      };
+      base.category = legacyData?.category || base.category || "";
+      base.componentId = base.componentId || legacyData?.componentId || "";
+      if (!Object.keys(systemData?.stats ?? {}).length && Object.keys(legacyData?.stats ?? {}).length) {
+        base.stats = foundry.utils.deepClone(legacyData.stats);
+      }
       const component = {
         ...foundry.utils.deepClone(base ?? {}),
         ...submitted,
@@ -156,7 +173,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         delete expanded.mechComponentDetailsJson;
         delete expanded.mechComponentDetailsJson;
       }
-      component.componentId = component.componentId || `custom-${this.item.id}`;
+      component.componentId = component.componentId || legacyData.componentId || `custom-${this.item.id}`;
       component.schemaVersion = 1;
       component.stats ??= {};
       component.modifiers ??= {};
