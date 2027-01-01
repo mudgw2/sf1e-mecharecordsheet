@@ -38,7 +38,8 @@ export function registerMechComponentDataModel() {
           automationStatus: new fields.StringField({ initial: "reference" }),
           rulesPage: new fields.StringField({ initial: "" }),
           sourceClassification: new fields.StringField({ initial: "" }),
-          rules: new fields.ObjectField({ initial: {} })
+          rules: new fields.ObjectField({ initial: {} }),
+          details: new fields.ObjectField({ initial: {} })
         })
       };
     }
