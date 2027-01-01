@@ -1,5 +1,5 @@
 import { logAction } from "./actions.mjs";
-import { getMechComponent, synchronizeNativeComponentModifier } from "./components.mjs";
+import { getMechComponent, getMechComponentForInstallation, validateMechComponentInstallation, validateMechAuxiliaryCapacity, synchronizeNativeComponentModifier } from "./components.mjs";
 import { openMechWeaponSheet } from "./mech-weapon-sheet.mjs";
 
 export async function handleDropItem(sheet, event, data) {
@@ -17,8 +17,15 @@ export async function handleDropItem(sheet, event, data) {
 
     // Mech components are installed as actor-owned native Item documents.
     // The source compendium document is never edited or moved.
-    if (item && getMechComponent(item)?.componentType === "mech-component") {
-      return installMechComponent(sheet, item);
+    const installableComponent = item ? getMechComponentForInstallation(item) : null;
+    if (installableComponent?.componentType === "mech-component") {
+      return installMechComponent(sheet, item, installableComponent);
+    }
+
+    // A dragged Starfinder weapon becomes an actor-owned Mecha weapon instance.
+    // Its world/compendium source is preserved and the Mecha editor is used.
+    if (item?.type === "weapon") {
+      return addMechWeaponReference(sheet, item, true);
     }
 
     const targetElement = event.target?.closest('.item[data-item-id]');
@@ -59,9 +66,10 @@ export async function handleDropItem(sheet, event, data) {
 }
 
 
-async function installMechComponent(sheet, sourceItem) {
+async function installMechComponent(sheet, sourceItem, resolvedComponent = getMechComponentForInstallation(sourceItem)) {
   const actor = sheet.actor;
-  const component = getMechComponent(sourceItem);
+  const component = foundry.utils.deepClone(resolvedComponent);
+  if (!component || component.componentType !== "mech-component") return false;
   const sourceId = sourceItem.id;
   const existing = actor.items.find(candidate => {
     const candidateComponent = getMechComponent(candidate);
@@ -69,6 +77,17 @@ async function installMechComponent(sheet, sourceItem) {
     return candidateComponent?.componentType === "mech-component" &&
       (installation?.sourceComponentId === sourceId || candidateComponent.componentId === component.componentId || candidate.id === sourceId);
   });
+
+  const fixedSlotCheck = validateMechComponentInstallation([...actor.items], component, existing?.id ?? null);
+  if (!fixedSlotCheck.valid) {
+    ui.notifications.warn(fixedSlotCheck.reason);
+    return false;
+  }
+  const auxiliaryCheck = validateMechAuxiliaryCapacity([...actor.items], component, existing?.id ?? null);
+  if (!auxiliaryCheck.valid) {
+    ui.notifications.warn(auxiliaryCheck.reason);
+    return false;
+  }
 
   if (existing) {
     await existing.update({ "flags.sfrpg-mech-sheet.installation.installed": true });
@@ -81,6 +100,7 @@ async function installMechComponent(sheet, sourceItem) {
 
   const source = sourceItem.toObject();
   delete source._id;
+  foundry.utils.setProperty(source, "flags.sfrpg-mech-sheet.mechComponent", component);
   foundry.utils.setProperty(source, "flags.sfrpg-mech-sheet.installation", {
     installed: true,
     sourceComponentId: sourceId,
