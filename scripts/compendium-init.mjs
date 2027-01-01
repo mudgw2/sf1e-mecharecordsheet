@@ -1,6 +1,6 @@
 /**
- * Mech Components catalogue migration v6.
- * Reconciles canonical v6 records and safely migrates Goods components to the
+ * Mech Components catalogue migration v7.
+ * Reconciles canonical v7 records and safely migrates Goods components to the
  * dedicated Mech Component subtype without deleting/recreating existing Items.
  */
 Hooks.once("ready", async () => {
@@ -9,7 +9,7 @@ Hooks.once("ready", async () => {
   const MODULE_ID = "sfrpg-mech-sheet";
   const COMPONENT_TYPE = MODULE_ID + ".mechComponent";
   const PACK_NAME = "mech-components";
-  const CATALOG_VERSION = 6;
+  const CATALOG_VERSION = 7;
   let pack = null;
   let unlocked = false;
   const journal = [];
