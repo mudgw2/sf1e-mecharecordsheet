@@ -142,6 +142,44 @@
     </div>
   </section>
 
+  {{#if mech.componentEffects}}
+    <section class="panel flexcol mech-component-effects">
+      <div class="panel-header">INSTALLED COMPONENT EFFECTS</div>
+      {{#if mech.componentEffects.hpMaxBonus}}
+        <div style="padding:6px 8px;border-bottom:1px solid #303b4b;">
+          <strong>Maximum HP bonus:</strong>
+          +{{mech.componentEffects.hpMaxBonus}} HP
+          <small style="display:block;opacity:.8;">
+            +{{mech.componentEffects.hpBaseBonus}} base HP;
+            +{{mech.componentEffects.hpAdvancementBonus}} HP per tier;
+            current tier {{mech.tier}}.
+          </small>
+        </div>
+      {{/if}}
+      {{#each mech.componentEffects.activeEffects as |effect|}}
+        <div class="flexrow" style="align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid #303b4b;">
+          <span style="flex:1;">
+            <strong>{{effect.name}}</strong>
+            <small style="display:block;opacity:.8;">{{effect.category}} — {{effect.summary}}</small>
+          </span>
+          <span style="color:#70d69a;font-size:.8em;white-space:nowrap;">AUTOMATED</span>
+        </div>
+      {{/each}}
+      {{#each mech.componentEffects.referenceOnly as |effect|}}
+        <div class="flexrow" style="align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid #303b4b;">
+          <span style="flex:1;">
+            <strong>{{effect.name}}</strong>
+            <small style="display:block;opacity:.8;">{{effect.category}} — {{effect.summary}}</small>
+          </span>
+          <span style="color:#e6b65c;font-size:.8em;white-space:nowrap;">REFERENCE ONLY</span>
+        </div>
+      {{/each}}
+      {{#unless mech.installedComponents.length}}
+        <small style="padding:6px 8px;opacity:.8;">No installed components.</small>
+      {{/unless}}
+    </section>
+  {{/if}}
+
   <details class="panel flexcol mech-power-abilities" open>
     <summary class="panel-header mech-collapsible-header">
       <span>POWER ABILITIES</span>

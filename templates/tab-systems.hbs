@@ -6,9 +6,10 @@
         <div class="mech-component-slot {{#if slot.failureStatus}}mech-system-status mech-system-status-{{slot.failureStatus}}{{/if}}" style="background:#263246;padding:7px;min-height:76px;">
           <strong style="display:block;color:#00c4cc;text-transform:uppercase;margin-bottom:5px;">{{slot.label}}</strong>
           {{#if slot.component}}
-            <div class="flexrow" data-item-id="{{slot.component.id}}" style="align-items:center;gap:6px;">
+            <div class="item flexrow" data-item-id="{{slot.component.id}}" style="align-items:center;gap:6px;">
               <img src="{{slot.component.img}}" width="28" height="28" style="border:0;flex:0 0 28px;" />
               <span style="flex:1;">{{slot.component.name}}</span>
+              <button type="button" class="item-edit" title="Edit {{slot.component.name}}" style="flex:0 0 26px;"><i class="fas fa-edit"></i></button>
               <button type="button" class="mech-component-remove" title="Remove {{slot.label}}" style="flex:0 0 26px;"><i class="fas fa-times"></i></button>
             </div>
           {{else}}
@@ -22,6 +23,7 @@
       <div class="item flexrow {{#if component.failureStatus}}mech-system-status mech-system-status-{{component.failureStatus}}{{/if}}" data-item-id="{{component.id}}" style="align-items:center;gap:8px;padding:4px;">
         <img src="{{component.img}}" width="28" height="28" style="border:0;flex:0 0 28px;" />
         <span style="flex:1;">{{component.name}} <small style="color:#00c4cc;">{{component.category}}</small></span>
+        <button type="button" class="item-edit" title="Edit {{component.name}}" style="flex:0 0 26px;"><i class="fas fa-edit"></i></button>
         <button type="button" class="mech-component-remove" title="Uninstall component" style="flex:0 0 26px;"><i class="fas fa-times"></i></button>
       </div>
     {{else}}
