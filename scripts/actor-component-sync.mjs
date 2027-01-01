@@ -83,6 +83,8 @@ function getCandidates(actors, canonicalById, packCollection) {
         actor,
         item,
         oldVersion: Number(definition.catalogVersion) || 0,
+        oldDefinition: clone(definition),
+        oldInstallation: clone(installation),
         newDefinition: nextDefinition
       });
     }
@@ -220,11 +222,19 @@ export function registerActorComponentSync() {
           }
           const currentInstallation = clone(current.flags?.[MODULE_ID]?.installation ?? {});
           const currentDefinition = current.flags?.[MODULE_ID]?.mechComponent;
-          if (!currentDefinition || Number(currentDefinition.catalogVersion) !== entry.oldVersion ||
-              currentInstallation.sourceComponentId !== entry.item.flags?.[MODULE_ID]?.installation?.sourceComponentId) {
+          if (!currentDefinition ||
+              stableStringify(currentDefinition) !== stableStringify(entry.oldDefinition) ||
+              stableStringify(currentInstallation) !== stableStringify(entry.oldInstallation)) {
             throw new Error(`Actor Item ${current.name} changed after the dry run. Run a new dry run.`);
           }
 
+          const originalSnapshot = {
+            id: current.id,
+            type: current.type,
+            name: current.name,
+            system: clone(current.system),
+            flags: clone(current.flags)
+          };
           const flags = clone(current.flags ?? {});
           const namespace = clone(flags[MODULE_ID] ?? {});
           namespace.mechComponent = clone(entry.newDefinition);
@@ -233,13 +243,7 @@ export function registerActorComponentSync() {
           await current.update({
             flags: foundry.data.operators.ForcedReplacement.create(flags)
           });
-          updated.push({ actor: group.actor, item: current, snapshot: {
-            id: current.id,
-            type: current.type,
-            name: current.name,
-            system: clone(current.system),
-            flags: clone(entry.item.flags)
-          }, expectedDefinition: entry.newDefinition });
+          updated.push({ actor: group.actor, item: current, snapshot: originalSnapshot, expectedDefinition: entry.newDefinition });
         }
       }
 
