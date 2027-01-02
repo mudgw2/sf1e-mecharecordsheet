@@ -16,7 +16,17 @@
       </div>
     </div>
 
-    {{!-- SUB-TAB 2: ACTION LOG --}}
+    <style>
+    .mechsheet .action-log-entry.action-log-hp-pending .action-log-text { color: #f2c94c !important; font-weight: 700; }
+    .mechsheet .action-log-entry.action-log-hp-malfunction .action-log-text,
+    .mechsheet .action-log-entry.action-log-failure-malfunction .action-log-text { color: #ff9d42 !important; font-weight: 700; }
+    .mechsheet .action-log-entry.action-log-hp-inoperable .action-log-text,
+    .mechsheet .action-log-entry.action-log-failure-inoperable .action-log-text { color: #ff626b !important; font-weight: 700; }
+    .mechsheet .action-log-entry.action-log-hp-cleared .action-log-text { color: #9aa8b8 !important; }
+    .mechsheet .action-log-entry.action-log-hp-reset .action-log-text { color: #79c7e8 !important; font-weight: 700; }
+  </style>
+
+  {{!-- SUB-TAB 2: ACTION LOG --}}
     <div class="notes-subtab action-log flexcol" data-tab="action-log" style="flex: 1 1 auto; min-height: 0; display: none;">
       <div class="panel flexcol" style="flex: 1 1 auto; min-height: 0; margin-bottom: 0; padding: 8px;">
           <button type="button" class="clear-log-btn" title="Clear Log" style="width: auto; height: 20px; line-height: 1; padding: 0 8px; font-size: 0.75em; background: #c4321e; color: white; border: 1px solid #ff6b6b; border-radius: 2px; cursor: pointer; flex: 0 0 auto;">
@@ -24,10 +34,10 @@
           </button>
         <div class="action-log-container" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; font-size: 0.85em; background: #10141d; padding: 6px; border: 1px solid #2d3848;">
           {{#each mech.actionLog as |entry|}}
-            <div style="border-bottom: 1px solid #232a36; padding: 3px 0; font-family: monospace;">
+            <div class="action-log-entry action-log-{{entry.category}}" style="border-bottom: 1px solid #232a36; padding: 3px 0; font-family: monospace;">
               <span style="color: #8fa0b8;">[{{entry.timestamp}}]</span>
               <strong style="color: #00c4cc;">{{entry.user}}:</strong>
-              <span style="color: #d1d9e6;">{{entry.text}}</span>
+              <span class="action-log-text" style="color: #d1d9e6;">{{entry.text}}</span>
             </div>
           {{else}}
             <div style="color: #6c7a89; font-style: italic; padding: 6px;">No recorded events in log.</div>
