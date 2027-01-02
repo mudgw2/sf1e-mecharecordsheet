@@ -665,7 +665,7 @@ export async function prepareMechData(sheetInstance, options) {
       const attackType = weaponKind.includes("melee") ? "melee" : "ranged";
       const previewBonus = selectedStatistic === null || selectedStatistic === undefined || !Number.isFinite(Number(selectedStatistic))
         ? null
-        : (tierAttackBonus[tier] ?? 8) + upperLimbAttackBonuses[attackType] + Number(selectedStatistic);
+        : tierBaseAttackBonus + upperLimbAttackBonuses[attackType] + Number(selectedStatistic);
       wObj.attackBonusDisplay = previewBonus === null ? "-" : `${previewBonus >= 0 ? "+" : ""}${previewBonus}`;
     } else {
       wObj.attackBonusDisplay = weapon.system?.attackBonus ?? "—";
