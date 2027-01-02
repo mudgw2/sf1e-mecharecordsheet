@@ -94,9 +94,16 @@ export async function prepareMechData(sheetInstance, options) {
       Boolean(storedFlags[entry.systemKey]?.malf || storedFlags[entry.systemKey]?.inop));
   data.mech.pendingFailureColumns = ["twoThirds", "oneThird"].map((threshold, index) => {
     const label = index === 0 ? "2/3 HP Damage" : "1/3 HP Damage";
-    const pending = data.mech.pendingSystemFailures.find(entry => entry.threshold === threshold) ?? null;
+    const pending = data.mech.pendingSystemFailures.find(entry => {
+      const storedThreshold = String(entry?.threshold ?? "").toLowerCase();
+      const storedLabel = String(entry?.label ?? "").toLowerCase();
+      return storedThreshold === threshold.toLowerCase() ||
+        storedLabel === label.toLowerCase() ||
+        (threshold === "twoThirds" && /(?:2\\s*\\/\\s*3|two.?third)/.test(storedThreshold)) ||
+        (threshold === "oneThird" && /(?:1\\s*\\/\\s*3|one.?third)/.test(storedThreshold));
+    }) ?? null;
     const results = data.mech.failureRollHistory.filter(entry => entry.label === label);
-    return { threshold, label, pending, results };
+    return { threshold, label, pending, hasPending: Boolean(pending), results };
   });
   data.mech.showHpFailureColumns = data.mech.pendingSystemFailures.length > 0 || data.mech.failureRollHistory.length > 0;
   data.mech.hpFailureNotices = {
