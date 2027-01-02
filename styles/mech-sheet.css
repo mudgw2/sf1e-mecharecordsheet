@@ -1,0 +1,1597 @@
+
+/* Use locally available fonts only: avoid first-open font swapping and layout shift. */
+/* Weapon action tags intentionally override Foundry/system button chrome. */
+.mechsheet .item-action-buttons button.attack-tag,
+.mechsheet .item-action-buttons button.attack-tag:hover,
+.mechsheet .item-action-buttons button.attack-tag:focus {
+  background: #235683 !important;
+  color: #fff !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.mechsheet .item-action-buttons button.damage-tag,
+.mechsheet .item-action-buttons button.damage-tag:hover,
+.mechsheet .item-action-buttons button.damage-tag:focus {
+  background: #c41e1e !important;
+  color: #fff !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+.mechsheet .mech-power-abilities > .mech-collapsible-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.mechsheet .mech-power-abilities > .mech-collapsible-header::-webkit-details-marker { display: none; }
+.mechsheet .mech-power-abilities > .mech-collapsible-header::marker { content: ""; }
+.mechsheet .mech-power-abilities .mech-collapse-indicator {
+  transition: transform 150ms ease;
+}
+.mechsheet .mech-power-abilities:not([open]) .mech-collapse-indicator {
+  transform: rotate(-90deg);
+}
+.mechsheet {
+background: #13171f !important;
+  color: #d1d9e6 !important;
+  font-family: "Roboto", Arial, sans-serif;
+  border: 4px solid #2a3342 !important;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.8), inset 0 0 2px 2px #4d5b70;
+}
+
+.mechsheet .sheet-navigation .item {
+background: #232a36;
+  color: #8fa0b8;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.15s ease-in-out;
+}
+
+.mechsheet .sheet-navigation .item:hover {
+color:white !important;
+  transition: all 0.15s ease-in-out;
+}
+
+.mechsheet .sheet-navigation .item.active {
+background: var(--mech-accent, #ff6b1a) !important;
+  color:white !important;
+  border-color: var(--mech-accent-hover, #ff8c42) !important;
+  box-shadow: 0 0 8px var(--mech-accent-glow, rgba(255, 107, 26, 0.6));
+}
+
+.mechsheet .panel {
+background: #4d5b70;
+  border: 3px solid #232a36;
+  border-radius: 4px;
+  box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.15), 
+              inset -2px -2px 0px rgba(0, 0, 0, 0.4),
+              0 4px 6px rgba(0, 0, 0, 0.5);
+  padding: 6px;
+  margin-bottom: 8px;
+}
+
+/* Weapons-tab actions: readable, consistent controls, isolated to this sheet. */
+.mechsheet .mech-inventory-add-controls {
+  display: flex; flex: 0 1 auto; flex-wrap: nowrap; align-items: center;
+  gap: 8px !important; min-width: 0;
+}
+.mechsheet .mech-inventory-add-controls button {
+  display: inline-flex !important; flex: 0 1 auto; align-items: center; justify-content: center;
+  gap: 7px; min-width: 128px; min-height: 38px; height: 38px; width: auto;
+  padding: 0 12px !important; white-space: nowrap !important; overflow: visible;
+  color: #f2f4f8 !important; background: #26364b !important;
+  border: 1px solid #71839b !important; border-radius: 4px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 4px rgba(0,0,0,.3);
+  font: 600 13px/1.2 "Roboto", Arial, sans-serif !important; text-shadow: none !important;
+}
+.mechsheet .mech-inventory-add-controls button i {
+  color: #f2f4f8 !important; font-size: 13px; flex: 0 0 auto;
+}
+.mechsheet .mech-inventory-add-controls button:hover,
+.mechsheet .mech-inventory-add-controls button:focus-visible {
+  color: #ffffff !important; background: #345477 !important;
+  border-color: var(--mech-accent-bright, #ff9d42) !important; outline: none;
+}
+
+.mechsheet .mech-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #e4bd78 !important;
+  line-height: 1.35;
+}
+.mechsheet .mech-warning-icon {
+  color: #f2c94c !important;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  font-size: 1.05em;
+}
+.mechsheet .mech-crew-status {
+  color: #8fdb9b;
+}
+
+.mechsheet .panel-header {
+background: #1a202c !important;
+  color: var(--mech-accent, #ff6b1a) !important;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-left: 5px solid var(--mech-accent, #ff6b1a);
+  padding: 4px 8px !important;
+  margin-bottom: 8px;
+  text-shadow: 0 0 4px var(--mech-accent-glow-soft, rgba(255, 107, 26, 0.4));
+}
+
+.mechsheet input[type="text"],
+.mechsheet input[type="number"],
+.mechsheet textarea,
+.mechsheet .mech-input {
+background: #10141d !important;
+  color: var(--mech-accent-bright, #ff9d42) !important;
+  border: 2px solid #2d3848 !important;
+  border-radius: 2px !important;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8) !important;
+  padding: 4px 6px;
+  font-weight: bold;
+}
+
+.mechsheet input:focus,
+.mechsheet textarea:focus {
+border-color: var(--mech-accent-secondary, #00c4cc) !important;
+  outline: none;
+}
+
+.mechsheet .item-list .item {
+background: #2a3342;
+  border: 1px solid #1a202c;
+  margin-bottom: 3px;
+  color: #e2e8f0;
+}
+
+.mechsheet .item-list .header-row {
+background: #1a202c !important;
+  color: var(--mech-accent-secondary, #00c4cc) !important;
+  border-bottom: 2px solid var(--mech-accent-secondary, #00c4cc) !important;
+  text-transform: uppercase;
+  font-size: 0.85em;
+}
+
+.mechsheet .damage-tag,
+.mechsheet .rollable {
+background: #c4321e !important;
+  color: #ffffff !important;
+  border: 1px solid #ff6b6b !important;
+  border-radius: 3px;
+  font-weight: bold;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.mechsheet .damage-tag:hover,
+.mechsheet .rollable:hover {
+background: #e63928 !important;
+}
+
+.mechsheet .health,
+.mechsheet .shields,
+.mechsheet .power {
+border:1px solid #1a202c;
+  height:120px;
+}
+
+.mechsheet .attribute-footer {
+padding:3px;
+}
+
+.mechsheet .attribute-footer .flexrow {
+margin:3px;
+}
+
+.mechsheet li.health > h4.box-title {
+border-top-left-radius:5px;
+  border-top-right-radius:5px;
+  background-color:green;
+  color:white;
+  font-weight:bold;
+  padding:5px;
+  margin:0;
+  border-bottom:0px;
+}
+
+.mechsheet li.shields > h4.box-title {
+border-top-left-radius:5px;
+  border-top-right-radius:5px;
+  background-color:blue;
+  color:white;
+  font-weight:bold;
+  padding:5px;
+  margin:0;
+  border-bottom:0px;
+}
+
+.mechsheet li.power > h4.box-title {
+border-top-left-radius:5px;
+  border-top-right-radius:5px;
+  background-color:yellow;
+  color:black;
+  font-weight:bold;
+  padding:5px;
+  margin:0;
+  border-bottom:0px;
+}
+
+.mechsheet .header-fields.flexrow label {
+flex: 0 0 auto;
+  width: auto;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.mechsheet .sheet-body {
+position: relative;
+  overflow: hidden;
+}
+
+.mechsheet .tv-channel-static {
+position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 100;
+  background: repeating-linear-gradient(
+    0deg,
+    #000000 0px,
+    #000000 2px,
+    #ffffff 2px,
+    #ffffff 4px
+  );
+  background-size: 100% 4px;
+  mix-blend-mode: hard-light;
+}
+
+.mechsheet .sheet-body.changing-channel .tv-channel-static {
+animation: mechSheetTvStaticBurst 0.25s steps(2) forwards;
+}
+
+.mechsheet .sheet-body.changing-channel .tab.active {
+animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
+}
+
+@keyframes mechSheetTvStaticBurst {
+0% {
+    opacity: 0.95;
+    filter: url(#mech-sheet-tv-static-noise) contrast(200%) brightness(1.8);
+    transform: scale(1.02);
+  }
+  30% {
+    opacity: 0.8;
+    filter: url(#mech-sheet-tv-static-noise) contrast(250%) brightness(2);
+    transform: scale(1) translateY(-2px);
+  }
+  65% {
+    opacity: 0.5;
+    filter: url(#mech-sheet-tv-static-noise) contrast(180%) brightness(1.2);
+    transform: scale(1.01) translateY(2px);
+  }
+  100% {
+    opacity: 0;
+    filter: none;
+    transform: scale(1);
+  }
+}
+
+@keyframes mechSheetTvContentGlitch {
+0% {
+    opacity: 0.3;
+    transform: scaleY(0.95) skewX(-8deg);
+    filter: blur(2px) brightness(2) contrast(150%);
+  }
+  40% {
+    opacity: 0.8;
+    transform: scaleY(1.02) skewX(4deg);
+    filter: blur(1px) brightness(1.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1) skewX(0deg);
+    filter: blur(0px) brightness(1) contrast(100%);
+  }
+}
+/* Use Roboto for the sheet's compact supporting text while retaining the existing display/heading typography. */
+.mechsheet :is(p, label, input, select, textarea, button, td, th, li, small, summary,
+  .hint, .notes, .description, .form-group, .form-fields, .item-name,
+  .component-stat, .stat-label, .stat-value, .profile-stat, .crew-member,
+  .failure-row, .weapon-row, .inventory-list, .tab-content) {
+  font-family: "Roboto", Arial, sans-serif;
+}
+.mechsheet :is(input, select, textarea, button) {
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+
+/* 1.0.32 visual refinement: quieter charcoal surfaces and unified remove controls. */
+.mechsheet .panel {
+  background: #252c36 !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+  padding: 6px;
+  margin-bottom: 8px;
+}
+.mechsheet .panel-header {
+  background: #1b2028 !important;
+  color: #d5dbe4 !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+.mechsheet input[type="text"],
+.mechsheet input[type="number"],
+.mechsheet textarea,
+.mechsheet .mech-input {
+  background: #11161e !important;
+  color: #e1e6ed !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+.mechsheet input:focus,
+.mechsheet textarea:focus,
+.mechsheet select:focus {
+  outline: 1px solid #68788d !important;
+  border: 0 !important;
+}
+.mechsheet .item-list .item,
+.mechsheet .item-list .header-row,
+.mechsheet .item-group-header,
+.mechsheet .item-header,
+.mechsheet .mech-weapon-row,
+.mechsheet .weapon-row,
+.mechsheet .ammo-row,
+.mechsheet .pp-ability-row {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.mechsheet .item-list .item,
+.mechsheet .mech-weapon-row,
+.mechsheet .weapon-row,
+.mechsheet .ammo-row {
+  background: #1b2028 !important;
+}
+.mechsheet .item-group-header,
+.mechsheet .item-header,
+.mechsheet .item-list .header-row {
+  background: #252c36 !important;
+  color: #cbd3de !important;
+  border: 0 !important;
+}
+.mechsheet .mech-component-slot,
+.mechsheet .crew-drop-target,
+.mechsheet .action-log-container,
+.mechsheet .item-image {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.mechsheet .mech-component-slot,
+.mechsheet .crew-drop-target {
+  background: #1b2028 !important;
+}
+.mechsheet .action-log-container {
+  background: #11161e !important;
+}
+.mechsheet .panel-header,
+.mechsheet .item-group-header,
+.mechsheet .item-header,
+.mechsheet .item-list .header-row {
+  letter-spacing: .08em;
+}
+
+/* Power Ability X and PP-minus controls: borderless in every interaction state. */
+.mechsheet .pp-abilities-table .remove-pp-ability-btn,
+.mechsheet .pp-abilities-table .use-pp-ability-btn,
+.mechsheet .pp-abilities-table .remove-pp-ability-btn:hover,
+.mechsheet .pp-abilities-table .use-pp-ability-btn:hover,
+.mechsheet .pp-abilities-table .remove-pp-ability-btn:focus,
+.mechsheet .pp-abilities-table .use-pp-ability-btn:focus,
+.mechsheet .pp-abilities-table .remove-pp-ability-btn:focus-visible,
+.mechsheet .pp-abilities-table .use-pp-ability-btn:focus-visible,
+.mechsheet .pp-abilities-table .remove-pp-ability-btn:active,
+.mechsheet .pp-abilities-table .use-pp-ability-btn:active,
+.mechsheet .pp-abilities-table .use-pp-ability-btn:disabled {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* One centered red X for every remove/delete/unload control. */
+.mechsheet :is(.item-delete, .mech-component-remove, .remove-pp-ability-btn,
+  .mech-crew-remove, .unload-ammo) {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 20px !important;
+  background: #bd302b !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+}
+.mechsheet :is(.item-delete, .mech-component-remove, .remove-pp-ability-btn,
+  .mech-crew-remove, .unload-ammo) i {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+}
+.mechsheet :is(.item-delete, .mech-component-remove, .remove-pp-ability-btn,
+  .mech-crew-remove, .unload-ammo):hover {
+  background: #d6423b !important;
+  color: #fff !important;
+}
+.mechsheet .item-controls,
+.mechsheet .mech-weapon-row .item-controls {
+  align-items: center !important;
+}
+
+
+/* v1.0.41: restore the Crew drop-zone presentation and normalize Details stats. */
+.mechsheet .crew-drop-target {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  border: 1px dashed #71839d !important;
+  border-radius: 4px !important;
+  background: #101722 !important;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.35) !important;
+  padding: 10px !important;
+  color: #d7e0ed !important;
+}
+.mechsheet .crew-drop-target strong {
+  display: block;
+  color: var(--mech-accent-secondary, #00c4cc) !important;
+  letter-spacing: .06em;
+}
+.mechsheet .crew-drop-target img {
+  object-fit: cover;
+  border-radius: 3px;
+  flex: 0 0 32px;
+}
+.mechsheet .mech-crew-status,
+.mechsheet .crew-drop-target + .mech-crew-status {
+  padding: 7px 9px;
+  border-left: 3px solid #58a66a;
+  background: rgba(35,75,48,.22);
+}
+.mechsheet .mech-details-stat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 10px;
+  margin: 7px 0 9px;
+  min-width: 0;
+}
+.mechsheet .mech-details-stat-panel {
+  min-width: 0;
+  margin: 0 !important;
+}
+.mechsheet .mech-details-stat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 4px 2px 2px;
+}
+.mechsheet .mech-details-stat-row {
+  display: grid;
+  grid-template-columns: minmax(38px, .65fr) minmax(48px, 1fr) minmax(38px, .65fr) minmax(48px, 1fr);
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin: 0 !important;
+}
+.mechsheet .mech-details-stat-row label,
+.mechsheet .mech-details-stat-row .mech-stat-label {
+  margin: 0 !important;
+  color: #d7e0ed !important;
+  font-size: .82em;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.mechsheet .mech-details-stat-row input,
+.mechsheet .mech-details-stat-row .mech-stat-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  min-height: 29px;
+  height: 29px;
+  margin: 0 !important;
+  padding: 3px 6px;
+  text-align: center;
+  color: #e1e6ed;
+  background: rgba(8, 12, 18, .72);
+  border: 1px solid rgba(120, 140, 165, .32);
+  border-radius: 2px;
+  font-size: .9em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.mechsheet .mech-details-mobility-row {
+  grid-template-columns: minmax(48px, .65fr) minmax(90px, 1.6fr) minmax(34px, .5fr) minmax(48px, .8fr);
+}
+@media (max-width: 620px) {
+  .mechsheet .mech-details-stat-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* v1.0.44: compact Crew title and clear crew member rows. */
+.mechsheet .mech-crew-heading {
+  font-size: 1.05rem !important; font-weight: 700; line-height: 1.25;
+  letter-spacing: .04em; color: #d7e0ed; margin: 2px 0 9px; padding: 0;
+  flex: 0 0 auto; min-height: 0; height: auto;
+}
+.mechsheet .mech-crew-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); gap: 10px; }
+.mechsheet .mech-crew-member { display:flex; align-items:center; gap:8px; min-height:38px; padding:4px 6px; margin-top:5px; background:#202a37; border:1px solid #39495d; border-radius:3px; }
+.mechsheet .mech-crew-member img { width:30px; height:30px; object-fit:cover; border-radius:3px; flex:0 0 30px; }
+.mechsheet .mech-crew-member span { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+.mechsheet .mech-crew-drop-hint, .mechsheet .mech-crew-empty { display:block; color:#9eacbf; font-size:.9em; padding:5px 0; }
+.mechsheet .mech-crew-status { margin-top:9px; }
+@media (max-width: 620px) { .mechsheet .mech-crew-grid { grid-template-columns:1fr; } }
+
+
+/* v1.0.45: Weapons controls, Crew drop targets, Failures contrast and Notes layout. */
+.mechsheet .subnav-notes { display:flex; flex:0 0 auto; align-items:center; gap:7px; margin:0 0 8px !important; }
+.mechsheet .subnav-notes .item { display:inline-flex; flex:0 0 auto; width:auto !important; min-width:118px; min-height:30px; align-items:center; justify-content:center; padding:5px 14px !important; background:#202a37; color:#cbd5e1; border:1px solid #3a4a5e; border-radius:3px; font-size:.78rem; font-weight:700; letter-spacing:.06em; }
+.mechsheet .subnav-notes .item.active { background:#34485f !important; color:#fff !important; border-color:#71839b !important; }
+
+.mechsheet .panel-header { min-width: 0; }
+.mechsheet .panel-header.flexrow { gap: 12px; flex-wrap: wrap; }
+.mechsheet .mech-inventory-add-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:7px; }
+.mechsheet .mech-inventory-add-controls button { min-width:0; min-height:30px; height:30px; padding:0 9px !important; font-size:11px !important; }
+.mechsheet .mech-weapon-row { background:#1b2028 !important; border-bottom:1px solid #303b49 !important; min-height:34px; }
+.mechsheet .crew-drop-target { min-height:108px; border:0 !important; border-radius:5px; padding:12px !important; background:#1b2634 !important; cursor:copy; transition:background .12s ease; }
+.mechsheet .crew-drop-target:hover, .mechsheet .crew-drop-target:focus-visible { border:0 !important; background:#25364a !important; outline:none; }
+.mechsheet .crew-drop-target strong { display:block; color:#f0f4fa; margin-bottom:8px; font-size:.82rem; letter-spacing:.06em; }
+.mechsheet .mech-crew-grid { align-items:start; }
+.mechsheet .mech-crew-column { min-width:0; }
+.mechsheet .mech-crew-passenger-list { margin-top:8px; }
+.mechsheet .failure-range { color:#fff !important; font-weight:800 !important; text-shadow:0 1px 2px #000; }
+.mechsheet .tab.notes { min-height:0; overflow:hidden; }
+.mechsheet .subbody-notes { min-height:0 !important; flex:1 1 auto !important; overflow:hidden; }
+.mechsheet .subnav-notes .item { flex:0 0 auto !important; min-width:112px; width:auto !important; padding:6px 14px !important; text-align:center; }
+.mechsheet .text-notes, .mechsheet .action-log { min-height:0 !important; flex:1 1 auto !important; overflow:hidden; }
+.mechsheet .text-notes .panel, .mechsheet .action-log .panel { min-height:0 !important; height:auto !important; flex:1 1 auto !important; }
+.mechsheet .text-notes textarea { min-height:0 !important; height:auto !important; flex:1 1 auto !important; resize:vertical !important; line-height:1.45; }
+.mechsheet .action-log-container { min-height:0 !important; height:auto !important; flex:1 1 auto !important; overflow-y:auto !important; }
+.mechsheet .clear-log-btn { align-self:flex-end; min-width:70px; width:auto !important; height:26px !important; margin:0 0 7px auto; }
+
+
+/* v1.0.64: Remove the dashed outlines from the Crew assignment drop zones. */
+.mechsheet .mech-crew-panel .crew-drop-target,
+.mechsheet .mech-crew-panel .crew-drop-target:hover,
+.mechsheet .mech-crew-panel .crew-drop-target:focus,
+.mechsheet .mech-crew-panel .crew-drop-target:focus-visible {
+  border: 0 !important;
+  outline: none !important;
+}
+
+/* Primary tab visibility: inactive tabs must remain hidden. The compact Crew
+   layout is applied only while Crew is the active tab. */
+.mechsheet .sheet-body > .tab[data-group="primary"]:not(.active) {
+  display: none !important;
+}
+.mechsheet .sheet-body > .tab[data-group="primary"].active {
+  display: flex !important;
+}
+
+/* v1.0.63: Crew tab compact layout. Prevent flex children from stretching the
+   assignment panel and status message to fill the entire sheet height. */
+.mechsheet .tab.crew.active {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  align-content: flex-start !important;
+  gap: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+.mechsheet .tab.crew > .mech-crew-panel {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 6px !important;
+}
+.mechsheet .mech-crew-panel > * {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+}
+.mechsheet .mech-crew-panel > .panel-header {
+  margin: 0 0 7px !important;
+  padding: 4px 8px !important;
+  line-height: 1.2 !important;
+}
+.mechsheet .mech-crew-panel > .mech-crew-heading {
+  margin: 2px 0 7px !important;
+  line-height: 1.2 !important;
+}
+.mechsheet .mech-crew-grid {
+  flex: 0 0 auto !important;
+  align-items: start !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+.mechsheet .mech-crew-panel .crew-drop-target {
+  box-sizing: border-box !important;
+  min-height: 76px !important;
+  height: auto !important;
+  padding: 9px 10px !important;
+}
+.mechsheet .mech-crew-panel .crew-drop-target strong {
+  margin: 0 0 5px !important;
+  line-height: 1.2 !important;
+}
+.mechsheet .mech-crew-panel .mech-crew-drop-hint,
+.mechsheet .mech-crew-panel .mech-crew-empty {
+  padding: 3px 0 !important;
+  line-height: 1.3 !important;
+}
+.mechsheet .mech-crew-panel .mech-crew-passenger-list {
+  margin-top: 5px !important;
+}
+.mechsheet .mech-crew-panel .mech-crew-status {
+  display: block !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 8px 0 0 !important;
+  padding: 6px 9px !important;
+  line-height: 1.35 !important;
+}
+@media (max-width: 620px) {
+  .mechsheet .mech-crew-panel .crew-drop-target { min-height: 68px !important; }
+}
+
+/* Construct Immunities: clean text link, without Foundry's boxed content-link treatment. */
+.mechsheet .mech-defense-trait-field { min-width:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:5px; }
+.mechsheet .mech-defense-trait-field > label { display:block; margin:0; color:#aebbd0; font-size:.72rem; font-weight:800; letter-spacing:.08em; line-height:1.2; }
+.mechsheet a.mech-immunity-value {
+  display:inline-flex; align-items:center; width:max-content; max-width:100%;
+  padding:1px 0; border:0 !important; border-radius:0 !important;
+  background:transparent !important; box-shadow:none !important;
+  color:var(--mech-accent-bright, #ff9d42) !important; font-size:.9rem; font-weight:600; line-height:1.3;
+  text-decoration:underline; text-decoration-color:rgba(255,157,66,.55); text-underline-offset:3px;
+}
+.mechsheet a.mech-immunity-value:hover,
+.mechsheet a.mech-immunity-value:focus-visible {
+  color:#ffd0a0 !important; text-decoration-color:#ffd0a0; outline:none;
+}
+
+
+
+/* v1.0.58 header spacing, name bar, and derived-label contrast. */
+.mechsheet .sheet-header {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  gap: 0 !important;
+  align-items: stretch !important;
+}
+.mechsheet .header-details {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+.mechsheet .header-background {
+  margin: 0 !important;
+  padding: 0 8px !important;
+  background: linear-gradient(100deg, #155b8f 0%, #287fbd 100%) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  align-items: center !important;
+}
+.mechsheet .header-background .charname {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.mechsheet .header-background .charname input,
+.mechsheet .header-background input[name="name"] {
+  margin: 0 !important;
+  padding: 4px 6px !important;
+  background: transparent !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35) !important;
+}
+.mechsheet .header-background .charname input:focus,
+.mechsheet .header-background input[name="name"]:focus {
+  outline: 1px solid rgba(255,255,255,.55) !important;
+  background: rgba(255,255,255,.08) !important;
+}
+.mechsheet .header-line {
+  margin: 0 !important;
+  padding: 1px 4px !important;
+}
+.mechsheet .header-fields > label {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.65) !important;
+}
+.mechsheet .header-fields .mech-derived-value {
+  color: #dce6f2 !important;
+}
+
+/* Keep Construct Immunities as a clean text link without Foundry's book badge. */
+.mechsheet .mech-defense-trait-field {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+}
+.mechsheet .mech-defense-trait-field > label {
+  margin: 0 !important;
+  color: #ffffff !important;
+  white-space: nowrap;
+}
+.mechsheet a.mech-immunity-value::before,
+.mechsheet a.mech-immunity-value::after,
+.mechsheet a.mech-immunity-value i {
+  display: none !important;
+  content: none !important;
+}
+.mechsheet a.mech-immunity-value {
+  display: inline !important;
+  width: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #ffb15c !important;
+  line-height: 1.3 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+}
+
+
+/* v1.0.85: visual polish pass — header and Details tab only. */
+.mechsheet .sheet-header {
+  min-height: 112px !important;
+  background: #1a202a !important;
+  border-bottom: 1px solid #344255 !important;
+  align-items: stretch !important;
+}
+.mechsheet .sheet-header .image-container {
+  flex: 0 0 112px !important;
+  width: 112px !important;
+  min-width: 112px !important;
+  height: 112px !important;
+  overflow: hidden !important;
+  background: #0e131b !important;
+}
+.mechsheet .sheet-header .image-container img.profile {
+  display: block !important;
+  width: 112px !important;
+  height: 112px !important;
+  min-width: 112px !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.mechsheet .header-details {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  background: #1a202a !important;
+}
+.mechsheet .header-background {
+  min-height: 62px !important;
+  flex: 0 0 62px !important;
+  padding: 0 12px !important;
+  gap: 12px !important;
+  background: linear-gradient(105deg, #185783 0%, #236e9f 58%, #1c527d 100%) !important;
+  border-bottom: 1px solid rgba(255,255,255,.12) !important;
+}
+.mechsheet .header-background .charname {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.mechsheet .header-background .charname input,
+.mechsheet .header-background input[name="name"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  font-size: clamp(1.25rem, 2.2vw, 1.8rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.025em !important;
+  line-height: 1.1 !important;
+}
+.mechsheet .header-background .charlevel .level {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.mechsheet .header-background .charlevel label {
+  color: #eef6ff !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .04em !important;
+}
+.mechsheet .header-background .charlevel input.level-value {
+  height: 42px !important;
+  min-height: 42px !important;
+  background: #111923 !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  border-radius: 4px !important;
+  color: #fff !important;
+  font-size: 1.45rem !important;
+  font-weight: 800 !important;
+}
+.mechsheet .header-line {
+  min-height: 25px !important;
+  padding: 4px 12px 2px !important;
+}
+.mechsheet .header-fields.flexrow {
+  display: flex !important;
+  align-items: baseline !important;
+  flex-wrap: wrap !important;
+  column-gap: 7px !important;
+  row-gap: 2px !important;
+  min-width: 0 !important;
+}
+.mechsheet .header-fields > label {
+  margin: 0 2px 0 0 !important;
+  color: #d5dfeb !important;
+  font-size: .82rem !important;
+  letter-spacing: .035em !important;
+  text-transform: uppercase !important;
+}
+.mechsheet .header-fields .mech-derived-value {
+  margin-right: 18px !important;
+  color: #f0f5fb !important;
+  font-size: .98rem !important;
+  line-height: 1.25 !important;
+  min-width: 0 !important;
+}
+
+/* Keep Details content compact and aligned instead of allowing flex children to stretch. */
+.mechsheet .tab.details.active {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  align-content: flex-start !important;
+  gap: 7px !important;
+  min-height: 0 !important;
+  padding: 7px 6px 10px !important;
+  overflow-y: auto !important;
+}
+.mechsheet .tab.details > .flexrow:first-child {
+  flex: 0 0 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.mechsheet .tab.details .attribute-scores,
+.mechsheet .tab.details ul.attributes {
+  flex: 1 1 auto !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 8px !important;
+}
+.mechsheet .tab.details li.attribute {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 104px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: #1b222d !important;
+  border: 1px solid #303c4d !important;
+  border-radius: 5px !important;
+}
+.mechsheet .tab.details li.attribute > .attribute-name {
+  height: 25px !important;
+  padding: 4px 6px !important;
+  font-size: .82rem !important;
+  letter-spacing: .08em !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+}
+.mechsheet .tab.details .attribute-value {
+  min-height: 34px !important;
+  margin: 3px 5px 0 !important;
+  gap: 3px !important;
+}
+.mechsheet .tab.details .attribute-value input {
+  min-width: 0 !important;
+  height: 29px !important;
+  padding: 2px 3px !important;
+  color: #f0f4fa !important;
+  font-size: 1rem !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+}
+.mechsheet .tab.details .attribute-value .sep {
+  color: #8794a6 !important;
+  font-weight: 700 !important;
+}
+.mechsheet .tab.details .attribute-footer {
+  padding: 1px 5px 4px !important;
+}
+.mechsheet .tab.details .attribute-footer .flexrow {
+  align-items: center !important;
+  min-height: 19px !important;
+  margin: 1px 0 !important;
+  gap: 5px !important;
+}
+.mechsheet .tab.details .attribute-footer label {
+  color: #aeb9c8 !important;
+  font-size: .72rem !important;
+  white-space: nowrap !important;
+}
+.mechsheet .tab.details .attribute-footer input {
+  width: 35px !important;
+  min-width: 0 !important;
+  height: 20px !important;
+  padding: 1px 3px !important;
+  font-size: .78rem !important;
+  text-align: center !important;
+}
+.mechsheet .tab.details .reset-stat-btn,
+.mechsheet .tab.details .add-turn-pp-btn {
+  opacity: .75;
+  transition: opacity .15s ease, background .15s ease;
+}
+.mechsheet .tab.details .reset-stat-btn:hover,
+.mechsheet .tab.details .add-turn-pp-btn:hover { opacity: 1; }
+.mechsheet .tab.details .mech-details-stat-grid {
+  gap: 8px !important;
+  margin: 0 !important;
+}
+.mechsheet .tab.details .mech-details-stat-panel {
+  padding: 6px !important;
+  background: #202833 !important;
+  border: 1px solid #303c4d !important;
+  border-radius: 4px !important;
+}
+.mechsheet .tab.details .mech-details-stat-panel .panel-header {
+  margin: 0 0 5px !important;
+  padding: 4px 7px !important;
+  font-size: .76rem !important;
+  letter-spacing: .075em !important;
+}
+.mechsheet .tab.details .mech-details-stat-rows { gap: 6px !important; padding: 2px 1px !important; }
+.mechsheet .tab.details .mech-details-stat-row { gap: 6px !important; }
+.mechsheet .tab.details .mech-details-stat-row label,
+.mechsheet .tab.details .mech-details-stat-row .mech-stat-label { font-size: .72rem !important; }
+.mechsheet .tab.details .mech-details-stat-row input { height: 27px !important; font-size: .88rem !important; }
+.mechsheet .tab.details .mech-defense-traits-panel {
+  margin: 0 !important;
+  padding: 6px !important;
+  background: #202833 !important;
+  border: 1px solid #303c4d !important;
+  border-radius: 4px !important;
+}
+.mechsheet .tab.details .mech-defense-traits-panel .panel-header {
+  margin: 0 0 5px !important;
+  padding: 4px 7px !important;
+  font-size: .76rem !important;
+}
+.mechsheet .tab.details .mech-defense-traits-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 5px !important;
+  min-height: 0 !important;
+}
+.mechsheet .tab.details .mech-defense-trait-field {
+  min-width: 0 !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.mechsheet .tab.details .mech-defense-trait-field input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 25px !important;
+  padding: 2px 6px !important;
+  font-size: .8rem !important;
+}
+.mechsheet .tab.details .mech-defense-trait-field > label { font-size: .72rem !important; }
+.mechsheet .tab.details .mech-defense-trait-field .mech-immunity-value { font-size: .82rem !important; }
+@media (max-width: 620px) {
+  .mechsheet .sheet-header { min-height: 96px !important; }
+  .mechsheet .sheet-header .image-container,
+  .mechsheet .sheet-header .image-container img.profile {
+    flex-basis: 96px !important; width: 96px !important; min-width: 96px !important; height: 96px !important;
+  }
+  .mechsheet .header-background { min-height: 54px !important; flex-basis: 54px !important; padding: 0 7px !important; }
+  .mechsheet .header-background .charlevel label { font-size: 1rem !important; }
+  .mechsheet .header-background .charlevel input.level-value { width: 48px !important; min-width: 48px !important; flex-basis: 48px !important; height: 34px !important; }
+  .mechsheet .header-fields .mech-derived-value { font-size: .82rem !important; margin-right: 8px !important; }
+}
+
+
+/* v1.0.86: border-light visual cleanup and Details layout correction. */
+.mechsheet {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.mechsheet .sheet-header { border: 0 !important; }
+.mechsheet .tab.details .attribute-scores,
+.mechsheet .tab.details ul.attributes,
+.mechsheet .tab.details li.attribute,
+.mechsheet .tab.details .mech-details-stat-panel,
+.mechsheet .tab.details .mech-defense-traits-panel,
+.mechsheet .tab.details > .panel {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.mechsheet .tab.details li.attribute {
+  background: #1b222d !important;
+}
+.mechsheet .tab.details .mech-details-stat-panel,
+.mechsheet .tab.details .mech-defense-traits-panel,
+.mechsheet .tab.details > .panel {
+  background: transparent !important;
+  padding-left: 2px !important;
+  padding-right: 2px !important;
+}
+.mechsheet .tab.details .mech-details-stat-panel .panel-header,
+.mechsheet .tab.details .mech-defense-traits-panel .panel-header,
+.mechsheet .tab.details > .panel > .panel-header {
+  background: #202833 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  margin-bottom: 7px !important;
+}
+.mechsheet .tab.details .mech-defense-traits-panel {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  gap: 4px !important;
+}
+.mechsheet .tab.details .mech-defense-traits-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 18px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+.mechsheet .tab.details .mech-defense-trait-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+.mechsheet .tab.details .mech-defense-trait-field > label {
+  display: block !important;
+  white-space: nowrap !important;
+  line-height: 1.25 !important;
+}
+.mechsheet .tab.details .mech-defense-trait-field input {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  height: 28px !important;
+  box-sizing: border-box !important;
+}
+.mechsheet .tab.details .mech-defense-trait-field .mech-immunity-value {
+  display: inline-block !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  line-height: 1.5 !important;
+  overflow-wrap: anywhere !important;
+}
+.mechsheet .tab.details .pp-abilities-table,
+.mechsheet .tab.details .pp-abilities-table th,
+.mechsheet .tab.details .pp-abilities-table td,
+.mechsheet .tab.details .pp-abilities-table tr {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.mechsheet .tab.details .pp-abilities-table thead tr {
+  background: #202833 !important;
+}
+.mechsheet .tab.details .pp-abilities-table tbody tr {
+  background: transparent !important;
+}
+.mechsheet .tab.details .pp-abilities-table tbody tr:nth-child(even) {
+  background: rgba(255,255,255,.035) !important;
+}
+.mechsheet .tab.details .pp-abilities-table td { padding-top: 3px !important; padding-bottom: 3px !important; }
+.mechsheet .tab.details > .panel { overflow: visible !important; }
+@media (max-width: 620px) {
+  .mechsheet .tab.details .mech-defense-traits-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px !important;
+  }
+}
+
+
+
+/* 1.0.105: failure rows and navigation tab reflect active system severity. */
+.mechsheet .tab.failures tr.mech-failure-row-malfunction {
+  background: rgba(226,194,31,.20) !important;
+  box-shadow: inset 3px 0 0 #e2c21f;
+}
+.mechsheet .tab.failures tr.mech-failure-row-inoperable {
+  background: rgba(237,48,48,.22) !important;
+  box-shadow: inset 3px 0 0 #ed3030;
+}
+/* Failure tab keeps white lettering; severity is communicated by its background. */
+.mechsheet .sheet-navigation a.mech-failure-tab-malfunction,
+.mechsheet .sheet-navigation a.mech-failure-tab-malfunction:hover,
+.mechsheet .sheet-navigation a.mech-failure-tab-malfunction.active {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: #a98212 !important;
+  border-color: #e2c21f !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.85) !important;
+  box-shadow: 0 0 8px rgba(226,194,31,.4) !important;
+}
+.mechsheet .sheet-navigation a.mech-failure-tab-inoperable,
+.mechsheet .sheet-navigation a.mech-failure-tab-inoperable:hover,
+.mechsheet .sheet-navigation a.mech-failure-tab-inoperable.active {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  /* Keep the base background non-important so the animation can change it. */
+  background: #a51f28;
+  border: 1px solid #ed3030 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.9) !important;
+  animation: mech-failure-tab-pulse 1.6s ease-in-out infinite !important;
+  will-change: background-color, box-shadow, filter;
+}
+@keyframes mech-failure-tab-pulse {
+  0%, 100% {
+    background-color: #86151e;
+    box-shadow: 0 0 3px 1px rgba(237,48,48,.35), inset 0 0 4px rgba(255,80,80,.12);
+    filter: brightness(.9);
+  }
+  50% {
+    background-color: #e02b38;
+    box-shadow: 0 0 16px 5px rgba(255,35,45,.9), inset 0 0 8px rgba(255,180,180,.28);
+    filter: brightness(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mechsheet .sheet-navigation a.mech-failure-tab-inoperable { animation: none; }
+}
+
+/* Failure tracker and system-state indicators. These are intentional status accents. */
+.mechsheet .mech-failure-roll-btn {
+  display:inline-flex !important; align-items:center; justify-content:center; gap:6px;
+  width:100%; min-height:28px; padding:3px 8px !important;
+  background:#235683 !important; color:#f2f4f8 !important;
+  border:0 !important; border-radius:3px !important; box-shadow:none !important;
+  font:700 12px/1.2 "Roboto",Arial,sans-serif !important; text-transform:uppercase;
+}
+.mechsheet .mech-failure-roll-btn:hover,
+.mechsheet .mech-failure-roll-btn:focus-visible {
+  background:#345477 !important; color:#fff !important; outline:1px solid var(--mech-accent-bright, #ff9d42) !important;
+}
+.mechsheet .mech-system-status { border-radius:3px; }
+.mechsheet .mech-system-status-malfunction {
+  outline:2px solid #e5b52f; outline-offset:-2px;
+  background:rgba(229,181,47,.12) !important;
+}
+.mechsheet .mech-system-status-inoperable {
+  outline:2px solid #d83b3b; outline-offset:-2px;
+  background:rgba(216,59,59,.14) !important;
+}
+
+/* 1.0.89 Details tab: consistent stat columns and resource meters. */
+.mechsheet .tab.details li.attribute {
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 108px !important;
+}
+.mechsheet .tab.details li.attribute > .attribute-value {
+  flex: 0 0 auto !important;
+}
+.mechsheet .tab.details li.attribute > .attribute-footer {
+  flex: 0 0 auto !important;
+}
+.mechsheet .tab.details .mech-resource-progress {
+  display: block !important;
+  flex: 0 0 7px !important;
+  height: 7px !important;
+  min-height: 7px !important;
+  margin: auto 7px 7px !important;
+  overflow: hidden !important;
+  border-radius: 5px !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.75) !important;
+}
+.mechsheet .tab.details .mech-resource-progress-fill {
+  display: block !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  border-radius: 4px !important;
+  transition: width .18s ease !important;
+}
+.mechsheet .tab.details .health .mech-resource-progress { background: rgba(22,181,22,.20) !important; }
+.mechsheet .tab.details .shields .mech-resource-progress { background: rgba(36,92,255,.20) !important; }
+.mechsheet .tab.details .power .mech-resource-progress { background: rgba(226,217,0,.20) !important; }
+.mechsheet .tab.details .hp-progress { background: #16b516 !important; }
+.mechsheet .tab.details .sp-progress { background: #245cff !important; }
+.mechsheet .tab.details .pp-progress { background: #e2d900 !important; }
+.mechsheet .tab.details .mech-resource-progress-fill.is-warning { background: #ff981f !important; }
+.mechsheet .tab.details .health .mech-resource-progress-fill.is-warning { background: #e2c21f !important; }
+.mechsheet .tab.details .mech-resource-progress-fill.is-critical {
+  background: #ed3030 !important;
+  animation: mech-resource-critical-pulse 1.35s ease-in-out infinite;
+}
+@keyframes mech-resource-critical-pulse {
+  0%, 100% { box-shadow: 0 0 2px rgba(255,35,35,.45), 0 0 4px rgba(255,35,35,.25); filter: brightness(.92); }
+  50% { box-shadow: 0 0 5px rgba(255,35,35,.95), 0 0 11px rgba(255,35,35,.75); filter: brightness(1.3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mechsheet .tab.details .mech-resource-progress-fill.is-critical { animation: none; }
+}
+
+.mechsheet .tab.details .mech-defense-panel .mech-details-stat-row {
+  grid-template-columns: 48px minmax(0, 1fr) 48px minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+.mechsheet .tab.details .mech-mobility-panel .mech-details-stat-row {
+  grid-template-columns: 52px minmax(0, 1.45fr) 42px minmax(0, .9fr) !important;
+  gap: 8px !important;
+}
+.mechsheet .tab.details .mech-details-stat-row label,
+.mechsheet .tab.details .mech-details-stat-row .mech-stat-label {
+  width: auto !important;
+  min-width: 0 !important;
+  text-align: right !important;
+  line-height: 1.15 !important;
+}
+.mechsheet .tab.details .mech-details-stat-row input,
+.mechsheet .tab.details .mech-details-stat-row .mech-stat-value {
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  margin: 0 !important;
+}
+@media (max-width: 620px) {
+  .mechsheet .tab.details .mech-defense-panel .mech-details-stat-row,
+  .mechsheet .tab.details .mech-mobility-panel .mech-details-stat-row {
+    grid-template-columns: 52px minmax(0, 1fr) 48px minmax(0, 1fr) !important;
+    column-gap: 12px !important;
+    row-gap: 6px !important;
+  }
+}
+
+/* Cog-managed stats are display text, not faux form fields. */
+.mechsheet .tab.details .mech-details-stat-row .mech-stat-value {
+  min-height: 25px !important;
+  height: auto !important;
+  padding: 2px 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.mechsheet .tab.details .mech-defense-panel .mech-details-stat-row,
+.mechsheet .tab.details .mech-mobility-panel .mech-details-stat-row {
+  column-gap: 12px !important;
+  row-gap: 8px !important;
+}
+
+
+/* Card-level calculated-stat override controls. */
+.mechsheet .mech-panel-header {
+  display: flex !important; align-items: center; justify-content: space-between; gap: 8px;
+}
+.mechsheet .mech-override-settings {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  flex: 0 0 24px; width: 24px; height: 22px; min-height: 22px;
+  margin: 0 0 0 auto !important; padding: 0 !important;
+  color: #aeb9c8 !important; background: transparent !important;
+  border: 0 !important; box-shadow: none !important; font-size: 13px;
+}
+.mechsheet .mech-override-settings:hover,
+.mechsheet .mech-override-settings:focus-visible { color: var(--mech-accent-bright, #ff9d42) !important; outline: none; }
+.mechsheet .mech-derived-stat { opacity: .92; cursor: default; }
+.mech-override-dialog .notes { margin: 0 0 12px; opacity: .8; }
+.mech-override-dialog .mech-override-row { display: block; margin: 0 0 12px; }
+.mech-override-dialog .mech-override-row > label { display: block; margin-bottom: 5px; font-weight: 700; }
+.mech-override-dialog .mech-override-controls { display: grid; grid-template-columns: minmax(110px, .8fr) minmax(150px, 1.2fr); gap: 10px; align-items: center; }
+.mech-override-dialog .mech-override-calculated { display: flex; flex-direction: column; gap: 2px; padding: 5px 8px; background: rgba(100,115,135,.14); border-radius: 3px; }
+.mech-override-dialog .mech-override-calculated small { opacity: .7; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; }
+.mech-override-dialog input { width: 100%; min-width: 0; }
+
+
+/* Override windows use the same dark charcoal / muted steel visual language as the record sheet. */
+.mech-override-window .window-content {
+  background: #13171f !important; color: #d1d9e6 !important;
+  border: 3px solid #2a3342 !important; padding: 12px !important;
+  font-family: "Roboto", Arial, sans-serif !important;
+}
+.mech-override-window .window-header {
+  background: #1b2028 !important; color: #d5dbe4 !important;
+  border-bottom: 2px solid var(--mech-accent, #ff6b1a) !important;
+}
+.mech-override-window .dialog-buttons { gap: 8px; margin-top: 12px; }
+.mech-override-window .dialog-buttons button {
+  background: #26364b !important; color: #f2f4f8 !important;
+  border: 1px solid #71839b !important; border-radius: 3px !important;
+  box-shadow: none !important; font: 700 12px/1.2 "Roboto", Arial, sans-serif !important;
+  text-transform: uppercase;
+}
+.mech-override-window .dialog-buttons button:hover { background: #345477 !important; border-color: var(--mech-accent-bright, #ff9d42) !important; }
+.mech-override-theme { color: #d1d9e6; font-family: "Roboto", Arial, sans-serif; }
+.mech-override-theme .mech-override-intro {
+  margin: 0 0 12px; padding: 9px 10px; color: #b9c4d3;
+  background: #202833; border-left: 3px solid var(--mech-accent, #ff6b1a); border-radius: 2px;
+  line-height: 1.4; font-size: 12px;
+}
+.mech-override-theme .mech-override-panel {
+  padding: 8px; background: #252c36; border-radius: 3px;
+}
+.mech-override-theme .mech-override-panel-header {
+  margin: 0 0 10px; padding: 6px 8px; background: #1b2028;
+  color: #d5dbe4; border-left: 4px solid var(--mech-accent, #ff6b1a);
+  font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+}
+.mech-override-theme .mech-override-row { display: block; margin: 0 0 10px; }
+.mech-override-theme .mech-override-row:last-child { margin-bottom: 0; }
+.mech-override-theme .mech-override-row > label { display: block; margin-bottom: 5px; color: #e1e6ed; font-weight: 700; }
+.mech-override-theme .mech-override-controls { display: grid; grid-template-columns: minmax(110px, .8fr) minmax(150px, 1.2fr); gap: 10px; align-items: center; }
+.mech-override-theme .mech-override-calculated {
+  display: flex; min-height: 37px; justify-content: center; flex-direction: column; gap: 2px;
+  padding: 5px 8px; background: #11161e; border-radius: 2px;
+}
+.mech-override-theme .mech-override-calculated small { color: #8fa0b8; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; }
+.mech-override-theme .mech-override-calculated strong { color: var(--mech-accent-bright, #ff9d42); font-size: 14px; }
+.mech-override-theme input {
+  width: 100%; min-width: 0; min-height: 34px; box-sizing: border-box;
+  background: #11161e !important; color: #e1e6ed !important;
+  border: 0 !important; border-radius: 2px !important; padding: 5px 8px !important;
+  box-shadow: none !important; font-family: "Roboto", Arial, sans-serif !important;
+}
+.mech-override-theme input:focus { outline: 1px solid #68788d !important; }
+
+/* 1.0.107: compact Details accordion and Failure tracker. Flex-column children
+   must size to their content instead of expanding into the unused sheet area. */
+.mechsheet .tab.details > details.mech-power-abilities {
+  display: block !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px 6px !important;
+  overflow: visible !important;
+}
+.mechsheet .tab.details > details.mech-power-abilities:not([open]) {
+  height: auto !important;
+  min-height: 0 !important;
+}
+.mechsheet .tab.details > details.mech-power-abilities > summary {
+  min-height: 28px !important;
+  margin: 0 !important;
+  padding: 3px 6px !important;
+  line-height: 1.2 !important;
+}
+.mechsheet .tab.details > details.mech-power-abilities[open] > summary {
+  margin-bottom: 4px !important;
+}
+.mechsheet .tab.details > details.mech-power-abilities > :not(summary) {
+  flex: 0 0 auto !important;
+}
+.mechsheet .tab.failures.active {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  align-content: flex-start !important;
+  gap: 5px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 6px !important;
+  overflow-y: auto !important;
+}
+.mechsheet .tab.failures > .panel {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  overflow: visible !important;
+}
+.mechsheet .tab.failures > .panel > .panel-header {
+  min-height: 24px !important;
+  margin: 0 0 5px !important;
+  padding: 3px 7px !important;
+  font-size: .82rem !important;
+  line-height: 1.2 !important;
+}
+.mechsheet .tab.failures .mech-failure-state {
+  min-height: 30px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 5px 8px !important;
+  font-size: .82rem !important;
+}
+.mechsheet .tab.failures > .panel > div[style*="HP damage automatically"] {
+  padding: 4px 8px !important;
+  font-size: .76rem !important;
+  line-height: 1.25 !important;
+}
+.mechsheet .tab.failures table.sfrpg-table {
+  flex: 0 0 auto !important;
+  margin-top: 2px !important;
+}
+.mechsheet .tab.failures table.sfrpg-table thead th {
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
+  font-size: .78rem !important;
+}
+.mechsheet .tab.failures table.sfrpg-table tbody tr {
+  height: 27px !important;
+}
+.mechsheet .tab.failures table.sfrpg-table tbody td {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  font-size: .82rem !important;
+}
+.mechsheet .tab.failures table.sfrpg-table input[type="checkbox"] {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+
+/* Mech component edit button styling. */
+.mechsheet .tab.systems button.item-edit,
+.mechsheet .tab.systems button.item-edit:hover,
+.mechsheet .tab.systems button.item-edit:focus,
+.mechsheet .tab.systems button.item-edit:focus-visible {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+  color: #ffffff !important;
+  background: #626b78 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 3px !important;
+}
+.mechsheet .tab.systems button.item-edit i {
+  color: #ffffff !important;
+}
+.mechsheet .tab.systems button.item-edit:hover {
+  background: #788392 !important;
+}
+
+/* Header spacing: use one consistent vertical inset for the blue name/tier band. */
+.mechsheet .header-background {
+  box-sizing: border-box !important;
+  height: 62px !important;
+  min-height: 62px !important;
+  flex: 0 0 62px !important;
+  padding: 7px 12px !important;
+  align-items: center !important;
+}
+.mechsheet .header-background .charname,
+.mechsheet .header-background .charlevel,
+.mechsheet .header-background .charlevel .level {
+  display: flex !important;
+  align-items: center !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.mechsheet .header-background .charlevel label {
+  display: flex !important;
+  align-items: center !important;
+  height: 48px !important;
+  margin: 0 !important;
+}
+.mechsheet .header-background .charname input,
+.mechsheet .header-background input[name="name"],
+.mechsheet .header-background .charlevel input.level-value {
+  box-sizing: border-box !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+}
+
+
+/* Header detail rows: compact, evenly padded, with a clear inset below Operators. */
+.mechsheet .header-details > .header-line {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  line-height: 1.25 !important;
+}
+.mechsheet .header-details > .header-line > .header-fields {
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.25 !important;
+}
+.mechsheet .header-details > .header-line > .header-fields label {
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+/* The first detail row contains Frame and Size; keep their labels tighter. */
+.mechsheet .header-details > .header-line:nth-of-type(2) > .header-fields {
+  gap: 4px !important;
+}
+.mechsheet .header-details > .header-line .mech-derived-value {
+  min-width: 0;
+  line-height: 1.25 !important;
+}
+
