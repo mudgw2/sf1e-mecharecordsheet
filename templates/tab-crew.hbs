@@ -1,7 +1,7 @@
 <div class="tab crew flexcol" data-group="primary" data-tab="crew">
   <section class="panel flexcol mech-crew-panel">
     <div class="panel-header">CREW ASSIGNMENTS</div>
-    <div class="mech-crew-heading">Pilot &amp; Passengers</div>
+    <div class="mech-crew-drop-hint">Drop characters into the boxes below.</div>
     <div class="mech-crew-grid">
       <div class="mech-crew-column">
         <div class="crew-drop-target" data-crew-role="pilot">
@@ -20,7 +20,6 @@
       <div class="mech-crew-column">
         <div class="crew-drop-target passenger-drop-target" data-crew-role="passenger" role="button" tabindex="0" aria-label="Drop a character actor or token to add an additional operator">
           <strong>PASSENGERS / ADDITIONAL OPERATORS</strong>
-          <span class="mech-crew-drop-hint">Drop character actors or tokens here to add operators. The full highlighted area accepts drops.</span>
         </div>
         <div class="mech-crew-passenger-list">
           {{#each mech.crew.passengers as |member|}}
