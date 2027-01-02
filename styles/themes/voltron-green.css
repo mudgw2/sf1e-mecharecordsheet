@@ -1,0 +1,9 @@
+/* Voltron Green palette. Foundry applies theme-voltron-green to the configured sheet window. */
+.theme-voltron-green {
+  --mech-accent: #21834a;
+  --mech-accent-bright: #43b86d;
+  --mech-accent-hover: #68d18c;
+  --mech-accent-secondary: #9bd9ae;
+  --mech-accent-glow: rgba(33,131,74,.6);
+  --mech-accent-glow-soft: rgba(33,131,74,.4);
+}
