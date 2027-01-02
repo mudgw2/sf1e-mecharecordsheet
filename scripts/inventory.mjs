@@ -294,16 +294,27 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
   const prior = {
     attackBonus: item.system.attackBonus,
     ability: item.system.ability,
+    proficient: item.system.proficient,
     damageParts: foundry.utils.deepClone(item.system.damage?.parts ?? [])
   };
-  // Starfinder's native roll adds an ability modifier; offset it so the final
-  // total remains the mech calculation and never includes operator abilities.
-  item.updateSource({"system.attackBonus": mechAttack - abilityMod, "system.ability": ability});
+  // Starfinder's native roll adds an ability modifier and applies its normal
+  // weapon-proficiency penalty. Mecha attacks use the Tech Revolution attack
+  // formula instead, so temporarily suppress both character-weapon mechanics.
+  item.updateSource({
+    "system.attackBonus": mechAttack - abilityMod,
+    "system.ability": ability,
+    "system.proficient": true
+  });
   if (isDamage && damageProfile.formula) {
     const types = prior.damageParts[0]?.types ?? {};
     item.updateSource({"system.damage.parts": [{name: "Mech weapon damage", formula: damageProfile.formula, group: null, isPrimarySection: false, types: foundry.utils.deepClone(types)}]});
   }
-  return () => item.updateSource({"system.attackBonus": prior.attackBonus, "system.ability": prior.ability, "system.damage.parts": prior.damageParts});
+  return () => item.updateSource({
+    "system.attackBonus": prior.attackBonus,
+    "system.ability": prior.ability,
+    "system.proficient": prior.proficient,
+    "system.damage.parts": prior.damageParts
+  });
 }
 
 async function chooseWeaponOperator(sheet, item, currentOperatorUuid = "") {
