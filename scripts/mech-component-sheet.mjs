@@ -8,14 +8,14 @@ const COMPONENT_FIELDS = {
     ["cost","Cost","decimal"]
   ],
   "Lower Limb": [
-    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement × tier","number"],["EAC","EAC","number"],
+    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement","number"],["EAC","EAC","number"],
     ["KAC","KAC","number"],["Fort","Fortitude","number"],["Ref","Reflex","number"],
     ["lowerLimbSlots","Lower Limb Weapon Slots","number"],["speedModifier","Speed Modifier","number"],
     ["otherMovement","Other Movement","text"],["movementModes","Movement Modes","text"],
     ["ability","Ability","textarea"],["special","Special","textarea"],["cost","Cost","decimal"]
   ],
   "Upper Limb": [
-    ["hpAdvancement","HP Advancement × tier","number"],["EAC","EAC","number"],["KAC","KAC","number"],
+    ["hpAdvancement","HP Advancement","number"],["EAC","EAC","number"],["KAC","KAC","number"],
     ["upperLimbSlots","Upper Limb Weapon Slots","number"],["attackBonuses.melee","Melee Attack Bonus","number"],
     ["attackBonuses.ranged","Ranged Attack Bonus","number"],["ability","Ability","textarea"],
     ["special","Special","textarea"],["cost","Cost","decimal"]
@@ -88,18 +88,30 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       data.componentCategories = Object.keys(COMPONENT_FIELDS).map(value => ({
         value, label: value, selected: value === category
       }));
-      data.componentFields = (COMPONENT_FIELDS[category] ?? []).map(([path,label,type]) => ({
-        path, label, type,
-        isTextarea: type === "textarea",
-        isNumeric: type === "number" || type === "decimal",
-        isDecimal: type === "decimal",
-        isSelect: type === "select",
-        suffix: path === "hpAdvancement" || path === "costPerTier" ? "× tier" : "",
-        value: getPath(data.mechComponent.stats, path) ?? "",
-        sizeOptions: type === "select" ? [
-          "Fine","Diminutive","Tiny","Small","Medium","Large","Huge","Gargantuan","Colossal"
-        ].map(size => ({ value: size, selected: String(getPath(data.mechComponent.stats, path) ?? "Medium") === size })) : []
-      }));
+      data.componentFields = (COMPONENT_FIELDS[category] ?? []).map(([path,label,type]) => {
+        const storedValue = getPath(data.mechComponent.stats, path) ?? "";
+        // Older catalogue entries sometimes stored tier notation in the value
+        // (for example, "4 × tier"). The multiplier is now shown beside the
+        // label, so the number input must receive only its numeric portion.
+        const tierValue = typeof storedValue === "string"
+          ? storedValue.trim().match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*[×x]\s*tier$/i)
+          : null;
+        const value = (type === "number" || type === "decimal") && tierValue
+          ? tierValue[1]
+          : storedValue;
+        return {
+          path, label, type,
+          isTextarea: type === "textarea",
+          isNumeric: type === "number" || type === "decimal",
+          isDecimal: type === "decimal",
+          isSelect: type === "select",
+          suffix: path === "hpAdvancement" || path === "costPerTier" ? "× tier" : "",
+          value,
+          sizeOptions: type === "select" ? [
+            "Fine","Diminutive","Tiny","Small","Medium","Large","Huge","Gargantuan","Colossal"
+          ].map(size => ({ value: size, selected: String(getPath(data.mechComponent.stats, path) ?? "Medium") === size })) : []
+        };
+      });
       data.cssClass = `${data.cssClass || ""} mech-component-item-sheet`.trim();
       data.itemType = "Mech Component";
       return data;
