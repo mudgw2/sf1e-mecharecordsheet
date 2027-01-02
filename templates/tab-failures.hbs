@@ -14,10 +14,10 @@
     {{#if mech.showPendingHpFailures}}
     <section class="mech-pending-failures" style="padding:5px 8px;background:#171e29;border-left:3px solid #e2c21f;margin-top:5px;">
       <div style="font-size:.78em;font-weight:800;color:#e2c21f;margin-bottom:4px;">PENDING HP DAMAGE SYSTEM FAILURE</div>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+      <div style="display:flex;flex-flow:row wrap;align-items:stretch;gap:6px;width:100%;">
         {{#each mech.pendingFailureColumns as |column|}}
         {{#if column.hasPending}}
-        <div class="mech-pending-failure-column" style="display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;padding:4px 6px;border-right:1px solid #2d3848;">
+        <div class="mech-pending-failure-column" style="display:flex;flex:1 1 240px;flex-direction:row;align-items:center;gap:8px;min-width:0;padding:4px 8px;background:#10141d;border:1px solid #2d3848;">
           <button type="button" class="resolve-pending-failure-btn mech-failure-roll-btn" data-pending-failure-id="{{column.pending.id}}" title="Roll d20 for {{column.label}}" style="box-sizing:border-box;display:inline-flex;flex:0 0 48px;align-items:center;justify-content:center;gap:3px;width:48px;min-width:48px;height:26px;min-height:26px;max-height:26px;padding:2px 4px;line-height:1;white-space:nowrap;overflow:hidden;">
             <i class="fas fa-dice-d20" aria-hidden="true" style="font-size:11px;line-height:1;"></i><span style="font-size:10px;line-height:1;">d20</span>
           </button>
@@ -35,15 +35,15 @@
     <table class="sfrpg-table" style="width:100%;border-collapse:collapse;margin-top:4px;">
       <thead>
         <tr style="border-bottom:1px solid #2d3848;background:#10141d;">
-          <th style="width:75px;text-align:center;padding:6px 4px;">
+          <th style="width:58px;text-align:center;padding:5px 3px;">
             <button type="button" class="roll-system-failure-btn mech-failure-roll-btn" title="Manually roll an additional System Failure (1d20)">
               <i class="fas fa-dice-d20" aria-hidden="true"></i><span>d20</span>
             </button>
           </th>
-          <th style="text-align:left;padding:6px 8px;color:#8fa0b8;font-weight:bold;">System</th>
-          <th style="text-align:center;width:120px;padding:6px 4px;color:#8fa0b8;font-weight:bold;">Current State</th>
-          <th style="text-align:center;width:82px;padding:6px 4px;color:#8fa0b8;font-weight:bold;">Malfunction</th>
-          <th style="text-align:center;width:82px;padding:6px 4px;color:#8fa0b8;font-weight:bold;">Inoperable</th>
+          <th style="text-align:left;padding:5px 8px;color:#8fa0b8;font-weight:bold;">System</th>
+          <th style="text-align:center;width:105px;padding:5px 3px;color:#8fa0b8;font-weight:bold;">Current State</th>
+          <th style="text-align:center;width:78px;padding:5px 3px;color:#8fa0b8;font-weight:bold;">Malfunction</th>
+          <th style="text-align:center;width:78px;padding:5px 3px;color:#8fa0b8;font-weight:bold;">Inoperable</th>
         </tr>
       </thead>
       <tbody>
