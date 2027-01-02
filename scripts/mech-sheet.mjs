@@ -1,5 +1,5 @@
 import { prepareMechData } from "./data-prep.mjs";
-import { logAction, usePPAbility, rollSystemFailure } from "./actions.mjs";
+import { logAction, usePPAbility, rollSystemFailure, resolvePendingSystemFailure } from "./actions.mjs";
 import { handleDropItem, handleItemRoll, handleItemEdit, handleItemDelete, handleRemoveMechComponent, handleRemoveCrewMember, handleCrewDrop, handleAddMechWeapon, handleAddWeapon, handleWeaponOperatorChange, handleWeaponInstallationChange, handleMechWeaponReload, handleMechWeaponReserveRestore } from "./inventory.mjs";
 import { persistMechField, persistPPAbilities, addPPAbility, removePPAbility, resetMechResource, clearActionLog } from "./persistence.mjs";
 
@@ -328,6 +328,15 @@ export function createMechSheetClass() {
       });
       html.find('.use-pp-ability-btn').on('click', (e) => usePPAbility(this, e));
       html.find('.roll-system-failure-btn').on('click', (e) => rollSystemFailure(this, e));
+      html.off("click.mechPendingFailure", ".resolve-pending-failure-btn");
+      html.on("click.mechPendingFailure", ".resolve-pending-failure-btn", async (event) => {
+        try {
+          await resolvePendingSystemFailure(this, event);
+        } catch (error) {
+          console.error("[sfrpg-mech-sheet] Failed to resolve pending HP system failure:", error);
+          ui.notifications.error("Could not resolve this pending system failure. Check the console for details.");
+        }
+      });
       html.find('.mech-component-remove').on('click', (e) => handleRemoveMechComponent(this, e));
       html.find('.mech-crew-remove').on('click', (e) => handleRemoveCrewMember(this, e));
       html.find('.add-mech-weapon-btn').on('click', (e) => handleAddMechWeapon(this, e));
