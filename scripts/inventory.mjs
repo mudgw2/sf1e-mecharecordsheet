@@ -147,8 +147,8 @@ export async function handleWeaponInstallationChange(sheet, event) {
       installLocation: current.installLocation ?? null,
       uninstalledAt: new Date().toISOString()
     }});
-    await logAction(actor, `Uninstalled weapon: ${weapon.name}`);
-    ui.notifications.info(`${weapon.name} uninstalled. Its inventory record was retained.`);
+    await logAction(actor, `Unequipped weapon: ${weapon.name}`);
+    ui.notifications.info(`${weapon.name} unequipped. Its inventory record was retained.`);
     await sheet.render(false);
     return true;
   }
@@ -179,10 +179,10 @@ export async function handleWeaponInstallationChange(sheet, event) {
     return false;
   }
   const result = await DialogV2.input({
-    window: { title: `Install Weapon — ${weapon.name}` },
+    window: { title: `Equip Weapon — ${weapon.name}` },
     position: { width: 440 },
-    content: `<form class="mech-weapon-install-form"><div class="form-group"><label>Installation location</label><select name="installLocation" required style="width:100%">${options}</select><p class="hint">Only locations permitted by this weapon and present on the installed Mecha are listed. Slot capacity is checked before installation.</p></div></form>`,
-    ok: { label: "Install Weapon" },
+    content: `<form class="mech-weapon-install-form"><div class="form-group"><label>Mount location</label><select name="installLocation" required style="width:100%">${options}</select><p class="hint">Only mount locations allowed by this weapon and present on the Mecha are listed. Required mount slots are checked before equipping.</p></div></form>`,
+    ok: { label: "Equip Weapon" },
     rejectClose: false
   });
   if (!result?.installLocation) { await sheet.render(false); return false; }
@@ -208,7 +208,7 @@ export async function handleWeaponInstallationChange(sheet, event) {
     installedAt: new Date().toISOString()
   }});
   await logAction(actor, `Installed weapon: ${weapon.name} in ${validation.location}`);
-  ui.notifications.info(`${weapon.name} installed in ${validation.location} (${validation.used + validation.required}/${validation.capacity} slots used).`);
+  ui.notifications.info(`${weapon.name} equipped in ${validation.location} (${validation.used + validation.required}/${validation.capacity} mount slots used).`);
   await sheet.render(false);
   return true;
 }
