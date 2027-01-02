@@ -20,17 +20,17 @@
       <div class="mech-crew-column">
         <div class="crew-drop-target passenger-drop-target" data-crew-role="passenger" role="button" tabindex="0" aria-label="Drop a character actor or token to add an additional operator">
           <strong>PASSENGERS / ADDITIONAL OPERATORS</strong>
-        </div>
-        <div class="mech-crew-passenger-list">
-          {{#each mech.crew.passengers as |member|}}
-            <div class="mech-crew-member">
-              <img src="{{member.img}}" alt="" />
-              <span>{{member.name}}</span>
-              <button type="button" class="mech-crew-remove" data-crew-uuid="{{member.uuid}}" title="Remove passenger"><i class="fas fa-times"></i></button>
-            </div>
-          {{else}}
-            <div class="mech-crew-empty">No additional operators assigned.</div>
-          {{/each}}
+          <div class="mech-crew-passenger-list">
+            {{#each mech.crew.passengers as |member|}}
+              <div class="mech-crew-member">
+                <img src="{{member.img}}" alt="" />
+                <span>{{member.name}}</span>
+                <button type="button" class="mech-crew-remove" data-crew-uuid="{{member.uuid}}" title="Remove passenger"><i class="fas fa-times"></i></button>
+              </div>
+            {{else}}
+              <div class="mech-crew-empty">No additional operators assigned.</div>
+            {{/each}}
+          </div>
         </div>
       </div>
     </div>
