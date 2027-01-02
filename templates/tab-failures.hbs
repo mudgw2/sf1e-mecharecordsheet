@@ -28,13 +28,6 @@
         <div style="font-size:.78em;color:#9eabc0;">No pending HP-triggered rolls.</div>
       {{/if}}
     </section>
-    {{#if mech.failureRollHistory.length}}
-    <div class="mech-failure-roll-history" style="padding:5px 8px;color:#9eabc0;font-size:.72em;line-height:1.4;">
-      {{#each mech.failureRollHistory as |entry|}}
-      <div>{{entry.label}} — d20 {{entry.roll}}: {{entry.system}} became {{entry.severity}}</div>
-      {{/each}}
-    </div>
-    {{/if}}
     <div style="padding:2px 8px 5px;color:#9eabc0;font-size:.76em;line-height:1.3;">Each pending roll comes from crossing an HP threshold. Roll it to apply the resulting system failure. The d20 button in the table header remains available for an additional manual failure roll.</div>
 
     <table class="sfrpg-table" style="width:100%;border-collapse:collapse;margin-top:4px;">
