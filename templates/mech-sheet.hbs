@@ -1562,14 +1562,17 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
 }
 
 
-/* Header details: match the name/tier band's 7px vertical and 12px horizontal inset. */
+/* Header detail rows: compact, evenly padded, with a clear inset below Operators. */
 .mechsheet .header-details > .header-line {
   box-sizing: border-box !important;
   display: flex !important;
+  flex: 0 0 auto !important;
   align-items: center !important;
-  min-height: 48px !important;
+  height: auto !important;
+  min-height: 0 !important;
   margin: 0 !important;
   padding: 7px 12px !important;
+  line-height: 1.25 !important;
 }
 .mechsheet .header-details > .header-line > .header-fields {
   display: flex !important;
@@ -1578,17 +1581,19 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
   gap: 8px !important;
   margin: 0 !important;
   padding: 0 !important;
+  line-height: 1.25 !important;
 }
 .mechsheet .header-details > .header-line > .header-fields label {
   margin: 0 !important;
   line-height: 1.2 !important;
 }
-.mechsheet .header-details > .header-line:first-of-type > .header-fields {
+/* The first detail row contains Frame and Size; keep their labels tighter. */
+.mechsheet .header-details > .header-line:nth-of-type(2) > .header-fields {
   gap: 4px !important;
 }
 .mechsheet .header-details > .header-line .mech-derived-value {
   min-width: 0;
-  line-height: 1.25;
+  line-height: 1.25 !important;
 }
 
 </style>
