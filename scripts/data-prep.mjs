@@ -667,6 +667,7 @@ export async function prepareMechData(sheetInstance, options) {
         wObj.ammoPips = Array.from({length: capacity}, (_, index) => ({loaded: index < currentAmmo}));
         wObj.reservePips = Array.from({length: reserveMaximum}, (_, index) => ({available: index >= spentReserves}));
         wObj.canReload = currentAmmo < capacity && spentReserves < reserveMaximum;
+        wObj.canRestoreReserves = spentReserves > 0;
       }
       const operators = data.mech.crew?.operators ?? [];
       const selectedOperator = operators.find(entry => entry.uuid === weaponReference.operatorUuid) ?? null;
