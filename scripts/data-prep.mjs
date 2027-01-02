@@ -87,6 +87,12 @@ export async function prepareMechData(sheetInstance, options) {
   const storedFlags = actor.getFlag("sfrpg-mech-sheet", "mechData") || {};
   data.mech = foundry.utils.mergeObject(defaultMech, storedFlags);
   data.mech.failureThresholds = storedFlags.failureThresholds || { twoThirds: false, oneThird: false };
+  data.mech.pendingSystemFailures = Array.isArray(storedFlags.pendingSystemFailures) ? storedFlags.pendingSystemFailures : [];
+  data.mech.failureRollHistory = Array.isArray(storedFlags.failureRollHistory) ? storedFlags.failureRollHistory : [];
+  data.mech.hpFailureNotices = {
+    twoThirds: Boolean(data.mech.failureThresholds.twoThirds),
+    oneThird: Boolean(data.mech.failureThresholds.oneThird)
+  };
   data.mech.wrecked = Boolean(storedFlags.wrecked);
   data.mech.destroyed = Boolean(storedFlags.destroyed);
   const failureDefinitions = [
