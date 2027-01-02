@@ -41,3 +41,14 @@
 .sfrpg-mech-weapon-sheet .mech-weapon-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#202733;color:#8fa0b8;font-size:.72rem;letter-spacing:.7px}
 .sfrpg-mech-weapon-sheet .mech-weapon-footer button{background:#235683;color:white;font-weight:700;padding:7px 14px;cursor:pointer}
 @media(max-width:600px){.sfrpg-mech-weapon-sheet .mech-weapon-header{grid-template-columns:84px minmax(0,1fr)}.sfrpg-mech-weapon-sheet .mech-weapon-art{width:80px;height:80px}.sfrpg-mech-weapon-sheet .mech-weapon-level{grid-column:1/-1}.sfrpg-mech-weapon-sheet .mech-weapon-grid{grid-template-columns:1fr}}
+
+/* Theme-aware controls for the dedicated Mech Weapon sheet. */
+.sfrpg-mech-weapon-sheet .mech-weapon-art button,
+.sfrpg-mech-weapon-sheet .mech-weapon-footer button {
+  background: var(--mech-accent, #c47a32) !important;
+  border-color: var(--mech-accent-bright, #ff9d42) !important;
+}
+.sfrpg-mech-weapon-sheet .mech-weapon-tabs [data-tab].active {
+  color: var(--mech-accent-bright, #ff9d42) !important;
+  box-shadow: inset 0 -2px 0 var(--mech-accent, #c47a32);
+}
