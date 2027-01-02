@@ -303,7 +303,6 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
     : location === "frame" ? "failFrame" : null;
   const failure = failureKey ? (mech[failureKey] ?? {}) : {};
   if (!isDamage && failure.inop) {
-    ui.notifications.warn(`${item.name} cannot be fired because its ${location} system is inoperable.`);
     return null;
   }
   const failurePenalty = !isDamage && failure.malf ? -2 : 0;
@@ -385,15 +384,6 @@ export async function handleWeaponOperatorChange(sheet, event) {
   sheet.render(false);
 }
 
-export async function handleWeaponAttackStatisticChange(sheet, event) {
-  event.preventDefault();
-  event.stopPropagation();
-  const row = event.currentTarget.closest(".weapon-row");
-  const item = row ? sheet.actor.items.get(row.dataset.itemId) : null;
-  if (!item || !sheet.actor.isOwner) return;
-  await item.update({ "flags.sfrpg-mech-sheet.weaponReference.attackStatistic": event.currentTarget.value === "piloting" ? "piloting" : "bab" });
-  sheet.render(false);
-}
 
 export async function handleItemRoll(sheet, event) {
   event.preventDefault();
@@ -428,7 +418,7 @@ export async function handleItemRoll(sheet, event) {
   await logAction(sheet.actor, `Rolled ${isDamage ? 'Damage' : 'Attack'} for ${item.name}${operator ? ` (operator: ${operator.name}, ${attackStatistic === "piloting" ? "Piloting" : "BAB"})` : ""}`);
   const restore = mechWeaponStats ? prepareMechWeaponRoll(item, sheet.actor, isDamage, operator, attackStatistic, sheet._lastMechData?.strMod) : null;
   if (mechWeaponStats && !restore) {
-    if (!isDamage) ui.notifications.warn("The selected operator's attack statistic could not be applied.");
+    if (!isDamage) ui.notifications.warn("This weapon cannot be fired with the selected operator or its current system condition.");
     return;
   }
   try {
