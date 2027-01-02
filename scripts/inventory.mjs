@@ -399,9 +399,9 @@ export async function handleItemRoll(sheet, event) {
     const reference = item.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
     const operators = sheet._lastMechData?.crew?.operators ?? [];
     operator = operators.find(entry => entry.uuid === reference.operatorUuid) ?? null;
-    const hasBab = operator?.stats?.bab !== null && operator?.stats?.bab !== undefined && Number.isFinite(Number(operator.stats.bab));
-    const hasPiloting = operator?.stats?.pilotingRanks !== null && operator?.stats?.pilotingRanks !== undefined && Number.isFinite(Number(operator.stats.pilotingRanks));
-    if (!operator || (!hasBab && !hasPiloting)) {
+    const initialHasBab = operator?.stats?.bab !== null && operator?.stats?.bab !== undefined && Number.isFinite(Number(operator.stats.bab));
+    const initialHasPiloting = operator?.stats?.pilotingRanks !== null && operator?.stats?.pilotingRanks !== undefined && Number.isFinite(Number(operator.stats.pilotingRanks));
+    if (!operator || (!initialHasBab && !initialHasPiloting)) {
       operator = await chooseWeaponOperator(sheet, item, operator?.uuid ?? reference.operatorUuid ?? "");
       if (!operator) return;
     }
