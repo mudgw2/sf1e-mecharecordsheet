@@ -36,6 +36,15 @@
           "description.short",
           "description.unidentified"
         ]
+      },
+      "mechWeapon": {
+        "htmlFields": [
+          "description.value",
+          "description.gmNotes",
+          "description.chat",
+          "description.short",
+          "description.unidentified"
+        ]
       }
     }
   },
