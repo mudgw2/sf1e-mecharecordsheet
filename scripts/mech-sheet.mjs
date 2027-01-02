@@ -286,13 +286,15 @@ export function createMechSheetClass() {
 
       html.find('.item .rollable').on('click', (e) => handleItemRoll(this, e));
       html.find('.item-edit').on('click', (e) => handleItemEdit(this, e));
-      html.off("click.mechWeaponInstall", ".mech-weapon-install");
-      html.on("click.mechWeaponInstall", ".mech-weapon-install", async (event) => {
+      html.off("change.mechWeaponEquipped", ".mech-weapon-equipped");
+      html.on("change.mechWeaponEquipped", ".mech-weapon-equipped", async (event) => {
         try {
-          await handleWeaponInstallationChange(this, event);
+          const changed = await handleWeaponInstallationChange(this, event);
+          if (!changed) await this.render(false);
         } catch (error) {
-          console.error("[sfrpg-mech-sheet] Weapon installation failed:", error);
-          ui.notifications.error("Could not change weapon installation. Check the console for details.");
+          console.error("[sfrpg-mech-sheet] Weapon equip state change failed:", error);
+          ui.notifications.error("Could not change weapon equip state. Check the console for details.");
+          await this.render(false);
         }
       });
       html.find('.item-delete').on('click', (e) => handleItemDelete(this, e));
