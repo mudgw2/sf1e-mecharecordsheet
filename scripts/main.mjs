@@ -1,6 +1,8 @@
 ﻿import { createMechSheetClass } from "./mech-sheet.mjs";
 import { processMechHpChange } from "./actions.mjs";
 import { registerMechComponentDataModel } from "./mech-component-model.mjs";
+import { registerMechWeaponDataModel } from "./mech-weapon-model.mjs";
+import { MechWeaponItemSheet } from "./mech-weapon-sheet.mjs";
 import { createMechComponentItemSheetClass } from "./mech-component-sheet.mjs";
 import { registerActorComponentSync } from "./actor-component-sync.mjs";
 
@@ -8,6 +10,7 @@ const mechHpBeforeUpdate = new Map();
 
 Hooks.once("init", async () => {
   registerMechComponentDataModel();
+  registerMechWeaponDataModel();
   Hooks.once("ready", registerActorComponentSync);
 
   // Dedicated Mech Component sheet; retain the native Goods-derived base model
@@ -24,6 +27,15 @@ Hooks.once("init", async () => {
       types: ["sfrpg-mech-sheet.mechComponent"],
       makeDefault: true,
       label: "Mech Component"
+    }
+  );
+  foundry.documents.collections.Items.registerSheet(
+    "sfrpg-mech-sheet",
+    MechWeaponItemSheet,
+    {
+      types: ["sfrpg-mech-sheet.mechWeapon"],
+      makeDefault: true,
+      label: "Mech Weapon"
     }
   );
   Hooks.on("preUpdateActor", (actor, changes) => {
