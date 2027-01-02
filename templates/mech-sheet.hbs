@@ -1190,14 +1190,24 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
 .mechsheet .sheet-navigation a.mech-failure-tab-inoperable.active {
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
-  background: #a51f28 !important;
-  border-color: #ed3030 !important;
+  /* Keep the base background non-important so the animation can change it. */
+  background: #a51f28;
+  border: 1px solid #ed3030 !important;
   text-shadow: 0 1px 2px rgba(0,0,0,.9) !important;
-  animation: mech-failure-tab-pulse 2.8s ease-in-out infinite;
+  animation: mech-failure-tab-pulse 1.6s ease-in-out infinite !important;
+  will-change: background-color, box-shadow, filter;
 }
 @keyframes mech-failure-tab-pulse {
-  0%, 100% { background-color: #8f1b23; box-shadow: 0 0 4px rgba(237,48,48,.25); }
-  50% { background-color: #c52b35; box-shadow: 0 0 13px rgba(237,48,48,.65); }
+  0%, 100% {
+    background-color: #86151e;
+    box-shadow: 0 0 3px 1px rgba(237,48,48,.35), inset 0 0 4px rgba(255,80,80,.12);
+    filter: brightness(.9);
+  }
+  50% {
+    background-color: #e02b38;
+    box-shadow: 0 0 16px 5px rgba(255,35,45,.9), inset 0 0 8px rgba(255,180,180,.28);
+    filter: brightness(1.3);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mechsheet .sheet-navigation a.mech-failure-tab-inoperable { animation: none; }
