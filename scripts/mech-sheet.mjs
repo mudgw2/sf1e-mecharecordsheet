@@ -127,27 +127,48 @@ function openMechOverrideDialog(sheet, groupKey) {
 }
 
 export function createMechSheetClass() {
-  // Namespace reference to prevent v13/v14 deprecation warning
-  const ParentActorSheet = foundry.appv1?.sheets?.ActorSheet 
-    ?? CONFIG.Actor?.sheetClasses?.vehicle?.["sfrpg.ActorSheetSFRPGVehicle"]?.cls;
+  const ActorSheetV2 = foundry.applications.api.HandlebarsApplicationMixin(
+    foundry.applications.sheets.ActorSheetV2
+  );
 
-  return class MechVehicleRecordSheet extends ParentActorSheet {
-    static get defaultOptions() {
-      return foundry.utils.mergeObject(super.defaultOptions, {
-        classes: ["sfrpg", "sheet", "actor", "vehicle", "mech-record-sheet"],
+  return class MechVehicleRecordSheet extends ActorSheetV2 {
+    static DEFAULT_OPTIONS = {
+      classes: ["sfrpg", "sheet", "actor", "vehicle", "mech-record-sheet"],
+      position: { width: 780, height: 840 },
+      window: { resizable: true },
+      dragDrop: [{ dragSelector: ".items-list .item", dropSelector: ".sheet-body" }]
+    };
+
+    static PARTS = {
+      form: {
         template: "modules/sfrpg-mech-sheet/templates/mech-sheet.hbs",
-        width: 780,
-        height: 840,
-        dragDrop: [{ dragSelector: ".items-list .item", dropSelector: ".sheet-body" }],
-        tabs: [{ navSelector: ".sheet-navigation.tabs", contentSelector: ".sheet-body", initial: "details" }]
-      });
-    }
+        templates: [
+          "modules/sfrpg-mech-sheet/templates/header.hbs",
+          "modules/sfrpg-mech-sheet/templates/tab-details.hbs",
+          "modules/sfrpg-mech-sheet/templates/tab-systems.hbs",
+          "modules/sfrpg-mech-sheet/templates/tab-crew.hbs",
+          "modules/sfrpg-mech-sheet/templates/tab-weapons.hbs",
+          "modules/sfrpg-mech-sheet/templates/tab-failures.hbs",
+          "modules/sfrpg-mech-sheet/templates/tab-notes.hbs"
+        ]
+      }
+    };
 
-    get template() {
-      return "modules/sfrpg-mech-sheet/templates/mech-sheet.hbs";
-    }
+    static TABS = {
+      primary: {
+        initial: "details",
+        tabs: [
+          { id: "details", label: "Details" },
+          { id: "systems", label: "Systems" },
+          { id: "crew", label: "Crew" },
+          { id: "weapons", label: "Weapons" },
+          { id: "failures", label: "Failures" },
+          { id: "notes", label: "Notes" }
+        ]
+      }
+    };
 
-    async getData(options) {
+    async _prepareContext(options) {
       // Starfinder weapon data normally stores allowedLocations as an array.
       // Some world/custom items (and older imported item data) store the same
       // field as a string or object. The data-preparation routine formats it
@@ -198,7 +219,12 @@ export function createMechSheetClass() {
           normalizeAllowedLocations(item?._source?.system);
           normalizeAllowedLocations(item);
         }
-        const prepared = await prepareMechData(this, options);
+        const baseContext = await super._prepareContext(options);
+        baseContext.actor = this.actor;
+        baseContext.system = this.actor.system;
+        baseContext.data = this.actor.system;
+        baseContext.cssClass = this.isEditable ? "editable" : "";
+        const prepared = await prepareMechData(this, options, baseContext);
         this._lastMechData = prepared?.mech || {};
         return prepared;
       } finally {
@@ -210,9 +236,22 @@ export function createMechSheetClass() {
       }
     }
 
-    activateListeners(html) {
-      super.activateListeners(html);
+    async _onRender(context, options) {
+      await super._onRender(context, options);
+      const html = $(this.element);
       applyMechSheetTheme(this, this.actor);
+
+      // Preserve the legacy profile-image picker behavior under ApplicationV2.
+      html.off("click.mechImage", ".sheet-header img.profile");
+      html.on("click.mechImage", ".sheet-header img.profile", (event) => {
+        event.preventDefault();
+        if (!this.actor.isOwner) return;
+        new FilePicker({
+          type: "image",
+          current: this.actor.img,
+          callback: path => this.actor.update({ img: path })
+        }).render(true);
+      });
 
       // Apply the resource health thresholds immediately on first render.
       for (const resource of ["hp", "sp", "pp"]) updateMechResourceProgress(html, resource);
@@ -373,33 +412,28 @@ export function createMechSheetClass() {
       });
     }
 
-    // Route Actor and Token drops through the crew assignment handler before
-    // Foundry's normal document-drop routing. Item drops retain native behavior.
-    async _onDrop(event, data) {
-      const role = event?.target?.closest?.(".crew-drop-target[data-crew-role]")?.dataset?.crewRole;
-      if (role && ["Actor", "Token", "TokenDocument"].includes(data?.type)) {
-        return handleCrewDrop(this, event, data, role);
-      }
-      const parent = Object.getPrototypeOf(MechVehicleRecordSheet.prototype);
-      return parent?._onDrop?.call(this, event, data) ?? false;
+    // ApplicationV2 resolves dropped documents before dispatching to these
+    // handlers. Preserve the Mecha-specific crew and component workflows while
+    // allowing ActorSheetV2 to handle ordinary drops and item sorting.
+    async _onDropItem(event, item) {
+      const getDragData = foundry.applications?.ux?.TextEditor?.implementation?.getDragEventData
+        ?? TextEditor.getDragEventData;
+      const data = getDragData.call(foundry.applications?.ux?.TextEditor?.implementation ?? TextEditor, event);
+      if (!data?.type) return super._onDropItem(event, item);
+      return handleDropItem(this, event, data, () => super._onDropItem(event, item));
     }
 
-    async _onDropItem(event, data) {
-      return handleDropItem(this, event, data);
+    async _onDropActor(event, actor) {
+      const role = event?.target?.closest?.(".crew-drop-target[data-crew-role]")?.dataset?.crewRole;
+      if (role) return handleCrewDrop(this, event, actor.toDragData(), role);
+      return super._onDropActor(event, actor);
     }
 
-    async _onDropActor(event, data) {
+    async _onDropDocument(event, document) {
       const role = event?.target?.closest?.(".crew-drop-target[data-crew-role]")?.dataset?.crewRole;
-      if (role) return handleCrewDrop(this, event, data, role);
-      const parent = Object.getPrototypeOf(MechVehicleRecordSheet.prototype);
-      return parent?._onDropActor?.call(this, event, data) ?? false;
-    }
-
-    async _onDropToken(event, data) {
-      const role = event?.target?.closest?.(".crew-drop-target[data-crew-role]")?.dataset?.crewRole;
-      if (role) return handleCrewDrop(this, event, data, role);
-      const parent = Object.getPrototypeOf(MechVehicleRecordSheet.prototype);
-      return parent?._onDropToken?.call(this, event, data) ?? false;
+      const isToken = document?.documentName === "Token" || document?.constructor?.name === "TokenDocument";
+      if (role && isToken) return handleCrewDrop(this, event, document.toDragData(), role);
+      return super._onDropDocument(event, document);
     }
 
     async _logAction(text) {
