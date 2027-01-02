@@ -96,8 +96,8 @@ export async function processMechHpChange(actor, previousHp, currentHp) {
   if (maximum <= 0 || !Number.isFinite(currentHp)) return;
   const tracker = { ...(mechData.failureThresholds || {}) };
   const thresholds = [
-    { key: "twoThirds", value: maximum * (2 / 3), label: "Two-thirds HP threshold" },
-    { key: "oneThird", value: maximum * (1 / 3), label: "One-third HP threshold" }
+    { key: "twoThirds", value: maximum * (2 / 3), label: "2/3 HP Damage" },
+    { key: "oneThird", value: maximum * (1 / 3), label: "1/3 HP Damage" }
   ];
   // Healing above a threshold rearms it for a later downward crossing.
   for (const threshold of thresholds) {
@@ -105,12 +105,22 @@ export async function processMechHpChange(actor, previousHp, currentHp) {
   }
   await actor.setFlag("sfrpg-mech-sheet", "mechData.failureThresholds", tracker);
   if (currentHp < previousHp) {
+    const pending = Array.isArray(mechData.pendingSystemFailures) ? [...mechData.pendingSystemFailures] : [];
     for (const threshold of thresholds) {
       if (previousHp > threshold.value && currentHp <= threshold.value && !tracker[threshold.key]) {
         tracker[threshold.key] = true;
-        await actor.setFlag("sfrpg-mech-sheet", "mechData.failureThresholds", tracker);
-        await applySystemFailure(actor, { reason: threshold.label });
+        pending.push({
+          id: foundry.utils.randomID(),
+          threshold: threshold.key,
+          label: threshold.label,
+          createdAt: Date.now()
+        });
       }
+    }
+    await actor.setFlag("sfrpg-mech-sheet", "mechData.failureThresholds", tracker);
+    if (pending.length !== (Array.isArray(mechData.pendingSystemFailures) ? mechData.pendingSystemFailures.length : 0)) {
+      await actor.setFlag("sfrpg-mech-sheet", "mechData.pendingSystemFailures", pending);
+      await logAction(actor, `HP damage created ${pending.length} pending system-failure roll(s)`);
     }
   }
   if (currentHp <= 0 && !mechData.wrecked) {
@@ -132,5 +142,32 @@ export async function rollSystemFailure(sheet, event) {
   event.stopPropagation();
   if (!sheet.actor.isOwner) return;
   await applySystemFailure(sheet.actor, { reason: "Manually forced system failure" });
+  sheet.render(false);
+}
+
+export async function resolvePendingSystemFailure(sheet, event) {
+  event.preventDefault();
+  event.stopPropagation();
+  if (!sheet.actor.isOwner) return;
+  const id = event.currentTarget?.dataset?.pendingFailureId;
+  const mechData = sheet.actor.getFlag("sfrpg-mech-sheet", "mechData") || {};
+  const pending = Array.isArray(mechData.pendingSystemFailures) ? [...mechData.pendingSystemFailures] : [];
+  const entry = pending.find(item => item.id === id);
+  if (!entry) return;
+  const result = await applySystemFailure(sheet.actor, { reason: entry.label });
+  if (!result) return;
+  const remaining = pending.filter(item => item.id !== id);
+  const history = Array.isArray(mechData.failureRollHistory) ? [...mechData.failureRollHistory] : [];
+  history.unshift({
+    id: entry.id,
+    label: entry.label,
+    roll: result.total,
+    system: result.system,
+    severity: result.severity,
+    at: Date.now()
+  });
+  if (history.length > 20) history.length = 20;
+  await sheet.actor.setFlag("sfrpg-mech-sheet", "mechData.pendingSystemFailures", remaining);
+  await sheet.actor.setFlag("sfrpg-mech-sheet", "mechData.failureRollHistory", history);
   sheet.render(false);
 }
