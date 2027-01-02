@@ -249,13 +249,13 @@ export async function prepareMechData(sheetInstance, options) {
     base: sumModifier('modifiers.hitPoints.base'),
     advancement: sumModifier('modifiers.hitPoints.advancement')
   };
+  const profileTier = tier;
   // Table 4-3 sets base SP to 3 + (2 × tier). Enhanced Shields adds
   // one additional SP per tier for each installed copy of that upgrade.
   const shieldPointsPerTier = sumModifier('modifiers.shieldPoints.perTier');
   const calculatedShieldPoints = (3 + 2 * profileTier) + shieldPointsPerTier * profileTier;
   // Tech Revolution Table 4-3: tier-based chassis statistics. These are
   // separate from the frame/limb bonuses stored in the component catalogue.
-  const profileTier = tier;
   const tierProfile = {
     1:[0,14,2,0], 2:[1,15,3,0], 3:[1,16,4,0], 4:[2,18,5,1],
     5:[2,19,5,1], 6:[3,20,6,1], 7:[3,21,7,2], 8:[4,23,8,2],
