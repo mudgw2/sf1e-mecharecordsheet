@@ -32,7 +32,7 @@
     </section>
     {{/if}}
 
-    <table class="sfrpg-table" style="width:100%;border-collapse:collapse;margin-top:4px;">
+    <table class="sfrpg-table" style="width:100%;table-layout:fixed;border-collapse:collapse;margin-top:4px;">
       <thead>
         <tr style="border-bottom:1px solid #2d3848;background:#10141d;">
           <th style="width:76px;min-width:76px;text-align:center;padding:5px 3px;">
@@ -41,7 +41,7 @@
             </button>
           </th>
           <th style="text-align:left;padding:5px 8px;color:#8fa0b8;font-weight:bold;">System</th>
-          <th style="text-align:center;width:105px;padding:5px 3px;color:#8fa0b8;font-weight:bold;">Current State</th>
+          <th style="text-align:center;width:145px;min-width:145px;padding:5px 3px;color:#8fa0b8;font-weight:bold;">Current State</th>
           <th style="text-align:center;width:78px;padding:5px 3px;color:#8fa0b8;font-weight:bold;">Malfunction</th>
           <th style="text-align:center;width:78px;padding:5px 3px;color:#8fa0b8;font-weight:bold;">Inoperable</th>
         </tr>
@@ -50,42 +50,42 @@
         <tr class="mech-failure-row-{{#if mech.failUpperLimbs.inop}}inoperable{{else if mech.failUpperLimbs.malf}}malfunction{{/if}}" style="border-bottom:1px solid #1a202c;height:30px;">
           <td class="failure-range" style="width:76px;min-width:76px;white-space:nowrap;text-align:center;color:#fff!important;font-weight:800;">1–5</td>
           <td style="font-weight:500;">Upper Limbs</td>
-          <td align="center"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.upperLimbs.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failUpperLimbs.inop}}#ff6262{{else if mech.failUpperLimbs.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.upperLimbs.status}}</span></td>
+          <td align="center" style="width:145px;min-width:145px;white-space:nowrap;"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.upperLimbs.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failUpperLimbs.inop}}#ff6262{{else if mech.failUpperLimbs.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.upperLimbs.status}}</span></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failUpperLimbs.malf" {{checked mech.failUpperLimbs.malf}} style="cursor:pointer;width:15px;height:15px;"/></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failUpperLimbs.inop" {{checked mech.failUpperLimbs.inop}} style="cursor:pointer;width:15px;height:15px;"/></td>
         </tr>
         <tr class="mech-failure-row-{{#if mech.failLowerLimbs.inop}}inoperable{{else if mech.failLowerLimbs.malf}}malfunction{{/if}}" style="border-bottom:1px solid #1a202c;height:30px;">
           <td class="failure-range" style="text-align:center;color:#fff!important;font-weight:800;">6–10</td>
           <td style="font-weight:500;">Lower Limbs</td>
-          <td align="center"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.lowerLimbs.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failLowerLimbs.inop}}#ff6262{{else if mech.failLowerLimbs.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.lowerLimbs.status}}</span></td>
+          <td align="center" style="width:145px;min-width:145px;white-space:nowrap;"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.lowerLimbs.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failLowerLimbs.inop}}#ff6262{{else if mech.failLowerLimbs.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.lowerLimbs.status}}</span></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failLowerLimbs.malf" {{checked mech.failLowerLimbs.malf}} style="cursor:pointer;width:15px;height:15px;"/></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failLowerLimbs.inop" {{checked mech.failLowerLimbs.inop}} style="cursor:pointer;width:15px;height:15px;"/></td>
         </tr>
         <tr class="mech-failure-row-{{#if mech.failFrame.inop}}inoperable{{else if mech.failFrame.malf}}malfunction{{/if}}" style="border-bottom:1px solid #1a202c;height:30px;">
           <td class="failure-range" style="text-align:center;color:#fff!important;font-weight:800;">11–13</td>
           <td style="font-weight:500;">Frame</td>
-          <td align="center"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.frame.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failFrame.inop}}#ff6262{{else if mech.failFrame.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.frame.status}}</span></td>
+          <td align="center" style="width:145px;min-width:145px;white-space:nowrap;"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.frame.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failFrame.inop}}#ff6262{{else if mech.failFrame.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.frame.status}}</span></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failFrame.malf" {{checked mech.failFrame.malf}} style="cursor:pointer;width:15px;height:15px;"/></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failFrame.inop" {{checked mech.failFrame.inop}} style="cursor:pointer;width:15px;height:15px;"/></td>
         </tr>
         <tr class="mech-failure-row-{{#if mech.failAux.inop}}inoperable{{else if mech.failAux.malf}}malfunction{{/if}}" style="border-bottom:1px solid #1a202c;height:30px;">
           <td class="failure-range" style="text-align:center;color:#fff!important;font-weight:800;">14–16</td>
           <td style="font-weight:500;">Auxiliary System</td>
-          <td align="center"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.auxiliary.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failAux.inop}}#ff6262{{else if mech.failAux.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.auxiliary.status}}</span></td>
+          <td align="center" style="width:145px;min-width:145px;white-space:nowrap;"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.auxiliary.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failAux.inop}}#ff6262{{else if mech.failAux.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.auxiliary.status}}</span></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failAux.malf" {{checked mech.failAux.malf}} style="cursor:pointer;width:15px;height:15px;"/></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failAux.inop" {{checked mech.failAux.inop}} style="cursor:pointer;width:15px;height:15px;"/></td>
         </tr>
         <tr class="mech-failure-row-{{#if mech.failPowerCore.inop}}inoperable{{else if mech.failPowerCore.malf}}malfunction{{/if}}" style="border-bottom:1px solid #1a202c;height:30px;">
           <td class="failure-range" style="text-align:center;color:#fff!important;font-weight:800;">17–18</td>
           <td style="font-weight:500;">Power Core</td>
-          <td align="center"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.powerCore.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failPowerCore.inop}}#ff6262{{else if mech.failPowerCore.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.powerCore.status}}</span></td>
+          <td align="center" style="width:145px;min-width:145px;white-space:nowrap;"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.powerCore.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failPowerCore.inop}}#ff6262{{else if mech.failPowerCore.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.powerCore.status}}</span></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failPowerCore.malf" {{checked mech.failPowerCore.malf}} style="cursor:pointer;width:15px;height:15px;"/></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failPowerCore.inop" {{checked mech.failPowerCore.inop}} style="cursor:pointer;width:15px;height:15px;"/></td>
         </tr>
         <tr class="mech-failure-row-{{#if mech.failCockpit.inop}}inoperable{{else if mech.failCockpit.malf}}malfunction{{/if}}" style="border-bottom:1px solid #1a202c;height:30px;">
           <td class="failure-range" style="text-align:center;color:#fff!important;font-weight:800;">19–20</td>
           <td style="font-weight:500;">Cockpit</td>
-          <td align="center"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.cockpit.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failCockpit.inop}}#ff6262{{else if mech.failCockpit.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.cockpit.status}}</span></td>
+          <td align="center" style="width:145px;min-width:145px;white-space:nowrap;"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.cockpit.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failCockpit.inop}}#ff6262{{else if mech.failCockpit.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.cockpit.status}}</span></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failCockpit.malf" {{checked mech.failCockpit.malf}} style="cursor:pointer;width:15px;height:15px;"/></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failCockpit.inop" {{checked mech.failCockpit.inop}} style="cursor:pointer;width:15px;height:15px;"/></td>
         </tr>
