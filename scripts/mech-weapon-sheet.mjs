@@ -205,7 +205,15 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
           sourceKind: "world-catalogue"
         };
         foundry.utils.setProperty(worldSource, `flags.${MODULE_ID}`, worldFlags);
-        const savedWorldItem = await Item.create(worldSource);
+        const existingUuid = this.item.getFlag(MODULE_ID, "worldCatalogueItemUuid");
+        const existingWorldItem = existingUuid ? await fromUuid(existingUuid).catch(() => null) : null;
+        let savedWorldItem;
+        if (existingWorldItem && !existingWorldItem.parent) {
+          await existingWorldItem.update({ ...worldSource, _id: existingWorldItem.id });
+          savedWorldItem = existingWorldItem;
+        } else {
+          savedWorldItem = await Item.create(worldSource);
+        }
         if (!savedWorldItem) throw new Error("Foundry did not create the world Mech Weapon Item.");
         await this.item.setFlag(MODULE_ID, "worldCatalogueItemUuid", savedWorldItem.uuid);
         ui.notifications.info(`${name} saved to Items${folder ? " folder" : " root"}.`);
