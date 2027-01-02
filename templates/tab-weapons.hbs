@@ -58,8 +58,10 @@
   }
   .mech-weapons-layout .weapon-operator-line select option { background:#171d27 !important; color:#d1d9e6 !important; }
   .mech-weapons-layout .weapon-attack-stat { color:#d1d9e6; }
-  .mech-weapons-layout .weapon-install-state { font-size:.7em; text-transform:uppercase; letter-spacing:.5px; color:#e5b45c; }
-  .mech-weapons-layout .weapon-install-state.not-installed { color:#8190a3; }
+  .mech-weapons-layout .weapon-equipped-control { display:inline-flex; align-items:center; gap:5px; color:#aebbd0; font-size:.76em; font-weight:700; white-space:nowrap; cursor:pointer; }
+  .mech-weapons-layout .weapon-equipped-control input { width:15px; height:15px; margin:0; accent-color:#75b9df; cursor:pointer; }
+  .mech-weapons-layout .weapon-equipped-control:has(input:checked) { color:#e5b45c; }
+  .mech-weapons-layout .weapon-equipped-location { display:block; margin:3px 0 0 38px; color:#8190a3; font-size:.68em; }
   .mech-weapons-layout .item-group-header {
     margin:0; padding:4px 8px; background:#1a202c; color:#fff;
     border-bottom:1px solid #2d3848; font-size:.75em;
@@ -100,16 +102,13 @@
           <div class="weapon-identity">
             <img class="item-image rollable weapon-image-roll" src="{{this.img}}" alt="" role="button" tabindex="0" title="Roll Attack" aria-label="Roll attack with {{this.name}}" style="display:block; box-sizing:border-box; width:30px; height:30px; min-width:30px; object-fit:contain; background:transparent; border:0; border-radius:2px; cursor:pointer;">
             <span class="item-title">{{this.name}}</span>
-            {{#if this.isMechWeapon}}<span class="weapon-install-state {{#unless this.mechWeaponInstalled}}not-installed{{/unless}}">{{#if this.mechWeaponInstalled}}Installed{{else}}Not installed{{/if}}</span>{{/if}}
+            {{#if this.isMechWeapon}}<label class="weapon-equipped-control" title="Equip this weapon on the Mecha. Equipping reserves its required mount slots."><input type="checkbox" class="mech-weapon-equipped" {{#if this.mechWeaponInstalled}}checked{{/if}}><span>Equipped</span></label>{{/if}}
           </div>
           <div class="weapon-roll-buttons">
             <button type="button" class="tag rollable attack-tag" title="Roll Attack">{{this.attackBonusDisplay}}</button>
             <button type="button" class="tag rollable damage-tag" title="Roll Damage">{{this.formattedDamage}}</button>
           </div>
           <div class="item-controls weapon-actions">
-            {{#if this.isMechWeapon}}
-              <a class="item-control mech-weapon-install" title="{{#if this.mechWeaponInstalled}}Uninstall weapon{{else}}Install weapon{{/if}}" style="color:{{#if this.mechWeaponInstalled}}#e5b45c{{else}}#75b9df{{/if}};"><i class="fas {{#if this.mechWeaponInstalled}}fa-unlink{{else}}fa-plug{{/if}}"></i></a>
-            {{/if}}
             <a class="item-control item-edit" title="Edit Item" style="color:#8fa0b8;"><i class="fas fa-edit"></i></a>
             <a class="item-control item-delete" title="Delete Item" style="color:#ff6b6b;"><i class="fas fa-trash"></i></a>
           </div>
@@ -122,6 +121,7 @@
           </select>
           <span class="weapon-attack-stat">Attack uses the higher of BAB or Piloting ranks{{#if this.attackStatisticLabel}}: <strong>{{this.attackStatisticLabel}}</strong>{{/if}}</span>
         </div>
+        {{#if this.isMechWeapon}}{{#if this.mechWeaponInstalled}}<small class="weapon-equipped-location">Mount: {{this.mechWeaponInstallLocation}}</small>{{/if}}{{/if}}
         {{/if}}
       </li>
       {{else}}
