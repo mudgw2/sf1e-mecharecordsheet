@@ -631,7 +631,13 @@ export async function prepareMechData(sheetInstance, options) {
     ["ammunition", "goods", "consumable"].includes(i.type) && !getMechComponent(i)
   );
 
-  data.weapons = allItems.filter(i => ["weapon", "starshipWeapon"].includes(i.type)).map(weapon => {
+  // Called Shot and Scan are Mecha actions, not weapon inventory entries.
+  // Their editable definitions remain in the Details tab's Power Abilities list.
+  const mechaActionNames = new Set(["called shot", "scan"]);
+  data.weapons = allItems.filter(i =>
+    ["weapon", "starshipWeapon"].includes(i.type) &&
+    !mechaActionNames.has(String(i.name ?? "").trim().toLowerCase())
+  ).map(weapon => {
     const wObj = weapon.toObject(false);
     wObj.id = weapon.id;
     wObj.img = weapon.img;
