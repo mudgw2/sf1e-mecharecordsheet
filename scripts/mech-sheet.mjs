@@ -49,7 +49,7 @@ const MECH_OVERRIDE_GROUPS = {
     title: "Mobility & Combat Stats",
     fields: [
       { key: "speeds", label: "Speeds", type: "text", referenceLabel: "Calculated" },
-      { key: "bab", label: "Base Attack Bonus", type: "number", referenceLabel: "Current / Base" },
+      { key: "bab", label: "Base Attack Bonus", type: "number", referenceLabel: "Tier Base" },
       { key: "initiative", label: "Initiative", type: "number", referenceLabel: "Current / Base" },
       { key: "strMod", label: "Strength Modifier", type: "number", referenceLabel: "Calculated" }
     ]
@@ -87,7 +87,7 @@ function openMechOverrideDialog(sheet, groupKey) {
       </div>
     </div>`;
   }).join("");
-  const content = `<form class="mech-override-dialog mech-override-theme"><div class="mech-override-intro">Leave an override blank to use the value shown at left. Calculated values update with tier and installed components; BAB and Initiative use their current/base values until a dedicated formula is available.</div><section class="mech-override-panel"><div class="mech-override-panel-header">${escapeDialogHTML(group.title)} OVERRIDES</div>${rows}</section></form>`;
+  const content = `<form class="mech-override-dialog mech-override-theme"><div class="mech-override-intro">Leave an override blank to use the value shown at left. Calculated values update with tier and installed components; BAB uses the tier-based value from Tech Revolution Table 4-3; Initiative retains its current/base value.</div><section class="mech-override-panel"><div class="mech-override-panel-header">${escapeDialogHTML(group.title)} OVERRIDES</div>${rows}</section></form>`;
   new Dialog({
     title: `${group.title} — Overrides`,
     classes: ["sfrpg", "sheet", "actor", "vehicle", "mech-record-sheet", "mech-override-window"],

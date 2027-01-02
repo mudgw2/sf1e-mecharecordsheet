@@ -132,7 +132,6 @@ export async function prepareMechData(sheetInstance, options) {
   const installedComponentItems = actorItems.filter(item =>
     isInstalledMechComponent(item) && getMechComponent(item)?.category !== "Weapon"
   );
-  const tierAttackBonus = {1:8,2:8,3:8,4:8,5:9,6:9,7:9,8:9,9:9,10:10,11:10,12:10,13:10,14:10,15:11,16:11,17:11,18:11,19:11,20:12};
   const tier = Math.max(1, Math.min(20, Math.floor(Number(data.mech.tier) || 1)));
   const strengthModifier = Number(data.mech.strMod) || 0;
   const upperLimbItems = installedComponentItems.filter(item => String(getMechComponent(item)?.category ?? '').toLowerCase() === 'upper limb');
@@ -250,6 +249,10 @@ export async function prepareMechData(sheetInstance, options) {
     base: sumModifier('modifiers.hitPoints.base'),
     advancement: sumModifier('modifiers.hitPoints.advancement')
   };
+  // Table 4-3 sets base SP to 3 + (2 × tier). Enhanced Shields adds
+  // one additional SP per tier for each installed copy of that upgrade.
+  const shieldPointsPerTier = sumModifier('modifiers.shieldPoints.perTier');
+  const calculatedShieldPoints = (3 + 2 * profileTier) + shieldPointsPerTier * profileTier;
   // Tech Revolution Table 4-3: tier-based chassis statistics. These are
   // separate from the frame/limb bonuses stored in the component catalogue.
   const profileTier = tier;
@@ -261,6 +264,7 @@ export async function prepareMechData(sheetInstance, options) {
     17:[8,34,14,5], 18:[9,35,15,5], 19:[9,36,16,6], 20:[10,38,17,6]
   };
   const [tierHardnessBonus, tierBaseAC, tierBaseSave, tierStrengthModifier] = tierProfile[tier];
+  const tierBaseAttackBonus = {1:8,2:8,3:8,4:8,5:9,6:9,7:9,8:9,9:9,10:10,11:10,12:10,13:10,14:10,15:11,16:11,17:11,18:11,19:11,20:12}[tier];
   const derivedBaseHp = frameNumber('baseHP') + numericStat(lowerItems, 'baseHP') + reinforced.base;
   const derivedHpPerTier = frameNumber('hpAdvancement') + numericStat(lowerItems, 'hpAdvancement') +
     numericStat(upperItems, 'hpAdvancement') + reinforced.advancement;
@@ -516,6 +520,9 @@ export async function prepareMechData(sheetInstance, options) {
     hpPerTier: derivedHpPerTier,
     calculatedHP,
     hardness: calculatedHardness,
+    shieldPoints: calculatedShieldPoints,
+    shieldPointsPerTier,
+    baseAttackBonus: tierBaseAttackBonus,
     eac: calculatedEAC,
     kac: calculatedKAC,
     fort: calculatedFort,
@@ -553,7 +560,7 @@ export async function prepareMechData(sheetInstance, options) {
     strMod: calculatedStrengthModifier,
     // BAB and Initiative do not currently have an independent chassis formula
     // in this module. Their existing values are the automatic/base references.
-    bab: data.mech.bab, initiative: data.mech.initiative
+    bab: tierBaseAttackBonus, initiative: data.mech.initiative
   };
   data.mech.overrides = { ...mechOverrides };
 
@@ -561,6 +568,7 @@ export async function prepareMechData(sheetInstance, options) {
   // available to the reusable override dialog even while an override is active.
   if (frameItem) {
     data.mech.hpMax = calculatedHP;
+    data.mech.spMax = calculatedShieldPoints;
     data.mech.hardness = data.mech.construction.hardness;
     data.mech.eac = overrideValue("eac", calculatedEAC);
     data.mech.kac = overrideValue("kac", calculatedKAC);
@@ -568,7 +576,7 @@ export async function prepareMechData(sheetInstance, options) {
     data.mech.refSave = overrideValue("refSave", calculatedReflex);
     data.mech.speeds = overrideValue("speeds", calculatedSpeed);
     data.mech.strMod = overrideValue("strMod", calculatedStrengthModifier);
-    data.mech.bab = overrideValue("bab", data.mech.bab);
+    data.mech.bab = overrideValue("bab", tierBaseAttackBonus);
     data.mech.initiative = overrideValue("initiative", data.mech.initiative);
   }
 
