@@ -99,6 +99,21 @@ export async function processMechHpChange(actor, previousHp, currentHp) {
     { key: "twoThirds", value: maximum * (2 / 3), label: "2/3 HP Damage" },
     { key: "oneThird", value: maximum * (1 / 3), label: "1/3 HP Damage" }
   ];
+  // Restoring the Mecha to full HP clears active system conditions and rearms both thresholds.
+  if (currentHp >= maximum) {
+    const failureKeys = ["failUpperLimbs", "failLowerLimbs", "failFrame", "failAux", "failPowerCore", "failCockpit"];
+    const updates = {
+      "flags.sfrpg-mech-sheet.mechData.failureThresholds": { twoThirds: false, oneThird: false },
+      "flags.sfrpg-mech-sheet.mechData.failureRollHistory": [],
+      "flags.sfrpg-mech-sheet.mechData.wrecked": false
+    };
+    for (const key of failureKeys) updates[`flags.sfrpg-mech-sheet.mechData.${key}`] = { malf: false, inop: false };
+    await actor.update(updates);
+    if (mechData.wrecked || failureKeys.some(key => mechData[key]?.malf || mechData[key]?.inop) || (mechData.failureRollHistory || []).length) {
+      await logAction(actor, "Mecha fully repaired; active system failures cleared");
+    }
+    return;
+  }
   // Healing above a threshold rearms it for a later downward crossing.
   for (const threshold of thresholds) {
     if (currentHp > threshold.value) tracker[threshold.key] = false;
