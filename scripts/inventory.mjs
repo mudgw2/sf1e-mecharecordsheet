@@ -574,7 +574,7 @@ function escapeHtml(value) {
   })[character]);
 }
 
-async function addMechWeaponReference(sheet, sourceItem, openEditor = true) {
+async function addMechWeaponReference(sheet, sourceItem, openEditor = false) {
   const source = sourceItem.toObject();
   delete source._id;
   const priorReference = source.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
@@ -632,7 +632,7 @@ export async function handleAddMechWeapon(sheet, event) {
   });
   if (!form?.componentId) return false;
   const sourceItem = await pack.getDocument(form.componentId);
-  return sourceItem ? addMechWeaponReference(sheet, sourceItem) : false;
+  return sourceItem ? addMechWeaponReference(sheet, sourceItem, false) : false;
 }
 
 export async function handleAddWeapon(sheet, event) {
