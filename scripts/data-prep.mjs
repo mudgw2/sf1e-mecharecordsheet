@@ -646,10 +646,12 @@ export async function prepareMechData(sheetInstance, options) {
     if (wObj.isMechWeapon) {
       const operators = data.mech.crew?.operators ?? [];
       const selectedOperator = operators.find(entry => entry.uuid === weaponReference.operatorUuid) ?? null;
-      const bab = Number(selectedOperator?.stats?.bab);
-      const piloting = Number(selectedOperator?.stats?.pilotingRanks);
-      const hasBab = selectedOperator?.stats?.bab !== null && selectedOperator?.stats?.bab !== undefined && Number.isFinite(bab);
-      const hasPiloting = selectedOperator?.stats?.pilotingRanks !== null && selectedOperator?.stats?.pilotingRanks !== undefined && Number.isFinite(piloting);
+      const babRaw = selectedOperator?.stats?.bab;
+      const pilotingRaw = selectedOperator?.stats?.pilotingRanks;
+      const bab = Number(babRaw);
+      const piloting = Number(pilotingRaw);
+      const hasBab = babRaw !== null && babRaw !== undefined && babRaw !== "" && Number.isFinite(bab);
+      const hasPiloting = pilotingRaw !== null && pilotingRaw !== undefined && pilotingRaw !== "" && Number.isFinite(piloting);
       const bestStatistic = hasPiloting && (!hasBab || piloting > bab)
         ? { label: `Piloting +${piloting}`, value: piloting }
         : hasBab ? { label: `BAB +${bab}`, value: bab } : null;
@@ -671,7 +673,10 @@ export async function prepareMechData(sheetInstance, options) {
       const failure = failureKey ? (data.mech[failureKey] ?? {}) : {};
       const disabledByFailure = failure.inop === true;
       const failurePenalty = failure.malf === true ? -2 : 0;
-      const previewBonus = bestStatistic && wObj.mechWeaponInstalled && !disabledByFailure
+      // Show the calculated attack value as soon as an operator is assigned,
+      // even before installation. The roll handler separately prevents firing
+      // an uninstalled weapon.
+      const previewBonus = bestStatistic && !disabledByFailure
         ? tierBaseAttackBonus + upperLimbAttackBonuses[attackType] + bestStatistic.value + failurePenalty
         : null;
       wObj.attackBonusDisplay = previewBonus === null ? "—" : `${previewBonus >= 0 ? "+" : ""}${previewBonus}`;
