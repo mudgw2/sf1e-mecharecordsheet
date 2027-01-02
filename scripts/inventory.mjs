@@ -34,6 +34,10 @@ export async function handleDropItem(sheet, event, data) {
     const targetWeapon = targetWeaponId ? sheet.actor.items.get(targetWeaponId) : null;
 
     if (item && targetWeapon && ["weapon", "starshipWeapon"].includes(targetWeapon.type) && ["ammunition", "goods", "consumable"].includes(item.type)) {
+      if (getMechWeaponStats(targetWeapon)) {
+        ui.notifications.warn("Mecha weapon ammunition tracking is not available in this sheet. Capacity and usage controls have been removed rather than displaying misleading values.");
+        return false;
+      }
       let ammoItem = item;
 
       if (sheet.actor.uuid !== item.parent?.uuid) {
@@ -413,11 +417,11 @@ export async function handleItemRoll(sheet, event) {
       (!Number.isFinite(Number(operator.stats?.bab)) || Number(operator.stats.pilotingRanks) > Number(operator.stats.bab))
       ? "piloting" : "bab";
   }
-  await logAction(sheet.actor, `Rolled ${isDamage ? 'Damage' : 'Attack'} for ${item.name}${operator ? ` (operator: ${operator.name}, ${attackStatistic === "piloting" ? "Piloting" : "BAB"})` : ""}`);
   if (mechWeaponStats && !isDamage && item.flags?.["sfrpg-mech-sheet"]?.weaponInstallation?.installed !== true) {
     ui.notifications.warn(`${item.name} must be installed in a Mecha slot before it can be fired.`);
     return;
   }
+  await logAction(sheet.actor, `Rolled ${isDamage ? 'Damage' : 'Attack'} for ${item.name}${operator ? ` (operator: ${operator.name}, ${attackStatistic === "piloting" ? "Piloting" : "BAB"})` : ""}`);
   const restore = mechWeaponStats ? prepareMechWeaponRoll(item, sheet.actor, isDamage, operator, attackStatistic, sheet._lastMechData?.strMod) : null;
   if (mechWeaponStats && !restore) {
     if (!isDamage) ui.notifications.warn("The selected operator's attack statistic could not be applied.");
