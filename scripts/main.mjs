@@ -5,6 +5,7 @@ import { registerMechWeaponDataModel } from "./mech-weapon-model.mjs";
 import { MechWeaponItemSheet } from "./mech-weapon-sheet.mjs";
 import { createMechComponentItemSheetClass } from "./mech-component-sheet.mjs";
 import { registerActorComponentSync } from "./actor-component-sync.mjs";
+import { MECH_SHEET_THEMES } from "./mech-themes.mjs";
 
 const mechHpBeforeUpdate = new Map();
 
@@ -26,7 +27,8 @@ Hooks.once("init", async () => {
     {
       types: ["sfrpg-mech-sheet.mechComponent"],
       makeDefault: true,
-      label: "Mech Component"
+      label: "Mech Component",
+      themes: MECH_SHEET_THEMES
     }
   );
   foundry.documents.collections.Items.registerSheet(
@@ -35,7 +37,8 @@ Hooks.once("init", async () => {
     {
       types: ["sfrpg-mech-sheet.mechWeapon"],
       makeDefault: true,
-      label: "Mech Weapon"
+      label: "Mech Weapon",
+      themes: MECH_SHEET_THEMES
     }
   );
   Hooks.on("preUpdateActor", (actor, changes) => {
@@ -76,13 +79,17 @@ Hooks.once("init", async () => {
 
   await loadTemplates(templatePaths);
   const MechVehicleRecordSheet = createMechSheetClass();
-  const registerSheet = foundry.documents?.ActorSheetRegistration?.register ?? Actors.registerSheet;
-
-  registerSheet.call(Actors, "sfrpg", MechVehicleRecordSheet, {
-    types: ["vehicle"],
-    label: "Mech Record Sheet (Tech Revolution)",
-    makeDefault: false
-  });
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(
+    foundry.documents.Actor,
+    "sfrpg-mech-sheet",
+    MechVehicleRecordSheet,
+    {
+      types: ["vehicle"],
+      label: "Mech Record Sheet (Tech Revolution)",
+      makeDefault: false,
+      themes: MECH_SHEET_THEMES
+    }
+  );
 
   Hooks.once("ready", () => {
     const ItemSheetClass = game.sfrpg?.applications?.ItemSheetSFRPG;
