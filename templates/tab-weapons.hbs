@@ -1,5 +1,12 @@
 <style>
   .mech-weapons-layout { min-height:0; }
+  /* Keep this tab's controls visually clean and consistent. */
+  .mech-weapons-layout button,
+  .mech-weapons-layout .weapon-actions a {
+    border:0 !important;
+    outline:0;
+    box-shadow:none !important;
+  }
   .mech-weapons-layout > .panel { min-height:0; }
   .mech-weapons-layout .weapon-column-header,
   .mech-weapons-layout .weapon-main-line {
@@ -116,7 +123,7 @@
       <span>WEAPONS &amp; ORDNANCE SYSTEMS</span>
       <div class="flexrow mech-inventory-add-controls" style="gap:6px; flex:0 0 auto;">
         <button type="button" class="add-mech-weapon-btn" title="Add a Mech weapon from the Mech Components compendium or drag one from a compendium"><i class="fas fa-crosshairs"></i> Add Mech Weapon</button>
-        <button type="button" class="add-native-weapon-btn" title="Create a native Starfinder weapon"><i class="fas fa-plus"></i> Add Weapon</button>
+        <button type="button" class="add-native-weapon-btn" title="Create a new Mech weapon"><i class="fas fa-plus"></i> New Mech Weapon</button>
       </div>
     </div>
 
