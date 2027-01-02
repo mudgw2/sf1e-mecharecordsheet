@@ -4,7 +4,7 @@
   .mech-weapons-layout .weapon-column-header,
   .mech-weapons-layout .weapon-main-line {
     display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(190px,auto) auto;
+    grid-template-columns:minmax(0,1fr) 104px auto;
     align-items:center;
     column-gap:12px;
   }
@@ -20,11 +20,14 @@
     min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     color:#d1d9e6; font-weight:700; font-size:.9em;
   }
-  .mech-weapons-layout .weapon-roll-buttons { display:flex; align-items:center; justify-content:flex-start; gap:6px; min-width:0; }
+  .mech-weapons-layout .weapon-roll-buttons {
+    display:flex; flex-direction:column; align-items:stretch; justify-content:center;
+    gap:4px; width:104px; min-width:104px;
+  }
   .mech-weapons-layout .weapon-roll-buttons .tag {
     display:inline-flex; align-items:center; justify-content:center;
-    box-sizing:border-box; flex:0 0 auto; width:auto; min-width:54px;
-    min-height:25px; height:25px; line-height:1; padding:0 10px;
+    box-sizing:border-box; display:flex; flex:0 0 24px; width:100%; min-width:0;
+    min-height:24px; height:24px; line-height:1; padding:0 5px;
     font-size:.78em; font-weight:700; color:#fff !important;
     border:0 !important; border-radius:3px; box-shadow:none !important;
     white-space:nowrap; cursor:pointer;
@@ -66,7 +69,7 @@
     .mech-weapons-layout .weapon-column-header,
     .mech-weapons-layout .weapon-main-line { grid-template-columns:minmax(0,1fr) auto; column-gap:7px; }
     .mech-weapons-layout .weapon-column-header > :nth-child(2) { display:none; }
-    .mech-weapons-layout .weapon-main-line .weapon-roll-buttons { grid-column:1; grid-row:2; margin:4px 0 0 38px; }
+    .mech-weapons-layout .weapon-main-line .weapon-roll-buttons { grid-column:1; grid-row:2; margin:4px 0 0 38px; width:104px; }
     .mech-weapons-layout .weapon-main-line .weapon-actions { grid-column:2; grid-row:1 / span 2; }
     .mech-weapons-layout .weapon-operator-line { margin-left:0; }
     .mech-weapons-layout .weapon-operator-line select { min-width:125px; max-width:100%; }
