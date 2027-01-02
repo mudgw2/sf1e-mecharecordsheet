@@ -1,0 +1,8 @@
+{
+  "TYPES": {
+    "Item": {
+      "sfrpg-mech-sheet.mechWeapon": "Mech Weapon",
+      "sfrpg-mech-sheet.mechComponent": "Mech Component"
+    }
+  }
+}
