@@ -646,8 +646,13 @@ export async function prepareMechData(sheetInstance, options) {
     if (wObj.isMechWeapon) {
       const operators = data.mech.crew?.operators ?? [];
       const selectedOperator = operators.find(entry => entry.uuid === weaponReference.operatorUuid) ?? null;
-      const attackStatistic = weaponReference.attackStatistic === "piloting" ? "piloting" : "bab";
-      const selectedStatistic = attackStatistic === "piloting" ? selectedOperator?.stats?.pilotingRanks : selectedOperator?.stats?.bab;
+      const bab = Number(selectedOperator?.stats?.bab);
+      const piloting = Number(selectedOperator?.stats?.pilotingRanks);
+      const hasBab = selectedOperator?.stats?.bab !== null && selectedOperator?.stats?.bab !== undefined && Number.isFinite(bab);
+      const hasPiloting = selectedOperator?.stats?.pilotingRanks !== null && selectedOperator?.stats?.pilotingRanks !== undefined && Number.isFinite(piloting);
+      const bestStatistic = hasPiloting && (!hasBab || piloting > bab)
+        ? { label: `Piloting +${piloting}`, value: piloting }
+        : hasBab ? { label: `BAB +${bab}`, value: bab } : null;
       wObj.operatorOptions = [
         { value: "", label: "Unassigned", selected: !weaponReference.operatorUuid },
         ...operators.map(entry => ({
@@ -656,16 +661,12 @@ export async function prepareMechData(sheetInstance, options) {
           selected: entry.uuid === weaponReference.operatorUuid
         }))
       ];
-      wObj.attackStatistic = attackStatistic;
-      wObj.attackStatisticOptions = [
-        { value: "bab", label: "BAB", selected: attackStatistic === "bab" },
-        { value: "piloting", label: "Piloting", selected: attackStatistic === "piloting" }
-      ];
+      wObj.attackStatisticLabel = bestStatistic?.label ?? "No BAB or Piloting ranks";
       const weaponKind = String(mechWeaponStats.weaponType ?? mechWeaponStats.type ?? "ranged").toLowerCase();
       const attackType = weaponKind.includes("melee") ? "melee" : "ranged";
-      const previewBonus = selectedStatistic === null || selectedStatistic === undefined || !Number.isFinite(Number(selectedStatistic))
-        ? null
-        : tierBaseAttackBonus + upperLimbAttackBonuses[attackType] + Number(selectedStatistic);
+      const previewBonus = bestStatistic
+        ? tierBaseAttackBonus + upperLimbAttackBonuses[attackType] + bestStatistic.value
+        : null;
       wObj.attackBonusDisplay = previewBonus === null ? "-" : `${previewBonus >= 0 ? "+" : ""}${previewBonus}`;
     } else {
       wObj.attackBonusDisplay = weapon.system?.attackBonus ?? "—";
