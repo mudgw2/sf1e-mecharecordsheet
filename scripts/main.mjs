@@ -86,7 +86,7 @@ Hooks.once("init", async () => {
     {
       types: ["vehicle"],
       label: "Mech Record Sheet (Tech Revolution)",
-      makeDefault: false,
+      makeDefault: true,
       themes: MECH_SHEET_THEMES
     }
   );
