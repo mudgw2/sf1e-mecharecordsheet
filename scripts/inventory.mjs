@@ -678,15 +678,74 @@ export async function handleAddWeapon(sheet, event) {
   event?.stopPropagation?.();
   if (!sheet.actor.isOwner) return false;
   try {
-    // Allow a user-created Starfinder weapon to become a custom Mech weapon.
-    // The copy is tagged as category Weapon, then opened in the dedicated
-    // Mech editor where its level, damage profile, slots and MP cost are set.
-    const sourceItem = await Item.implementation.createDialog({}, {}, { types: ["weapon"] });
-    if (!sourceItem) return false;
-    return await addMechWeaponReference(sheet, sourceItem, true);
+    // Create the actor-owned Mech weapon directly. Do not launch Foundry's
+    // native weapon creation dialog/sheet; the dedicated Mech Weapon sheet is
+    // the only editor shown for this workflow.
+    const id = foundry.utils.randomID();
+    const source = {
+      _id: id,
+      name: "New Mech Weapon",
+      type: "weapon",
+      system: {},
+      flags: {
+        "sfrpg-mech-sheet": {
+          mechComponent: {
+            category: "Weapon",
+            componentId: `custom-mech-weapon-${id}`,
+            componentType: "mech-weapon",
+            schemaVersion: 2,
+            stats: {
+              weaponLevel: 1,
+              level: 1,
+              weaponType: "ranged",
+              type: "ranged",
+              damageCategory: "medium",
+              damage: "medium",
+              damageType: "A",
+              slotCount: 1,
+              slotsRequired: 1,
+              slotTypes: ["upper limb"],
+              slotType: "upper limb",
+              mpCostMultiplier: 2,
+              mpCostPerTier: 2
+            }
+          },
+          weaponReference: {
+            sourceKind: "custom",
+            weaponLevel: 1,
+            editedStats: {
+              weaponLevel: 1,
+              level: 1,
+              weaponType: "ranged",
+              type: "ranged",
+              damageCategory: "medium",
+              damage: "medium",
+              damageType: "A",
+              slotCount: 1,
+              slotsRequired: 1,
+              slotTypes: ["upper limb"],
+              slotType: "upper limb",
+              mpCostMultiplier: 2,
+              mpCostPerTier: 2
+            },
+            addedAt: new Date().toISOString()
+          }
+        }
+      }
+    };
+    const created = await sheet.actor.createEmbeddedDocuments("Item", [source]);
+    const added = created?.[0];
+    if (!added) {
+      ui.notifications.error("Could not create the new Mech weapon.");
+      return false;
+    }
+    await logAction(sheet.actor, `Created new Mech weapon: ${added.name}`);
+    openMechWeaponSheet(added);
+    await sheet.render(false);
+    return true;
   } catch (error) {
-    console.error("SFRPG Mech Sheet | Could not create and add Mech weapon.", error);
-    ui.notifications.error("Could not create the Mecha weapon. See the console for details.");
+    console.error("SFRPG Mech Sheet | Could not create new Mech weapon.", error);
+    ui.notifications.error("Could not create the Mech weapon. See the console for details.");
     return false;
   }
 }
