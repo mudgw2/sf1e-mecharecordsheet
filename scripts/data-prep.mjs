@@ -137,6 +137,16 @@ export async function prepareMechData(sheetInstance, options) {
   if (nativeHp && Number(nativeHp.max) > 0) data.mech.hpMax = Number(nativeHp.max);
   if (nativeHp && nativeHp.value !== undefined && nativeHp.value !== null) data.mech.hpCurrent = Number(nativeHp.value) || 0;
 
+  // Mecha system-failure thresholds are based on maximum HP, not the
+  // generic Starfinder vehicle HP threshold field.
+  const maximumHp = Number(data.mech.hpMax) || 0;
+  data.mech.hpThresholds = maximumHp > 0
+    ? {
+        twoThirds: Math.floor(maximumHp * 2 / 3),
+        oneThird: Math.floor(maximumHp / 3)
+      }
+    : { twoThirds: 0, oneThird: 0 };
+
   // These statistics are native vehicle fields. Read them from the same source
   // that the sheet writes to, rather than leaving stale module-flag values visible.
   const nativeStats = {
