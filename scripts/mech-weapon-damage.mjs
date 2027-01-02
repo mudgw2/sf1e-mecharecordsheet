@@ -29,6 +29,14 @@ export function getMechWeaponDamage(weaponStats = {}, weaponReference = {}, mech
   const tier = clampLevel(mechTier);
   const level = [weaponReference.weaponLevel, weaponStats.weaponLevel, weaponStats.level]
     .map(Number).find(value => Number.isInteger(value) && value >= 1 && value <= 20) ?? tier;
+  if (level > tier + 1) {
+    return {
+      level, tier, category: String(weaponStats.damageCategory ?? weaponStats.damage ?? "medium").trim().toLowerCase(),
+      melee: String(weaponStats.weaponType ?? weaponStats.type ?? "ranged").toLowerCase().includes("melee"),
+      baseDice: null, bonus: 0, formula: null,
+      invalidReason: `Weapon level ${level} exceeds the maximum permitted level of ${tier + 1} for a tier ${tier} Mecha.`
+    };
+  }
   const categoryValue = String(weaponStats.damageCategory ?? weaponStats.damage ?? "medium").trim().toLowerCase();
   const category = ["low", "medium", "high", "extreme"].includes(categoryValue) ? categoryValue : "medium";
   const weaponType = String(weaponStats.weaponType ?? weaponStats.type ?? "ranged").toLowerCase();
