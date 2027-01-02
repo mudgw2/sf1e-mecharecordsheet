@@ -8,20 +8,24 @@
     <div class="mech-failure-summary" style="padding:5px 8px;color:#d1d9e6;font-size:.82em;background:#171e29;border-left:3px solid {{#if mech.destroyed}}#ff4545{{else if mech.wrecked}}#ff4545{{else if mech.failureTabStatus}}#e2c21f{{else}}#62d98b{{/if}};">
       {{mech.failureSummary}}
     </div>
+    {{#if mech.failureRollHistory.length}}
+    <div class="mech-active-hp-failures" style="padding:4px 8px 5px;color:#fff;font-size:10px;line-height:1.35;background:#171e29;">
+      {{#each mech.failureRollHistory as |entry|}}
+      <div>{{entry.label}} — d20 {{entry.roll}}: {{entry.system}} {{entry.severity}}</div>
+      {{/each}}
+    </div>
+    {{/if}}
     <section class="mech-pending-failures" style="padding:7px 8px 5px;background:#171e29;border-left:3px solid #e2c21f;margin-top:5px;">
       <div style="font-size:.8em;font-weight:800;color:#e2c21f;margin-bottom:5px;">PENDING HP DAMAGE FAILURES</div>
       {{#if mech.pendingSystemFailures.length}}
         {{#each mech.pendingSystemFailures as |pending|}}
         <div class="mech-pending-failure-row" style="display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:3px 0;border-top:1px solid #2d3848;">
           {{#unless pending.roll}}
-          <button type="button" class="resolve-pending-failure-btn mech-failure-roll-btn" data-pending-failure-id="{{pending.id}}" title="Roll d20 for {{pending.label}}" style="flex:0 0 34px;width:34px;height:24px;min-height:24px;padding:2px 3px;">
+          <button type="button" class="resolve-pending-failure-btn mech-failure-roll-btn" data-pending-failure-id="{{pending.id}}" title="Roll d20 for {{pending.label}}" style="flex:0 0 48px;width:48px;min-width:48px;height:25px;min-height:25px;padding:2px 5px;white-space:nowrap;">
             <i class="fas fa-dice-d20" aria-hidden="true" style="font-size:11px;"></i><span style="font-size:10px;">d20</span>
           </button>
           {{/unless}}
           <span style="font-size:.82em;color:#e6edf7;white-space:nowrap;">{{pending.label}}</span>
-          {{#if pending.roll}}
-          <span style="font-size:10px;color:#fff;line-height:1.2;">d20 {{pending.roll}} — {{pending.system}}: {{pending.severity}}</span>
-          {{/if}}
         </div>
         {{/each}}
       {{else}}
