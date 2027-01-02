@@ -165,7 +165,53 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
     if (saveButton) saveButton.disabled = true;
     try {
       await this.item.update(update);
-      ui.notifications.info(`${name} saved.`);
+
+      // A weapon drafted from a Mecha is actor-owned. Saving it should also
+      // publish a reusable catalogue Item in the world Items directory.
+      // Existing world catalogue entries are updated in place instead.
+      if (this.item.parent) {
+        const folders = [...game.folders]
+          .filter(folder => folder.type === "Item")
+          .sort((a, b) => a.name.localeCompare(b.name));
+        const folderOptions = ['<option value="">Items root</option>', ...folders.map(folder =>
+          `<option value="${foundry.utils.escapeHTML(folder.id)}">${foundry.utils.escapeHTML(folder.name)}</option>`
+        )].join("");
+        const DialogV2 = foundry.applications?.api?.DialogV2;
+        let folder = "";
+        if (DialogV2?.input) {
+          const choice = await DialogV2.input({
+            window: { title: "Save Mech Weapon to Items" },
+            content: `<form><div class="form-group"><label>Destination folder</label><select name="folder" style="width:100%">${folderOptions}</select><p class="hint">Choose Items root to save without a folder.</p></div></form>`,
+            ok: { label: "Save to Items" },
+            rejectClose: false
+          });
+          if (choice === null || choice === false) {
+            ui.notifications.info("Weapon changes saved on the Mecha; world catalogue save cancelled.");
+            return;
+          }
+          folder = choice?.folder ?? "";
+        }
+        const worldSource = this.item.toObject();
+        delete worldSource._id;
+        worldSource.type = "sfrpg-mech-sheet.mechWeapon";
+        worldSource.folder = folder || null;
+        const worldFlags = foundry.utils.deepClone(worldSource.flags?.[MODULE_ID] ?? {});
+        worldFlags.mechComponent = foundry.utils.deepClone(nextComponent);
+        worldFlags.weaponReference = {
+          ...(worldFlags.weaponReference ?? {}),
+          weaponLevel: level,
+          editedStats: foundry.utils.deepClone(nextStats),
+          modifiersText: value("modifiers"),
+          sourceKind: "world-catalogue"
+        };
+        foundry.utils.setProperty(worldSource, `flags.${MODULE_ID}`, worldFlags);
+        const savedWorldItem = await Item.create(worldSource);
+        if (!savedWorldItem) throw new Error("Foundry did not create the world Mech Weapon Item.");
+        await this.item.setFlag(MODULE_ID, "worldCatalogueItemUuid", savedWorldItem.uuid);
+        ui.notifications.info(`${name} saved to Items${folder ? " folder" : " root"}.`);
+      } else {
+        ui.notifications.info(`${name} saved.`);
+      }
     } catch (error) {
       console.error(`${MODULE_ID} | Weapon save failed`, error);
       ui.notifications.error("Weapon changes could not be saved. See the console for details.");
