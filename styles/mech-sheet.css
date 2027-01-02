@@ -1915,7 +1915,7 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
 /* Foundry V14 header controls use Font Awesome glyphs on ::before, not child <i> tags.
    Restore the icon font explicitly; the sheet's typography was overriding it. */
 .application .window-header .header-control::before {
-  font-family: "Font Awesome 6 Pro" !important;
+  font-family: "Font Awesome 7 Pro" !important;
   font-style: normal !important;
   font-weight: 900 !important;
   line-height: 1 !important;
