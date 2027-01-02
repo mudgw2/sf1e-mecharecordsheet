@@ -48,15 +48,19 @@
           {{/each}}
         </div>
       </section>
-      <div class="form-group stacked">
-        <label>Structured Mechanical Modifiers (JSON)</label>
-        <small>Supported paths include hitPoints, defenses, savingThrows, abilityScores, and movement. These values feed Mech construction calculations.</small>
-        <textarea name="mechComponentModifiersJson" rows="10" spellcheck="false">{{mechComponent.modifiersJson}}</textarea>
-      </div>
-      <div class="form-group stacked">
-        <label>Additional Structured Rules / Abilities (JSON)</label>
-        <textarea name="mechComponentDetailsJson" rows="12" spellcheck="false">{{mechComponent.detailsJson}}</textarea>
-      </div>
+      <section class="mech-component-effects">
+        <h2>Mechanical Effects</h2>
+        <p class="notes">Enter numeric bonuses this component provides. Leave a field blank when it does not provide that bonus.</p>
+        <div class="mech-component-stat-grid">
+          {{#each mechComponent.modifierFields}}
+          <div class="form-group">
+            <label>{{label}}</label>
+            <input type="number" step="any" name="mechComponentModifier.{{path}}" value="{{value}}">
+            <small>{{help}}</small>
+          </div>
+          {{/each}}
+        </div>
+      </section>
     </div>
   </section>
 </form>
