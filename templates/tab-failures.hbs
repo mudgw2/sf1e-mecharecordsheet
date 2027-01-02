@@ -19,12 +19,14 @@
     <section class="mech-pending-failures" style="padding:5px 8px;background:#171e29;border-left:3px solid #e2c21f;margin-top:5px;">
       <div style="font-size:.78em;font-weight:800;color:#e2c21f;margin-bottom:4px;">PENDING HP DAMAGE</div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
-        {{#each mech.pendingSystemFailures as |pending|}}
-        <div class="mech-pending-failure-row" style="display:flex;align-items:center;gap:5px;min-width:0;padding:2px 0;">
-          <button type="button" class="resolve-pending-failure-btn mech-failure-roll-btn" data-pending-failure-id="{{pending.id}}" title="Roll d20 for {{pending.label}}" style="flex:0 0 48px;width:48px;min-width:48px;height:25px;min-height:25px;padding:2px 5px;white-space:nowrap;">
+        {{#each mech.pendingFailureColumns as |column|}}
+        <div class="mech-pending-failure-column" style="display:flex;align-items:center;gap:5px;min-width:0;padding:2px 5px;border-right:1px solid #2d3848;">
+          {{#if column.pending}}
+          <button type="button" class="resolve-pending-failure-btn mech-failure-roll-btn" data-pending-failure-id="{{column.pending.id}}" title="Roll d20 for {{column.label}}" style="flex:0 0 48px;width:48px;min-width:48px;height:25px;min-height:25px;padding:2px 5px;white-space:nowrap;">
             <i class="fas fa-dice-d20" aria-hidden="true" style="font-size:11px;"></i><span style="font-size:10px;">d20</span>
           </button>
-          <span style="font-size:.78em;color:#e6edf7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{pending.label}}</span>
+          {{/if}}
+          <span style="font-size:.78em;color:{{#if column.pending}}#e6edf7{{else}}#68778c{{/if}};white-space:nowrap;">{{column.label}}</span>
         </div>
         {{/each}}
       </div>
