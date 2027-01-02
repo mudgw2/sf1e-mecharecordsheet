@@ -68,6 +68,7 @@ function getCandidates(actors, canonicalById, packCollection) {
         continue;
       }
       const canonicalDefinition = canonical.flags?.[MODULE_ID]?.mechComponent;
+      const canonicalSystemDefinition = canonical.system?.mechComponent;
       if (!canonicalDefinition || canonicalDefinition.componentType !== "mech-component" ||
           canonicalDefinition.componentId !== definition.componentId) {
         skipped.push({ actor: actor.name, actorId: actor.id, item: item.name, itemId: item.id, reason: "Component identity does not match its recorded source" });
@@ -78,14 +79,25 @@ function getCandidates(actors, canonicalById, packCollection) {
         continue;
       }
       const nextDefinition = mergeDefinition(canonicalDefinition, definition);
-      if (stableStringify(nextDefinition) === stableStringify(definition)) continue;
+      const currentSystemDefinition = item.system?.mechComponent ?? {};
+      const nextSystemDefinition = mergeDefinition(
+        canonicalSystemDefinition ?? canonicalDefinition,
+        currentSystemDefinition
+      );
+      // Keep the two stores synchronized even when only one is stale. The
+      // system definition is authoritative; flags remain a compatibility mirror.
+      const systemMatches = stableStringify(nextSystemDefinition) === stableStringify(currentSystemDefinition);
+      const flagsMatch = stableStringify(nextDefinition) === stableStringify(definition);
+      if (systemMatches && flagsMatch) continue;
       candidates.push({
         actor,
         item,
         oldVersion: Number(definition.catalogVersion) || 0,
         oldDefinition: clone(definition),
+        oldSystemDefinition: clone(currentSystemDefinition),
         oldInstallation: clone(installation),
-        newDefinition: nextDefinition
+        newDefinition: nextDefinition,
+        newSystemDefinition: nextSystemDefinition
       });
     }
   }
@@ -163,6 +175,7 @@ function buildGroups(candidates) {
 
 async function restoreFlags(entry, snapshot) {
   await entry.item.update({
+    "system.mechComponent": clone(snapshot.system?.mechComponent ?? {}),
     flags: foundry.data.operators.ForcedReplacement.create(clone(snapshot.flags ?? {}))
   });
 }
@@ -222,8 +235,10 @@ export function registerActorComponentSync() {
           }
           const currentInstallation = clone(current.flags?.[MODULE_ID]?.installation ?? {});
           const currentDefinition = current.flags?.[MODULE_ID]?.mechComponent;
+          const currentSystemDefinition = current.system?.mechComponent ?? {};
           if (!currentDefinition ||
               stableStringify(currentDefinition) !== stableStringify(entry.oldDefinition) ||
+              stableStringify(currentSystemDefinition) !== stableStringify(entry.oldSystemDefinition) ||
               stableStringify(currentInstallation) !== stableStringify(entry.oldInstallation)) {
             throw new Error(`Actor Item ${current.name} changed after the dry run. Run a new dry run.`);
           }
@@ -241,9 +256,14 @@ export function registerActorComponentSync() {
           namespace.installation = currentInstallation;
           flags[MODULE_ID] = namespace;
           await current.update({
+            "system.mechComponent": clone(entry.newSystemDefinition),
             flags: foundry.data.operators.ForcedReplacement.create(flags)
           });
-          updated.push({ actor: group.actor, item: current, snapshot: originalSnapshot, expectedDefinition: entry.newDefinition });
+          updated.push({
+            actor: group.actor, item: current, snapshot: originalSnapshot,
+            expectedDefinition: entry.newDefinition,
+            expectedSystemDefinition: entry.newSystemDefinition
+          });
         }
       }
 
@@ -254,7 +274,7 @@ export function registerActorComponentSync() {
         const originalNamespace = entry.snapshot.flags?.[MODULE_ID] ?? {};
         if (!item || item.id !== entry.snapshot.id || item.type !== entry.snapshot.type ||
             item.name !== entry.snapshot.name ||
-            stableStringify(item.system) !== stableStringify(entry.snapshot.system) ||
+            stableStringify(item.system?.mechComponent ?? {}) !== stableStringify(entry.expectedSystemDefinition) ||
             stableStringify(namespace.installation ?? {}) !== stableStringify(originalNamespace.installation ?? {}) ||
             stableStringify(namespace.mechComponent) !== stableStringify(entry.expectedDefinition)) {
           verificationErrors.push(`${entry.actor.name} / ${entry.snapshot.name} (${entry.snapshot.id})`);
