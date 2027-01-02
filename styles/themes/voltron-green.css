@@ -6,4 +6,14 @@
   --mech-accent-secondary: #9bd9ae;
   --mech-accent-glow: rgba(33,131,74,.6);
   --mech-accent-glow-soft: rgba(33,131,74,.4);
+  --mech-page: #0e1913;
+  --mech-panel: #1d3025;
+  --mech-raised: #15271c;
+  --mech-row: #203b2b;
+  --mech-input: #09140d;
+  --mech-border: #3b694b;
+  --mech-text: #dcefe2;
+  --mech-muted: #a1c2aa;
+  --mech-nav: #183322;
+  --mech-deep: #071009;
 }
