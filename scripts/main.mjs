@@ -10,8 +10,8 @@ Hooks.once("init", async () => {
   registerMechComponentDataModel();
   Hooks.once("ready", registerActorComponentSync);
 
-  // Dedicated Mecha Component sheet; retain the native Goods-derived base model
-  // for compatibility while storing all Mecha-specific statistics in its own schema.
+  // Dedicated Mech Component sheet; retain the native Goods-derived base model
+  // for compatibility while storing all Mech-specific statistics in its own schema.
   const NativeItemSheet = game.sfrpg?.applications?.ItemSheetSFRPG;
   if (!NativeItemSheet) {
     throw new Error("SFRPG Mech Sheet | Native Starfinder Item sheet is unavailable.");
@@ -23,7 +23,7 @@ Hooks.once("init", async () => {
     {
       types: ["sfrpg-mech-sheet.mechComponent"],
       makeDefault: true,
-      label: "Mecha Component"
+      label: "Mech Component"
     }
   );
   Hooks.on("preUpdateActor", (actor, changes) => {
@@ -35,7 +35,6 @@ Hooks.once("init", async () => {
   });
   Hooks.on("updateActor", async (actor, changes, options, userId) => {
     if (actor.type !== "vehicle" || !actor.getFlag("sfrpg-mech-sheet", "mechData")) return;
-    // Only the client that initiated the HP update processes its threshold crossing.
     if (userId && userId !== game.user.id) return;
     const changed = foundry.utils.getProperty(changes, "system.attributes.hp.value") !== undefined
       || changes?.system?.attributes?.hp?.value !== undefined;
@@ -64,22 +63,15 @@ Hooks.once("init", async () => {
   ];
 
   await loadTemplates(templatePaths);
-
-  // Invoke the factory function to build the sheet class
   const MechVehicleRecordSheet = createMechSheetClass();
-
-  // Register sheet on Actors
   const registerSheet = foundry.documents?.ActorSheetRegistration?.register ?? Actors.registerSheet;
-  
+
   registerSheet.call(Actors, "sfrpg", MechVehicleRecordSheet, {
     types: ["vehicle"],
-    label: "Mecha Record Sheet (Tech Revolution)",
+    label: "Mech Record Sheet (Tech Revolution)",
     makeDefault: false
   });
 
-  // Starfinder's native Item modifier editor writes directly to its Item document.
-  // World compendium source records are locked by design, so guide users to install
-  // the component on a Mecha and edit the actor-owned copy instead.
   Hooks.once("ready", () => {
     const ItemSheetClass = game.sfrpg?.applications?.ItemSheetSFRPG;
     const prototype = ItemSheetClass?.prototype;
@@ -98,7 +90,7 @@ Hooks.once("init", async () => {
         if (this.item?.pack) {
           event?.preventDefault?.();
           event?.stopPropagation?.();
-          ui.notifications.warn("Mech component compendium entries are protected. Drag the component onto a Mecha first, then edit the installed actor-owned copy.");
+          ui.notifications.warn("Mech component compendium entries are protected. Drag the component onto a Mech first, then edit the installed actor-owned copy.");
           return false;
         }
         return original.call(this, event, ...args);
