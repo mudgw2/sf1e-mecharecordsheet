@@ -104,6 +104,7 @@ export async function processMechHpChange(actor, previousHp, currentHp) {
     const failureKeys = ["failUpperLimbs", "failLowerLimbs", "failFrame", "failAux", "failPowerCore", "failCockpit"];
     const updates = {
       "flags.sfrpg-mech-sheet.mechData.failureThresholds": { twoThirds: false, oneThird: false },
+      "flags.sfrpg-mech-sheet.mechData.pendingSystemFailures": [],
       "flags.sfrpg-mech-sheet.mechData.failureRollHistory": [],
       "flags.sfrpg-mech-sheet.mechData.wrecked": false
     };
