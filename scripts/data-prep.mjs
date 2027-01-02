@@ -98,6 +98,7 @@ export async function prepareMechData(sheetInstance, options) {
     const results = data.mech.failureRollHistory.filter(entry => entry.label === label);
     return { threshold, label, pending, results };
   });
+  data.mech.showHpFailureColumns = data.mech.pendingSystemFailures.length > 0 || data.mech.failureRollHistory.length > 0;
   data.mech.hpFailureNotices = {
     twoThirds: Boolean(data.mech.failureThresholds.twoThirds),
     oneThird: Boolean(data.mech.failureThresholds.oneThird)
