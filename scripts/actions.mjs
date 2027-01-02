@@ -1,10 +1,10 @@
-export async function logAction(actor, actionText) {
+export async function logAction(actor, actionText, category = "general") {
   if (!actionText || !actor?.isOwner) return;
   const storedFlags = actor.getFlag("sfrpg-mech-sheet", "mechData") || {};
   const logEntries = Array.isArray(storedFlags.actionLog) ? [...storedFlags.actionLog] : [];
-  const timestamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const timestamp = new Date().toLocaleString([], { dateStyle: "short", timeStyle: "medium" });
 
-  logEntries.unshift({ timestamp, user: game.user.name, text: String(actionText) });
+  logEntries.unshift({ timestamp, user: game.user.name, text: String(actionText), category });
   if (logEntries.length > 50) logEntries.length = 50;
   await actor.setFlag("sfrpg-mech-sheet", "mechData.actionLog", logEntries);
 }
@@ -83,7 +83,11 @@ export async function applySystemFailure(actor, { reason = "Manual system failur
     ? { malf: true, inop: true }
     : { malf: true, inop: false };
   await actor.setFlag("sfrpg-mech-sheet", `mechData.${target.key}`, next);
-  await logAction(actor, `${reason}: ${target.system} becomes ${severity} (d20 ${total})`);
+  const isHpFailure = /HP Damage/i.test(reason);
+  const logCategory = isHpFailure
+    ? (severity === "inoperable" ? "hp-inoperable" : "hp-malfunction")
+    : (severity === "inoperable" ? "failure-inoperable" : "failure-malfunction");
+  await logAction(actor, `${reason}: ${target.system} becomes ${severity.toUpperCase()} (d20 ${total})`, logCategory);
   const safeName = foundry.utils.escapeHTML(actor.name);
   const content = `<div class="sfrpg chat-card"><header class="card-header" style="background:#10141d;padding:6px;border-bottom:1px solid #00c4cc;"><h3 style="color:#ff6b6b;margin:0;">SYSTEM FAILURE — ${foundry.utils.escapeHTML(target.system)}</h3></header><div class="card-content" style="padding:8px;"><div><strong>Mech:</strong> ${safeName}</div><div><strong>Cause:</strong> ${foundry.utils.escapeHTML(reason)}</div><div><strong>Roll:</strong> ${total}</div><div><strong>Result:</strong> ${severity.toUpperCase()}</div></div></div>`;
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `System Failure: ${target.system} — ${severity}`, content });
@@ -110,8 +114,9 @@ export async function processMechHpChange(actor, previousHp, currentHp) {
     };
     for (const key of failureKeys) updates[`flags.sfrpg-mech-sheet.mechData.${key}`] = { malf: false, inop: false };
     await actor.update(updates);
-    if (mechData.wrecked || failureKeys.some(key => mechData[key]?.malf || mechData[key]?.inop) || (mechData.failureRollHistory || []).length) {
-      await logAction(actor, "Mecha fully repaired; active system failures cleared");
+    if (mechData.wrecked || failureKeys.some(key => mechData[key]?.malf || mechData[key]?.inop) ||
+      (mechData.failureRollHistory || []).length || (mechData.pendingSystemFailures || []).length) {
+      await logAction(actor, "Mecha fully repaired; active system failures and pending HP failure rolls cleared", "hp-reset");
     }
     return;
   }
@@ -136,7 +141,13 @@ export async function processMechHpChange(actor, previousHp, currentHp) {
     await actor.setFlag("sfrpg-mech-sheet", "mechData.failureThresholds", tracker);
     if (pending.length !== (Array.isArray(mechData.pendingSystemFailures) ? mechData.pendingSystemFailures.length : 0)) {
       await actor.setFlag("sfrpg-mech-sheet", "mechData.pendingSystemFailures", pending);
-      await logAction(actor, `HP damage created ${pending.length} pending system-failure roll(s)`);
+      for (const threshold of thresholds) {
+        const created = pending.find(entry => entry.threshold === threshold.key &&
+          !mechData.pendingSystemFailures?.some(oldEntry => oldEntry.id === entry.id));
+        if (created) {
+          await logAction(actor, `${created.label}: HP threshold crossed — system-failure roll PENDING`, "hp-pending");
+        }
+      }
     }
   }
   if (currentHp <= 0 && !mechData.wrecked) {
