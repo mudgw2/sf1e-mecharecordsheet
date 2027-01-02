@@ -20,7 +20,7 @@ export async function handleDropItem(sheet, event, data) {
     // The source compendium document is never edited or moved.
     // Weapons belong in the mounted-weapons workflow, even when their source
     // also carries Mecha component metadata. Keep the source Item untouched.
-    if (item?.type === "weapon") {
+    if (item && ["weapon", "sfrpg-mech-sheet.mechWeapon"].includes(item.type)) {
       return addMechWeaponReference(sheet, item, false);
     }
 
@@ -600,6 +600,10 @@ function escapeHtml(value) {
 async function addMechWeaponReference(sheet, sourceItem, openEditor = false) {
   const source = sourceItem.toObject();
   delete source._id;
+  // Catalogue Mech Weapons use their own Item type and sheet. Convert the
+  // actor-owned installed copy to native Starfinder weapon type so its
+  // attack/damage roll methods and existing Mecha combat integration remain.
+  if (source.type === "sfrpg-mech-sheet.mechWeapon") source.type = "weapon";
   const priorReference = source.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
   const priorComponent = source.flags?.["sfrpg-mech-sheet"]?.mechComponent ?? {};
   // Custom Starfinder weapons created through Add Weapon must be explicitly
