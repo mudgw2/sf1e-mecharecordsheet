@@ -1,7 +1,7 @@
 const MODULE_ID = "sfrpg-mech-sheet";
 const COMPONENT_FIELDS = {
   "Frame": [
-    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement × tier","number"],["hardness","Hardness","number"],
+    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement","number"],["hardness","Hardness","number"],
     ["EAC","EAC","number"],["KAC","KAC","number"],["Fort","Fortitude","number"],["Ref","Reflex","number"],
     ["speed","Speed","text"],["Strength","Strength","number"],["frameSlots","Frame Weapon Slots","number"],
     ["auxSlots","Auxiliary Slots","number"],["operators","Operators","text"],["size","Size","select"],
@@ -22,14 +22,14 @@ const COMPONENT_FIELDS = {
   ],
   "Upgrade": [
     ["effect","Effect","textarea"],["scalingCost","Scaling Cost","textarea"],
-    ["cost","Cost","decimal"],["costPerTier","Cost × tier","decimal"]
+    ["cost","Cost","decimal"],["costPerTier","Cost","decimal"]
   ],
   "Auxiliary System": [
     ["rulesStatus","Rules Status","textarea"]
   ],
   "Power Core": [
     ["rate","Rate","number"],["initialPP","Initial PP","number"],["maximumPP","Maximum PP","number"],
-    ["costPerTier","Cost × tier","decimal"],["cost","Cost","decimal"]
+    ["costPerTier","Cost","decimal"],["cost","Cost","decimal"]
   ],
   "Power Core Template": [
     ["prerequisite","Prerequisite","text"],["rate","Rate","text"],["initial","Initial","text"],
@@ -94,6 +94,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         isNumeric: type === "number" || type === "decimal",
         isDecimal: type === "decimal",
         isSelect: type === "select",
+        suffix: path === "hpAdvancement" || path === "costPerTier" ? "× tier" : "",
         value: getPath(data.mechComponent.stats, path) ?? "",
         sizeOptions: type === "select" ? [
           "Fine","Diminutive","Tiny","Small","Medium","Large","Huge","Gargantuan","Colossal"
