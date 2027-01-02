@@ -18,7 +18,7 @@ function normalizeLocationList(value) {
   return [];
 }
 
-export async function prepareMechData(sheetInstance, options) {
+export async function prepareMechData(sheetInstance, options, baseContext = null) {
   const actor = sheetInstance.actor;
   const legacyMechData = actor.getFlag("sfrpg-mech-sheet", "mechData") || {};
 
@@ -72,7 +72,7 @@ export async function prepareMechData(sheetInstance, options) {
   }
 
   await migrateLegacyMechHitPoints(actor, legacyMechData);
-  const data = await super_getData(sheetInstance, options);
+  const data = baseContext ?? await super_getData(sheetInstance, options);
 
   const defaultMech = {
     size: "", tier: "", operators: "", strScore: "", strMod: "",
@@ -825,7 +825,10 @@ export async function prepareMechData(sheetInstance, options) {
   return data;
 }
 
-// Helper for calling super.getData safely
+// Compatibility fallback for callers which do not supply a prepared base context.
 async function super_getData(instance, options) {
-  return Object.getPrototypeOf(Object.getPrototypeOf(instance)).getData.call(instance, options);
+  const parent = Object.getPrototypeOf(Object.getPrototypeOf(instance));
+  if (typeof parent?._prepareContext === "function") return parent._prepareContext.call(instance, options);
+  if (typeof parent?.getData === "function") return parent.getData.call(instance, options);
+  throw new Error("The parent Actor sheet does not provide a supported context preparation method.");
 }
