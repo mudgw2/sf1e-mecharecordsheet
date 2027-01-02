@@ -3,7 +3,7 @@
     <img class="profile-img" src="{{item.img}}" data-edit="img" title="{{item.name}}" height="64" width="64">
     <div class="header-fields">
       <h1 class="charname"><input name="name" type="text" value="{{item.name}}" placeholder="Component Name"></h1>
-      <div class="item-type">Mecha Component</div>
+      <div class="item-type">Mech Component</div>
     </div>
   </header>
   <nav class="sheet-tabs tabs" data-group="primary">
@@ -27,9 +27,9 @@
         <label>Summary</label>
         <textarea name="system.mechComponent.summary" rows="3">{{mechComponent.summary}}</textarea>
       </div>
-      <div class="form-group stacked">
+      <div class="form-group stacked mech-component-description">
         <label>Description</label>
-        <textarea name="system.description.value" rows="10">{{item.system.description.value}}</textarea>
+        {{editor enrichedDescription target="system.description.value" button=true owner=owner editable=editable}}
       </div>
     </div>
     <div class="tab" data-group="primary" data-tab="statistics">
@@ -50,7 +50,7 @@
       </section>
       <div class="form-group stacked">
         <label>Structured Mechanical Modifiers (JSON)</label>
-        <small>Supported paths include hitPoints, defenses, savingThrows, abilityScores, and movement. These values feed Mecha construction calculations.</small>
+        <small>Supported paths include hitPoints, defenses, savingThrows, abilityScores, and movement. These values feed Mech construction calculations.</small>
         <textarea name="mechComponentModifiersJson" rows="10" spellcheck="false">{{mechComponent.modifiersJson}}</textarea>
       </div>
       <div class="form-group stacked">
