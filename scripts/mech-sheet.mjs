@@ -248,6 +248,12 @@ export function createMechSheetClass() {
             const updatedHistory = history.filter(entry => entry.systemKey !== systemKey);
             if (updatedHistory.length !== history.length) {
               await this.actor.setFlag("sfrpg-mech-sheet", "mechData.failureRollHistory", updatedHistory);
+              const systemLabels = {
+                failUpperLimbs: "Upper Limbs", failLowerLimbs: "Lower Limbs",
+                failFrame: "Frame", failAux: "Auxiliary System",
+                failPowerCore: "Power Core", failCockpit: "Cockpit"
+              };
+              await logAction(this.actor, `HP Damage System Failure condition cleared: ${systemLabels[systemKey] || systemKey}. Historical entry retained in System Log.`, "hp-cleared");
             }
           }
         }
