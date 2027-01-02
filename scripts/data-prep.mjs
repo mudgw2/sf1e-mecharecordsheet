@@ -650,6 +650,22 @@ export async function prepareMechData(sheetInstance, options) {
     wObj.mechWeaponInstalled = weaponInstallation.installed === true;
     wObj.mechWeaponInstallLocation = weaponInstallation.installLocation ?? "";
     if (wObj.isMechWeapon) {
+      const capacity = Number(mechWeaponStats.capacity);
+      if (Number.isInteger(capacity) && capacity > 0) {
+        const ammoState = weapon.flags?.["sfrpg-mech-sheet"]?.weaponAmmunition ?? {};
+        const reserveSystems = installedComponentItems.filter(entry =>
+          String(getMechComponent(entry)?.componentId ?? "").toLowerCase() === "ammoreserve00000"
+        ).length;
+        const reserveMaximum = 2 + reserveSystems * 2;
+        const currentAmmo = Number.isInteger(Number(ammoState.current))
+          ? Math.max(0, Math.min(capacity, Number(ammoState.current))) : capacity;
+        const spentReserves = Number.isInteger(Number(ammoState.reservesSpent))
+          ? Math.max(0, Math.min(reserveMaximum, Number(ammoState.reservesSpent))) : 0;
+        wObj.hasAmmoTracker = true;
+        wObj.ammoPips = Array.from({length: capacity}, (_, index) => ({loaded: index < currentAmmo}));
+        wObj.reservePips = Array.from({length: reserveMaximum}, (_, index) => ({available: index >= spentReserves}));
+        wObj.canReload = currentAmmo < capacity && spentReserves < reserveMaximum;
+      }
       const operators = data.mech.crew?.operators ?? [];
       const selectedOperator = operators.find(entry => entry.uuid === weaponReference.operatorUuid) ?? null;
       const babRaw = selectedOperator?.stats?.bab;
