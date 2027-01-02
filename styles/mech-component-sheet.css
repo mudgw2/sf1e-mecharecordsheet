@@ -192,3 +192,19 @@
 @media (max-width: 480px) {
   .mech-component-item-sheet .mech-component-stat-grid { grid-template-columns: 1fr; }
 }
+
+/* Theme-aware accents shared by all six registered Mecha sheet palettes. */
+.mech-component-item-sheet .sheet-header .item-type {
+  color: var(--mech-accent-bright, #ff9d42) !important;
+}
+.mech-component-item-sheet .sheet-tabs .item.active {
+  color: var(--mech-accent-bright, #ff9d42) !important;
+  border-bottom: 2px solid var(--mech-accent, #ff6b1a) !important;
+}
+.mech-component-item-sheet .mech-component-stat-group > h2 {
+  border-left: 3px solid var(--mech-accent, #ff6b1a);
+  padding-left: 8px;
+}
+.mech-component-item-sheet :is(input, select, textarea):focus {
+  outline: 1px solid var(--mech-accent, #ff6b1a) !important;
+}
