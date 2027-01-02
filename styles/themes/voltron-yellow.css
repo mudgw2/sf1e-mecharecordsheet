@@ -1,0 +1,9 @@
+/* Voltron Yellow palette. Foundry applies theme-voltron-yellow to the configured sheet window. */
+.theme-voltron-yellow {
+  --mech-accent: #c69a13;
+  --mech-accent-bright: #f0c43b;
+  --mech-accent-hover: #ffda62;
+  --mech-accent-secondary: #f3df9a;
+  --mech-accent-glow: rgba(198,154,19,.6);
+  --mech-accent-glow-soft: rgba(198,154,19,.4);
+}
