@@ -173,6 +173,10 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         delete expanded.mechComponentDetailsJson;
         delete expanded.mechComponentDetailsJson;
       }
+      if (!Object.prototype.hasOwnProperty.call(COMPONENT_FIELDS, component.category)) {
+        ui.notifications.warn("Choose a valid Mecha component category before saving.");
+        return;
+      }
       component.componentId = component.componentId || legacyData.componentId || `custom-${this.item.id}`;
       component.schemaVersion = 1;
       component.stats ??= {};
