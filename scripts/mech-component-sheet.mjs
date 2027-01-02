@@ -1,37 +1,39 @@
 const MODULE_ID = "sfrpg-mech-sheet";
 const COMPONENT_FIELDS = {
   "Frame": [
-    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement","number"],["hardness","Hardness","number"],
+    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement × tier","number"],["hardness","Hardness","number"],
     ["EAC","EAC","number"],["KAC","KAC","number"],["Fort","Fortitude","number"],["Ref","Reflex","number"],
     ["speed","Speed","text"],["Strength","Strength","number"],["frameSlots","Frame Weapon Slots","number"],
-    ["auxSlots","Auxiliary Slots","number"],["operators","Operators","text"],["size","Size","text"],["cost","Cost","text"]
+    ["auxSlots","Auxiliary Slots","number"],["operators","Operators","text"],["size","Size","select"],
+    ["cost","Cost","decimal"]
   ],
   "Lower Limb": [
-    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement","number"],["EAC","EAC","number"],
+    ["baseHP","Base HP","number"],["hpAdvancement","HP Advancement × tier","number"],["EAC","EAC","number"],
     ["KAC","KAC","number"],["Fort","Fortitude","number"],["Ref","Reflex","number"],
-    ["lowerLimbSlots","Lower Limb Weapon Slots","number"],["speedModifier","Speed Modifier","text"],
+    ["lowerLimbSlots","Lower Limb Weapon Slots","number"],["speedModifier","Speed Modifier","number"],
     ["otherMovement","Other Movement","text"],["movementModes","Movement Modes","text"],
-    ["ability","Ability","textarea"],["special","Special","textarea"],["cost","Cost","text"]
+    ["ability","Ability","textarea"],["special","Special","textarea"],["cost","Cost","decimal"]
   ],
   "Upper Limb": [
-    ["hpAdvancement","HP Advancement","number"],["EAC","EAC","number"],["KAC","KAC","number"],
+    ["hpAdvancement","HP Advancement × tier","number"],["EAC","EAC","number"],["KAC","KAC","number"],
     ["upperLimbSlots","Upper Limb Weapon Slots","number"],["attackBonuses.melee","Melee Attack Bonus","number"],
     ["attackBonuses.ranged","Ranged Attack Bonus","number"],["ability","Ability","textarea"],
-    ["special","Special","textarea"],["cost","Cost","text"]
+    ["special","Special","textarea"],["cost","Cost","decimal"]
   ],
   "Upgrade": [
-    ["effect","Effect","textarea"],["scalingCost","Scaling Cost","textarea"],["cost","Cost","text"],["costPerTier","Cost per Tier","number"]
+    ["effect","Effect","textarea"],["scalingCost","Scaling Cost","textarea"],
+    ["cost","Cost","decimal"],["costPerTier","Cost × tier","decimal"]
   ],
   "Auxiliary System": [
     ["rulesStatus","Rules Status","textarea"]
   ],
   "Power Core": [
     ["rate","Rate","number"],["initialPP","Initial PP","number"],["maximumPP","Maximum PP","number"],
-    ["costPerTier","Cost per Tier","number"],["cost","Cost","text"]
+    ["costPerTier","Cost × tier","decimal"],["cost","Cost","decimal"]
   ],
   "Power Core Template": [
     ["prerequisite","Prerequisite","text"],["rate","Rate","text"],["initial","Initial","text"],
-    ["maximum","Maximum","text"],["cost","Cost","text"]
+    ["maximum","Maximum","text"],["cost","Cost","decimal"]
   ]
 };
 
@@ -78,17 +80,6 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
           missingCatalogueFields: legacyData?.missingCatalogueFields ?? [],
           catalogueCompleteness: legacyData?.catalogueCompleteness ?? ""
         },
-        modifierFields: [
-          ["hitPoints.base","Base HP Bonus","Base hit points added by this component."],
-          ["hitPoints.advancement","HP per Tier","Additional hit points gained for each Mech tier."],
-          ["defenses.eac","EAC Bonus","Bonus to the Mech's Energy Armor Class."],
-          ["defenses.kac","KAC Bonus","Bonus to the Mech's Kinetic Armor Class."],
-          ["savingThrows.fortitude","Fortitude Bonus","Bonus to Fortitude saves."],
-          ["savingThrows.reflex","Reflex Bonus","Bonus to Reflex saves."],
-          ["movement.allSpeeds","All Speeds","Bonus applied to all movement speeds, in feet."]
-        ].map(([path,label,help]) => ({
-          path, label, help, value: getPath(stored.modifiers ?? {}, path) ?? ""
-        }))
       };
       const textEditor = foundry.applications?.ux?.TextEditor?.implementation;
       data.enrichedDescription = textEditor?.enrichHTML
@@ -98,8 +89,15 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         value, label: value, selected: value === category
       }));
       data.componentFields = (COMPONENT_FIELDS[category] ?? []).map(([path,label,type]) => ({
-        path, label, type, isTextarea: type === "textarea", isNumber: type === "number",
-        value: getPath(data.mechComponent.stats, path) ?? ""
+        path, label, type,
+        isTextarea: type === "textarea",
+        isNumeric: type === "number" || type === "decimal",
+        isDecimal: type === "decimal",
+        isSelect: type === "select",
+        value: getPath(data.mechComponent.stats, path) ?? "",
+        sizeOptions: type === "select" ? [
+          "Fine","Diminutive","Tiny","Small","Medium","Large","Huge","Gargantuan","Colossal"
+        ].map(size => ({ value: size, selected: String(getPath(data.mechComponent.stats, path) ?? "Medium") === size })) : []
       }));
       data.cssClass = `${data.cssClass || ""} mech-component-item-sheet`.trim();
       data.itemType = "Mech Component";
@@ -108,14 +106,59 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
 
     activateListeners(html) {
       super.activateListeners(html);
+      this._refreshComponentWarnings(html);
+      html.find("[data-component-field]").on("input change", () => this._refreshComponentWarnings(html));
       html.find("[name='system.mechComponent.category']").on("change", event => {
         const category = event.currentTarget.value;
         html.find("[data-component-category]").each((_, element) => {
           const active = element.dataset.componentCategory === category;
           element.hidden = !active;
-          element.querySelectorAll("input, textarea").forEach(control => { control.disabled = !active; });
+          element.querySelectorAll("input, textarea, select").forEach(control => { control.disabled = !active; });
         });
       });
+    }
+
+    _refreshComponentWarnings(html) {
+      const warnings = [];
+      const activeCategory = html.find("[name='system.mechComponent.category']").val();
+      const values = {};
+      html.find("[data-component-field]").each((_, element) => {
+        const field = element.dataset.componentField;
+        values[field] = element.value;
+        element.closest(".form-group")?.classList.remove("has-mech-warning");
+        const icon = element.closest(".form-group")?.querySelector(".mech-field-warning");
+        if (icon) { icon.hidden = true; icon.removeAttribute("title"); }
+      });
+      const addWarning = (field, message) => {
+        const control = html.find(`[data-component-field="${field}"]`).get(0);
+        const group = control?.closest(".form-group");
+        const icon = group?.querySelector(".mech-field-warning");
+        if (!group || !icon) return;
+        group.classList.add("has-mech-warning");
+        icon.hidden = false;
+        icon.title = message;
+        icon.setAttribute("aria-label", message);
+        warnings.push({ field, message });
+      };
+      const fields = COMPONENT_FIELDS[activeCategory] ?? [];
+      for (const [path, label, type] of fields) {
+        const raw = String(values[path] ?? "").trim();
+        if (!raw || (type !== "number" && type !== "decimal")) continue;
+        const number = Number(raw);
+        if (!Number.isFinite(number)) addWarning(path, `${label} must be a valid number.`);
+        else if (path === "cost" || path === "costPerTier") {
+          if (number < 0) addWarning(path, "Cost cannot normally be negative.");
+        } else if (/Slots$/.test(path)) {
+          if (number < 0 || !Number.isInteger(number)) addWarning(path, "Slot capacity should be a non-negative whole number.");
+        } else if (["baseHP","hpAdvancement","hardness","rate","initialPP","maximumPP"].includes(path) && number < 0) {
+          addWarning(path, `${label} is negative. Confirm that this is intentional.`);
+        }
+      }
+      if (activeCategory === "Power Core" && values.initialPP !== "" && values.maximumPP !== "" &&
+          Number(values.maximumPP) < Number(values.initialPP)) {
+        addWarning("maximumPP", "Maximum PP is lower than Initial PP.");
+      }
+      return warnings;
     }
 
     async _updateObject(event, formData) {
@@ -175,7 +218,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       component.rules ??= {};
       component.details ??= {};
       for (const [path, , type] of Object.values(COMPONENT_FIELDS).flat()) {
-        if (type !== "number") continue;
+        if (type !== "number" && type !== "decimal") continue;
         const value = getPath(component.stats, path);
         const numeric = typeof value === "string" && value.trim() === "" ? NaN : Number(value);
         if (!Number.isFinite(numeric)) {
