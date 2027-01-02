@@ -12,9 +12,16 @@
       <div style="font-size:.8em;font-weight:800;color:#e2c21f;margin-bottom:5px;">PENDING HP DAMAGE FAILURES</div>
       {{#if mech.pendingSystemFailures.length}}
         {{#each mech.pendingSystemFailures as |pending|}}
-        <div class="mech-pending-failure-row" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid #2d3848;">
-          <span style="font-size:.82em;color:#e6edf7;">{{pending.label}}</span>
-          <button type="button" class="resolve-pending-failure-btn" data-pending-failure-id="{{pending.id}}" style="flex:0 0 auto;padding:2px 8px;font-size:.78em;">Roll d20</button>
+        <div class="mech-pending-failure-row" style="display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:3px 0;border-top:1px solid #2d3848;">
+          {{#unless pending.roll}}
+          <button type="button" class="resolve-pending-failure-btn mech-failure-roll-btn" data-pending-failure-id="{{pending.id}}" title="Roll d20 for {{pending.label}}" style="flex:0 0 34px;width:34px;height:24px;min-height:24px;padding:2px 3px;">
+            <i class="fas fa-dice-d20" aria-hidden="true" style="font-size:11px;"></i><span style="font-size:10px;">d20</span>
+          </button>
+          {{/unless}}
+          <span style="font-size:.82em;color:#e6edf7;white-space:nowrap;">{{pending.label}}</span>
+          {{#if pending.roll}}
+          <span style="font-size:10px;color:#fff;line-height:1.2;">d20 {{pending.roll}} — {{pending.system}}: {{pending.severity}}</span>
+          {{/if}}
         </div>
         {{/each}}
       {{else}}
