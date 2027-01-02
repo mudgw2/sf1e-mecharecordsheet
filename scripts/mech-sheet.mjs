@@ -297,6 +297,14 @@ export function createMechSheetClass() {
           await this.render(false);
         }
       });
+      html.off("click.mechWeaponReload", ".weapon-reload-button");
+      html.on("click.mechWeaponReload", ".weapon-reload-button", async (event) => {
+        try { await handleMechWeaponReload(this, event); }
+        catch (error) {
+          console.error("[sfrpg-mech-sheet] Mecha weapon reload failed:", error);
+          ui.notifications.error("Could not reload this Mecha weapon. Check the console for details.");
+        }
+      });
       html.find('.item-delete').on('click', (e) => handleItemDelete(this, e));
       // Persist each weapon's firing operator independently. The attack
       // statistic is calculated automatically from that operator's higher BAB
