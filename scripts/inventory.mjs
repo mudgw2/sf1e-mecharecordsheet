@@ -185,7 +185,7 @@ export async function handleWeaponInstallationChange(sheet, event) {
     ok: { label: "Install Weapon" },
     rejectClose: false
   });
-  if (!result?.installLocation) return false;
+  if (!result?.installLocation) { await sheet.render(false); return false; }
 
   const weaponStats = component?.stats ?? reference.editedStats ?? reference.mechStats ?? {};
   const mechTier = Number(actor.getFlag("sfrpg-mech-sheet", "mechData")?.tier);
