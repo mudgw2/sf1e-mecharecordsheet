@@ -1,0 +1,9 @@
+/* Voltron Red palette. Foundry applies theme-voltron-red to the configured sheet window. */
+.theme-voltron-red {
+  --mech-accent: #c62838;
+  --mech-accent-bright: #f04b5d;
+  --mech-accent-hover: #ff6b7a;
+  --mech-accent-secondary: #f3a0a8;
+  --mech-accent-glow: rgba(198,40,56,.6);
+  --mech-accent-glow-soft: rgba(198,40,56,.4);
+}
