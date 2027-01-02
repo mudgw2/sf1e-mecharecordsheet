@@ -88,7 +88,18 @@ export async function prepareMechData(sheetInstance, options) {
   data.mech = foundry.utils.mergeObject(defaultMech, storedFlags);
   data.mech.failureThresholds = storedFlags.failureThresholds || { twoThirds: false, oneThird: false };
   data.mech.pendingSystemFailures = Array.isArray(storedFlags.pendingSystemFailures) ? storedFlags.pendingSystemFailures : [];
-  data.mech.failureRollHistory = Array.isArray(storedFlags.failureRollHistory) ? storedFlags.failureRollHistory : [];
+  const activeFailureKeys = ["failUpperLimbs", "failLowerLimbs", "failFrame", "failAux", "failPowerCore", "failCockpit"];
+  data.mech.failureRollHistory = (Array.isArray(storedFlags.failureRollHistory) ? storedFlags.failureRollHistory : [])
+    .filter(entry => activeFailureKeys.includes(entry.systemKey) &&
+      Boolean(storedFlags[entry.systemKey]?.malf || storedFlags[entry.systemKey]?.inop));
+  data.mech.pendingFailureColumns = ["twoThirds", "oneThird"].map((threshold, index) => {
+    const pending = data.mech.pendingSystemFailures.find(entry => entry.threshold === threshold) ?? null;
+    return {
+      threshold,
+      label: index === 0 ? "2/3 HP Damage" : "1/3 HP Damage",
+      pending
+    };
+  });
   data.mech.hpFailureNotices = {
     twoThirds: Boolean(data.mech.failureThresholds.twoThirds),
     oneThird: Boolean(data.mech.failureThresholds.oneThird)
