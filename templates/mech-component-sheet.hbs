@@ -37,30 +37,24 @@
         <h2>{{mechComponent.category}} Statistics</h2>
         <div class="mech-component-stat-grid">
           {{#each componentFields}}
-          <div class="form-group {{#if isTextarea}}stacked{{/if}}">
+          <div class="form-group {{#if isTextarea}}stacked{{/if}} {{#if isNumeric}}mech-numeric-field{{/if}}">
             <label>{{label}}</label>
+            <span class="mech-field-warning" role="img" aria-label="Field warning" hidden>⚠</span>
             {{#if isTextarea}}
-              <textarea name="system.mechComponent.stats.{{path}}" rows="3">{{value}}</textarea>
+              <textarea data-component-field="{{path}}" name="system.mechComponent.stats.{{path}}" rows="3">{{value}}</textarea>
+            {{else if isSelect}}
+              <select data-component-field="{{path}}" name="system.mechComponent.stats.{{path}}">
+                {{#each sizeOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+              </select>
             {{else}}
-              <input type="{{type}}" name="system.mechComponent.stats.{{path}}" value="{{value}}" {{#if isNumber}}step="any"{{/if}}>
+              <input data-component-field="{{path}}" type="{{#if isNumeric}}number{{else}}text{{/if}}" name="system.mechComponent.stats.{{path}}" value="{{value}}" {{#if isNumeric}}step="any"{{/if}}>
             {{/if}}
+            {{#if isNumeric}}<span class="mech-field-suffix">{{#if isDecimal}}{{#if (eq path "costPerTier")}}× tier{{/if}}{{/if}}</span>{{/if}}
           </div>
           {{/each}}
         </div>
       </section>
-      <section class="mech-component-effects">
-        <h2>Mechanical Effects</h2>
-        <p class="notes">Enter numeric bonuses this component provides. Leave a field blank when it does not provide that bonus.</p>
-        <div class="mech-component-stat-grid">
-          {{#each mechComponent.modifierFields}}
-          <div class="form-group">
-            <label>{{label}}</label>
-            <input type="number" step="any" name="mechComponentModifier.{{path}}" value="{{value}}">
-            <small>{{help}}</small>
-          </div>
-          {{/each}}
-        </div>
-      </section>
+
     </div>
   </section>
 </form>
