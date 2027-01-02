@@ -1,4 +1,5 @@
 import { MECH_WEAPON_DAMAGE, getMechWeaponDamage } from "./mech-weapon-damage.mjs";
+import { applyMechSheetTheme } from "./mech-themes.mjs";
 
 const MODULE_ID = "sfrpg-mech-sheet";
 const TEMPLATE = `modules/${MODULE_ID}/templates/mech-weapon-sheet.hbs`;
@@ -59,7 +60,9 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
   _onRender(context, options) {
     super._onRender(context, options);
     const root = this.element;
-    if (!root || root.dataset.mechWeaponBound === "true") return;
+    if (!root) return;
+    applyMechSheetTheme(this, this.item);
+    if (root.dataset.mechWeaponBound === "true") return;
     root.dataset.mechWeaponBound = "true";
     const activate = id => {
       root.querySelectorAll(".mech-weapon-tabs [data-tab]").forEach(tab => {
