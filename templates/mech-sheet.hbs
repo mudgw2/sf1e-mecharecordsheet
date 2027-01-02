@@ -1527,6 +1527,41 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
   background: #788392 !important;
 }
 
+/* Header spacing: use one consistent vertical inset for the blue name/tier band. */
+.mechsheet .header-background {
+  box-sizing: border-box !important;
+  height: 62px !important;
+  min-height: 62px !important;
+  flex: 0 0 62px !important;
+  padding: 7px 12px !important;
+  align-items: center !important;
+}
+.mechsheet .header-background .charname,
+.mechsheet .header-background .charlevel,
+.mechsheet .header-background .charlevel .level {
+  display: flex !important;
+  align-items: center !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.mechsheet .header-background .charlevel label {
+  display: flex !important;
+  align-items: center !important;
+  height: 48px !important;
+  margin: 0 !important;
+}
+.mechsheet .header-background .charname input,
+.mechsheet .header-background input[name="name"],
+.mechsheet .header-background .charlevel input.level-value {
+  box-sizing: border-box !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+}
+
+
 </style>
 
 
