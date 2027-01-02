@@ -1,3 +1,5 @@
+import { applyMechSheetTheme } from "./mech-themes.mjs";
+
 const MODULE_ID = "sfrpg-mech-sheet";
 const COMPONENT_FIELDS = {
   "Frame": [
@@ -119,6 +121,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
 
     activateListeners(html) {
       super.activateListeners(html);
+      applyMechSheetTheme(this, this.item);
       this._refreshComponentWarnings(html);
       html.find("[data-component-field]").on("input change", () => this._refreshComponentWarnings(html));
       html.find("[name='system.mechComponent.category']").on("change", event => {
