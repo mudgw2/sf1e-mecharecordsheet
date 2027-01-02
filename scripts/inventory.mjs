@@ -616,7 +616,7 @@ async function addMechWeaponReference(sheet, sourceItem, openEditor = false) {
       componentId: `custom-mech-weapon-${source._id ?? foundry.utils.randomID()}`,
       componentType: "mech-weapon",
       schemaVersion: 2,
-      stats: foundry.utils.deepClone(priorComponent.stats ?? {})
+      stats: foundry.utils.deepClone(priorComponent.stats ?? priorReference.editedStats ?? priorReference.mechStats ?? {})
     });
   }
   foundry.utils.setProperty(source, "flags.sfrpg-mech-sheet.weaponReference", {
