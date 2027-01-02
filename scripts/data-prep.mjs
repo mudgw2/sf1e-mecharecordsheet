@@ -664,10 +664,17 @@ export async function prepareMechData(sheetInstance, options) {
       wObj.attackStatisticLabel = bestStatistic?.label ?? "No BAB or Piloting ranks";
       const weaponKind = String(mechWeaponStats.weaponType ?? mechWeaponStats.type ?? "ranged").toLowerCase();
       const attackType = weaponKind.includes("melee") ? "melee" : "ranged";
-      const previewBonus = bestStatistic
-        ? tierBaseAttackBonus + upperLimbAttackBonuses[attackType] + bestStatistic.value
+      const installLocation = String(weaponInstallation.installLocation ?? "").toLowerCase();
+      const failureKey = installLocation === "upper limb" ? "failUpperLimbs"
+        : installLocation === "lower limb" ? "failLowerLimbs"
+        : installLocation === "frame" ? "failFrame" : null;
+      const failure = failureKey ? (data.mech[failureKey] ?? {}) : {};
+      const disabledByFailure = failure.inop === true;
+      const failurePenalty = failure.malf === true ? -2 : 0;
+      const previewBonus = bestStatistic && wObj.mechWeaponInstalled && !disabledByFailure
+        ? tierBaseAttackBonus + upperLimbAttackBonuses[attackType] + bestStatistic.value + failurePenalty
         : null;
-      wObj.attackBonusDisplay = previewBonus === null ? "-" : `${previewBonus >= 0 ? "+" : ""}${previewBonus}`;
+      wObj.attackBonusDisplay = previewBonus === null ? "—" : `${previewBonus >= 0 ? "+" : ""}${previewBonus}`;
     } else {
       wObj.attackBonusDisplay = weapon.system?.attackBonus ?? "—";
     }
