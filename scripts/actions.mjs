@@ -156,7 +156,14 @@ export async function resolvePendingSystemFailure(sheet, event) {
   if (!entry) return;
   const result = await applySystemFailure(sheet.actor, { reason: entry.label });
   if (!result) return;
-  const remaining = pending.filter(item => item.id !== id);
+  const resolved = {
+    ...entry,
+    roll: result.total,
+    system: result.system,
+    severity: result.severity,
+    resolvedAt: Date.now()
+  };
+  const updated = pending.map(item => item.id === id ? resolved : item);
   const history = Array.isArray(mechData.failureRollHistory) ? [...mechData.failureRollHistory] : [];
   history.unshift({
     id: entry.id,
@@ -164,10 +171,10 @@ export async function resolvePendingSystemFailure(sheet, event) {
     roll: result.total,
     system: result.system,
     severity: result.severity,
-    at: Date.now()
+    at: resolved.resolvedAt
   });
   if (history.length > 20) history.length = 20;
-  await sheet.actor.setFlag("sfrpg-mech-sheet", "mechData.pendingSystemFailures", remaining);
+  await sheet.actor.setFlag("sfrpg-mech-sheet", "mechData.pendingSystemFailures", updated);
   await sheet.actor.setFlag("sfrpg-mech-sheet", "mechData.failureRollHistory", history);
   sheet.render(false);
 }
