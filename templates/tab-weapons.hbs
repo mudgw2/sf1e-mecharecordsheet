@@ -70,7 +70,23 @@
   .mech-weapons-layout .weapon-ammo-pip.is-loaded { background:#35b56a; }
   .mech-weapons-layout .weapon-reserve-pip { display:inline-flex; align-items:center; justify-content:center; width:9px; height:9px; color:#080b10; font-size:11px; line-height:9px; font-weight:900; }
   .mech-weapons-layout .weapon-reserve-pip.is-available { background:#3989c9; border-radius:1px; }
-  .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button { display:inline-flex !important; flex:0 0 10px !important; align-items:center; justify-content:center; box-sizing:border-box; margin:0 0 0 3px !important; padding:0 !important; width:10px !important; min-width:10px !important; max-width:10px !important; height:10px !important; min-height:10px !important; max-height:10px !important; line-height:10px; font-size:9px; color:#9fb8cf; background:transparent; border:0; border-radius:0; vertical-align:middle; box-shadow:none; }\n  .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button i { display:block; width:9px; height:9px; margin:0; padding:0; font-size:9px; line-height:9px; }\n  .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button:hover:not(:disabled) { color:#fff; background:transparent; }
+  .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button,
+  .mech-weapons-layout .weapon-ammo-line > button.weapon-reserve-restore-button {
+    display:inline-flex !important; flex:0 0 10px !important; align-items:center; justify-content:center;
+    box-sizing:border-box; margin:0 0 0 3px !important; padding:0 !important;
+    width:10px !important; min-width:10px !important; max-width:10px !important;
+    height:10px !important; min-height:10px !important; max-height:10px !important;
+    line-height:10px; font-size:9px; background:transparent; border:0; border-radius:0;
+    vertical-align:middle; box-shadow:none;
+  }
+  .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button { color:#72c98b; }
+  .mech-weapons-layout .weapon-ammo-line > button.weapon-reserve-restore-button { color:#6da9df; }
+  .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button i,
+  .mech-weapons-layout .weapon-ammo-line > button.weapon-reserve-restore-button i {
+    display:block; width:9px; height:9px; margin:0; padding:0; font-size:9px; line-height:9px;
+  }
+  .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button:hover:not(:disabled),
+  .mech-weapons-layout .weapon-ammo-line > button.weapon-reserve-restore-button:hover:not(:disabled) { color:#fff; background:transparent; }
   .mech-weapons-layout .weapon-reload-button:disabled { opacity:.35; cursor:not-allowed; }
   .mech-weapons-layout .item-group-header {
     margin:0; padding:4px 8px; background:#1a202c; color:#fff;
@@ -133,9 +149,8 @@
         {{#if this.mechWeaponInstalled}}<small class="weapon-equipped-location">Mount: {{this.mechWeaponInstallLocation}}</small>{{/if}}
         {{#if this.hasAmmoTracker}}
         <div class="weapon-ammo-line" aria-label="Ammunition and reload reserves">
-          <span class="weapon-ammo-group"><span class="weapon-ammo-label">AMMO</span><span class="weapon-ammo-pips">{{#each this.ammoPips}}<span class="weapon-ammo-pip {{#if this.loaded}}is-loaded{{/if}}" title="{{#if this.loaded}}Available ammunition{{else}}Expended ammunition{{/if}}"></span>{{/each}}</span></span>
-          <span class="weapon-ammo-group"><span class="weapon-ammo-label">RESERVES</span><span class="weapon-ammo-pips">{{#each this.reservePips}}<span class="weapon-reserve-pip {{#if this.available}}is-available{{/if}}" title="{{#if this.available}}Available reload{{else}}Reload expended{{/if}}">{{#unless this.available}}×{{/unless}}</span>{{/each}}</span></span>
-          <button type="button" class="weapon-reload-button" data-item-id="{{this.id}}" {{#unless this.canReload}}disabled{{/unless}} title="Reload as a move action" aria-label="Reload as a move action"><i class="fas fa-recycle" aria-hidden="true"></i></button>
+          <span class="weapon-ammo-group"><span class="weapon-ammo-label">AMMO</span><span class="weapon-ammo-pips">{{#each this.ammoPips}}<span class="weapon-ammo-pip {{#if this.loaded}}is-loaded{{/if}}" title="{{#if this.loaded}}Available ammunition{{else}}Expended ammunition{{/if}}"></span>{{/each}}</span><button type="button" class="weapon-reload-button" data-item-id="{{this.id}}" {{#unless this.canReload}}disabled{{/unless}} title="Reload weapon (move action; expends one reserve)" aria-label="Reload weapon"><i class="fas fa-recycle" aria-hidden="true"></i></button></span>
+          <span class="weapon-ammo-group"><span class="weapon-ammo-label">RESERVES</span><span class="weapon-ammo-pips">{{#each this.reservePips}}<span class="weapon-reserve-pip {{#if this.available}}is-available{{/if}}" title="{{#if this.available}}Available reload{{else}}Reload expended{{/if}}">{{#unless this.available}}×{{/unless}}</span>{{/each}}</span><button type="button" class="weapon-reserve-restore-button" data-item-id="{{this.id}}" {{#unless this.canRestoreReserves}}disabled{{/unless}} title="Restore reload reserves (rearm between encounters)" aria-label="Restore reload reserves"><i class="fas fa-recycle" aria-hidden="true"></i></button></span>
         </div>
         {{/if}}
         {{/if}}
