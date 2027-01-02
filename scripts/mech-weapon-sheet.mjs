@@ -166,6 +166,6 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
 }
 
 export function openMechWeaponSheet(item) {
-  if (!item || item.type !== "weapon") return false;
+  if (!item || !["weapon", "sfrpg-mech-sheet.mechWeapon"].includes(item.type)) return false;
   return new MechWeaponItemSheet({document:item}).render({force:true});
 }
