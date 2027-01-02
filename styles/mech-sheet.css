@@ -1880,3 +1880,34 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
   content: none !important;
   display: none !important;
 }
+
+/* ApplicationV2 window controls: keep the three title-bar icons legible in every palette. */
+.theme-voltron-classic .window-header :is(button, a),
+.theme-voltron-red .window-header :is(button, a),
+.theme-voltron-blue .window-header :is(button, a),
+.theme-voltron-green .window-header :is(button, a),
+.theme-voltron-black .window-header :is(button, a),
+.theme-voltron-yellow .window-header :is(button, a) {
+  color: var(--mech-text, #e2e7ed) !important;
+  background: var(--mech-raised, #171c22) !important;
+  border: 1px solid var(--mech-border, #4a5562) !important;
+  box-shadow: none !important;
+}
+.theme-voltron-classic .window-header :is(button, a) i,
+.theme-voltron-red .window-header :is(button, a) i,
+.theme-voltron-blue .window-header :is(button, a) i,
+.theme-voltron-green .window-header :is(button, a) i,
+.theme-voltron-black .window-header :is(button, a) i,
+.theme-voltron-yellow .window-header :is(button, a) i {
+  color: var(--mech-text, #e2e7ed) !important;
+}
+.theme-voltron-classic .window-header :is(button, a):hover,
+.theme-voltron-red .window-header :is(button, a):hover,
+.theme-voltron-blue .window-header :is(button, a):hover,
+.theme-voltron-green .window-header :is(button, a):hover,
+.theme-voltron-black .window-header :is(button, a):hover,
+.theme-voltron-yellow .window-header :is(button, a):hover {
+  color: #fff !important;
+  background: var(--mech-accent, #667383) !important;
+  border-color: var(--mech-accent-bright, #9aa8b8) !important;
+}
