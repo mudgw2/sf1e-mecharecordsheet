@@ -296,8 +296,9 @@ export function createMechSheetClass() {
         }
       });
       html.find('.item-delete').on('click', (e) => handleItemDelete(this, e));
-      // Persist the firing operator and attack statistic on the actor-owned
-      // weapon. Delegated, namespaced listeners survive tab changes/rerenders.
+      // Persist each weapon's firing operator independently. The attack
+      // statistic is calculated automatically from that operator's higher BAB
+      // or Piloting ranks during preparation and rolls.
       html.off("change.mechWeaponAssignment", ".mech-weapon-operator-select");
       html.on("change.mechWeaponAssignment", ".mech-weapon-operator-select", async (event) => {
         try {
