@@ -415,6 +415,14 @@ export async function handleItemRoll(sheet, event) {
     ui.notifications.warn(`${item.name} must be installed in a Mecha slot before it can be fired.`);
     return;
   }
+  if (mechWeaponStats && !isDamage) {
+    const capacity = Number(mechWeaponStats.capacity);
+    if (Number.isInteger(capacity) && capacity > 0) {
+      const ammo = item.flags?.["sfrpg-mech-sheet"]?.weaponAmmunition ?? {};
+      const current = Number.isInteger(Number(ammo.current)) ? Math.max(0, Math.min(capacity, Number(ammo.current))) : capacity;
+      if (current <= 0) { ui.notifications.warn(`${item.name} is out of ammunition. Reload it before firing again.`); return; }
+    }
+  }
   await logAction(sheet.actor, `Rolled ${isDamage ? 'Damage' : 'Attack'} for ${item.name}${operator ? ` (operator: ${operator.name}, ${attackStatistic === "piloting" ? "Piloting" : "BAB"})` : ""}`);
   const restore = mechWeaponStats ? prepareMechWeaponRoll(item, sheet.actor, isDamage, operator, attackStatistic, sheet._lastMechData?.strMod) : null;
   if (mechWeaponStats && !restore) {
@@ -423,10 +431,41 @@ export async function handleItemRoll(sheet, event) {
   }
   try {
     if (isDamage) return await item.rollDamage({ event });
-    return await item.rollAttack({ event });
+    const result = await item.rollAttack({ event });
+    if (mechWeaponStats) {
+      const capacity = Number(mechWeaponStats.capacity);
+      if (Number.isInteger(capacity) && capacity > 0) {
+        const ammo = item.flags?.["sfrpg-mech-sheet"]?.weaponAmmunition ?? {};
+        const current = Number.isInteger(Number(ammo.current)) ? Math.max(0, Math.min(capacity, Number(ammo.current))) : capacity;
+        if (current > 0) await item.update({"flags.sfrpg-mech-sheet.weaponAmmunition": {...ammo, current: current - 1}});
+      }
+      await sheet.render(false);
+    }
+    return result;
   } finally {
     restore?.();
   }
+}
+
+export async function handleMechWeaponReload(sheet, event) {
+  event.preventDefault(); event.stopPropagation();
+  const id = event.currentTarget?.dataset?.itemId;
+  const weapon = id ? sheet.actor.items.get(id) : null;
+  const stats = weapon ? getMechWeaponStats(weapon) : null;
+  const capacity = Number(stats?.capacity);
+  if (!weapon || !stats || !Number.isInteger(capacity) || capacity <= 0 || !sheet.actor.isOwner) return;
+  const ammo = weapon.flags?.["sfrpg-mech-sheet"]?.weaponAmmunition ?? {};
+  const current = Number.isInteger(Number(ammo.current)) ? Math.max(0, Math.min(capacity, Number(ammo.current))) : capacity;
+  const reserveSystems = [...sheet.actor.items].filter(entry => isInstalledMechComponent(entry) &&
+    String(getMechComponent(entry)?.componentId ?? "").toLowerCase() === "ammoreserve00000").length;
+  const reserveMaximum = 2 + reserveSystems * 2;
+  const spent = Number.isInteger(Number(ammo.reservesSpent)) ? Math.max(0, Math.min(reserveMaximum, Number(ammo.reservesSpent))) : 0;
+  if (current >= capacity) { ui.notifications.info(`${weapon.name} is already fully loaded.`); return; }
+  if (spent >= reserveMaximum) { ui.notifications.warn(`${weapon.name} has no reload reserves remaining.`); return; }
+  await weapon.update({"flags.sfrpg-mech-sheet.weaponAmmunition": {...ammo, current: capacity, reservesSpent: spent + 1}});
+  await logAction(sheet.actor, `Reloaded ${weapon.name} (move action; ${spent + 1} of ${reserveMaximum} reloads used)`);
+  ui.notifications.info(`${weapon.name} reloaded. One reload reserve was expended (move action).`);
+  await sheet.render(false);
 }
 
 export async function handleItemEdit(sheet, event) {
