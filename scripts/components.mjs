@@ -23,13 +23,12 @@ export function getMechComponent(item) {
     auxiliarySystem: structured.details?.auxiliarySystem ?? legacy?.auxiliarySystem ?? {},
     rulesTextStatus: structured.details?.rulesTextStatus ?? legacy?.rulesTextStatus ?? ""
   };
-  // The legacy module flag is the compatibility mirror maintained by the
-  // component editor and catalogue sync. Prefer its identity/category fields
-  // over schema defaults that may have been materialized in system data.
+  // Structured Item data is authoritative. Legacy flags only fill fields
+  // absent from older structured records during the compatibility period.
   for (const key of ["category", "componentId", "componentType", "schemaVersion", "catalogVersion"]) {
-    if (legacy?.[key] !== undefined && legacy[key] !== null && legacy[key] !== "") {
-      merged[key] = legacy[key];
-    }
+    const value = structured[key];
+    if (value !== undefined && value !== null && value !== "") merged[key] = value;
+    else if (legacy?.[key] !== undefined && legacy[key] !== null && legacy[key] !== "") merged[key] = legacy[key];
   }
   return merged;
 }
