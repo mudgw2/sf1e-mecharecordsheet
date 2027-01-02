@@ -342,34 +342,16 @@ async function chooseWeaponOperator(sheet, item, currentOperatorUuid = "") {
   const selected = operators.find(operator => operator.uuid === operatorResult.operatorUuid);
   if (!selected) return null;
 
-  const availableStats = [
-    ...(selected.stats?.bab !== null && selected.stats?.bab !== undefined && Number.isFinite(Number(selected.stats.bab)) ? [["bab", `Base Attack Bonus (+${selected.stats.bab})`]] : []),
-    ...(selected.stats?.pilotingRanks !== null && selected.stats?.pilotingRanks !== undefined && Number.isFinite(Number(selected.stats.pilotingRanks)) ? [["piloting", `Piloting ranks (+${selected.stats.pilotingRanks})`]] : [])
-  ];
-  if (!availableStats.length) {
-    ui.notifications.warn(`${selected.name} has neither a readable BAB nor Piloting rank value for mech attacks.`);
+  const bab = Number(selected.stats?.bab);
+  const piloting = Number(selected.stats?.pilotingRanks);
+  const hasBab = selected.stats?.bab !== null && selected.stats?.bab !== undefined && Number.isFinite(bab);
+  const hasPiloting = selected.stats?.pilotingRanks !== null && selected.stats?.pilotingRanks !== undefined && Number.isFinite(piloting);
+  if (!hasBab && !hasPiloting) {
+    ui.notifications.warn(`${selected.name} has neither a readable BAB nor Piloting rank value for Mecha attacks.`);
     return null;
   }
-  const preferred = item.flags?.["sfrpg-mech-sheet"]?.weaponReference?.attackStatistic;
-  const selectedStatistic = availableStats.some(([value]) => value === preferred) ? preferred : availableStats[0][0];
-  let statistic = selectedStatistic;
-  if (availableStats.length > 1) {
-    const statisticOptions = availableStats.map(([value, label]) =>
-      `<option value="${value}" ${value === selectedStatistic ? "selected" : ""}>${escapeHtml(label)}</option>`
-    ).join("");
-    const statisticResult = await DialogV2.input({
-      window: { title: `Attack Statistic — ${item.name}` },
-      position: { width: 440 },
-      content: `<form class="mech-weapon-stat-form"><div class="form-group"><label>Use this operator's</label><select name="attackStatistic" required style="width:100%">${statisticOptions}</select><p class="hint">Only raw BAB or Piloting ranks are used. Operator ability modifiers and other personal bonuses are not added.</p></div></form>`,
-      ok: { label: "Fire Weapon" }, rejectClose: false
-    });
-    if (!statisticResult?.attackStatistic) return null;
-    statistic = statisticResult.attackStatistic === "piloting" ? "piloting" : "bab";
-  }
-  await item.update({
-    "flags.sfrpg-mech-sheet.weaponReference.operatorUuid": selected.uuid,
-    "flags.sfrpg-mech-sheet.weaponReference.attackStatistic": statistic
-  });
+  const statistic = hasPiloting && (!hasBab || piloting > bab) ? "piloting" : "bab";
+  await item.update({ "flags.sfrpg-mech-sheet.weaponReference.operatorUuid": selected.uuid });
   return { ...selected, attackStatistic: statistic };
 }
 
