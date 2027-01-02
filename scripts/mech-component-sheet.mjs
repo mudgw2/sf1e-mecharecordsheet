@@ -78,17 +78,17 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
           missingCatalogueFields: legacyData?.missingCatalogueFields ?? [],
           catalogueCompleteness: legacyData?.catalogueCompleteness ?? ""
         },
-        modifiersJson: JSON.stringify(stored.modifiers ?? {}, null, 2),
-        detailsJson: JSON.stringify(stored.details ?? {
-          abilities: legacyData?.abilities ?? [],
-          choices: legacyData?.choices ?? {},
-          auxiliarySystem: legacyData?.auxiliarySystem ?? {},
-          rulesTextStatus: legacyData?.rulesTextStatus ?? "",
-          reference: legacyData?.reference ?? "",
-          kind: legacyData?.kind ?? "component",
-          missingCatalogueFields: legacyData?.missingCatalogueFields ?? [],
-          catalogueCompleteness: legacyData?.catalogueCompleteness ?? ""
-        }, null, 2)
+        modifierFields: [
+          ["hitPoints.base","Base HP Bonus","Base hit points added by this component."],
+          ["hitPoints.advancement","HP per Tier","Additional hit points gained for each Mech tier."],
+          ["defenses.eac","EAC Bonus","Bonus to the Mech's Energy Armor Class."],
+          ["defenses.kac","KAC Bonus","Bonus to the Mech's Kinetic Armor Class."],
+          ["savingThrows.fortitude","Fortitude Bonus","Bonus to Fortitude saves."],
+          ["savingThrows.reflex","Reflex Bonus","Bonus to Reflex saves."],
+          ["movement.allSpeeds","All Speeds","Bonus applied to all movement speeds, in feet."]
+        ].map(([path,label,help]) => ({
+          path, label, help, value: getPath(stored.modifiers ?? {}, path) ?? ""
+        }))
       };
       const textEditor = foundry.applications?.ux?.TextEditor?.implementation;
       data.enrichedDescription = textEditor?.enrichHTML
@@ -140,32 +140,29 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
           ...(submitted.stats ?? {})
         }
       };
-      const modifiersText = formData.mechComponentModifiersJson;
-      if (modifiersText !== undefined) {
-        try {
-          const parsed = modifiersText.trim() ? JSON.parse(modifiersText) : {};
-          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") throw new Error("Component modifiers must be a JSON object.");
-          component.modifiers = parsed;
-        } catch (error) {
-          ui.notifications.error("Component modifiers must be valid JSON.");
-          throw error;
+      const submittedModifiers = expanded.mechComponentModifier ?? {};
+      delete expanded.mechComponentModifier;
+      component.modifiers = foundry.utils.deepClone(base?.modifiers ?? {});
+      for (const [path] of [
+        ["hitPoints.base"],["hitPoints.advancement"],["defenses.eac"],["defenses.kac"],
+        ["savingThrows.fortitude"],["savingThrows.reflex"],["movement.allSpeeds"]
+      ]) {
+        const raw = getPath(submittedModifiers, path);
+        if (raw === undefined) continue;
+        const text = String(raw).trim();
+        if (!text) {
+          const parts = path.split(".");
+          const leaf = parts.pop();
+          const parent = parts.reduce((object, key) => object?.[key], component.modifiers);
+          if (parent && typeof parent === "object") delete parent[leaf];
+          continue;
         }
-        delete formData.mechComponentModifiersJson;
-        delete expanded.mechComponentModifiersJson;
-      }
-      const detailsText = formData.mechComponentDetailsJson;
-      if (detailsText !== undefined) {
-        try {
-          const parsed = detailsText.trim() ? JSON.parse(detailsText) : {};
-          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") throw new Error("Additional component data must be a JSON object.");
-          component.details = parsed;
-        } catch (error) {
-          ui.notifications.error("Additional component data must be valid JSON.");
-          throw error;
+        const numeric = Number(text);
+        if (!Number.isFinite(numeric)) {
+          ui.notifications.error(`Enter a valid number for ${path.split(".").pop()}.`);
+          return;
         }
-        delete formData.mechComponentDetailsJson;
-        delete expanded.mechComponentDetailsJson;
-        delete expanded.mechComponentDetailsJson;
+        foundry.utils.setProperty(component.modifiers, path, numeric);
       }
       if (!Object.prototype.hasOwnProperty.call(COMPONENT_FIELDS, component.category)) {
         ui.notifications.warn("Choose a valid Mech component category before saving.");
