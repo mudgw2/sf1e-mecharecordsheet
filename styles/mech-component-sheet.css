@@ -137,3 +137,58 @@
 @media (max-width: 600px) {
   .mech-component-item-sheet .mech-component-stat-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Compact, numeric-first component statistics layout. */
+.mech-component-item-sheet .mech-component-stat-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.mech-component-item-sheet .mech-component-stat-grid .form-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 6px;
+}
+.mech-component-item-sheet .mech-component-stat-grid .form-group > label {
+  min-width: 0;
+  margin: 0;
+}
+.mech-component-item-sheet .mech-component-stat-grid input[type="number"] {
+  width: 5.25em;
+  max-width: 100%;
+  justify-self: start;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mech-component-item-sheet .mech-component-stat-grid select,
+.mech-component-item-sheet .mech-component-stat-grid input[type="text"] {
+  min-width: 0;
+  width: 100%;
+}
+.mech-component-item-sheet .mech-component-stat-grid .stacked {
+  grid-column: 1 / -1;
+}
+.mech-component-item-sheet .mech-field-warning {
+  color: #f2c94c;
+  cursor: help;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.mech-component-item-sheet .mech-field-warning[hidden] { display: none; }
+.mech-component-item-sheet .form-group.has-mech-warning {
+  padding: 3px 5px;
+  border-left: 3px solid #e6b422;
+  background: rgba(230, 180, 34, 0.13);
+}
+.mech-component-item-sheet .mech-field-suffix {
+  font-size: 0.8em;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .mech-component-item-sheet .mech-component-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .mech-component-item-sheet .mech-component-stat-grid { grid-template-columns: 1fr; }
+}
