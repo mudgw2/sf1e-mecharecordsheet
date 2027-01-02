@@ -287,9 +287,21 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
   const operatorValues = [Number(operator?.stats?.bab), Number(operator?.stats?.pilotingRanks)].filter(Number.isFinite);
   const operatorBonus = isDamage ? 0 : Math.max(...operatorValues);
   if (!isDamage && !operatorValues.length) return null;
-  // Tech Revolution: mech tier BAB + upper-limb bonuses + the acting operator's
-  // BAB or Piloting ranks. Operator ability modifiers are deliberately excluded.
-  const mechAttack = (MECH_TIER_ATTACK[tier] ?? 8) + operatorBonus + limbBonus;
+  // Tech Revolution: tier BAB + the firing operator's higher BAB/Piloting
+  // ranks + upper-limb bonuses. Apply the attack penalty from the weapon's
+  // installed location when that system is malfunctioning.
+  const installation = item.flags?.["sfrpg-mech-sheet"]?.weaponInstallation ?? {};
+  const location = String(installation.installLocation ?? "").toLowerCase();
+  const failureKey = location === "upper limb" ? "failUpperLimbs"
+    : location === "lower limb" ? "failLowerLimbs"
+    : location === "frame" ? "failFrame" : null;
+  const failure = failureKey ? (mech[failureKey] ?? {}) : {};
+  if (!isDamage && failure.inop) {
+    ui.notifications.warn(`${item.name} cannot be fired because its ${location} system is inoperable.`);
+    return null;
+  }
+  const failurePenalty = !isDamage && failure.malf ? -2 : 0;
+  const mechAttack = (MECH_TIER_ATTACK[tier] ?? 8) + operatorBonus + limbBonus + failurePenalty;
   const ability = melee ? "str" : "dex";
   const abilityMod = Number(actor.system?.abilities?.[ability]?.mod) || 0;
   const prior = {
