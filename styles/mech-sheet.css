@@ -1912,6 +1912,26 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
   border-color: var(--mech-accent-bright, #9aa8b8) !important;
 }
 
+/* Keep the Mecha sheet's ApplicationV2 controls readable even when the
+   sheet is opened through Foundry's default-sheet configuration (no theme class). */
+.application.sheet.sfrpg.actor.vehicle.mech-record-sheet .window-header .header-control {
+  color: #e2e7ed !important;
+  background: #171c22 !important;
+  border: 1px solid #4a5562 !important;
+  box-shadow: none !important;
+}
+.application.sheet.sfrpg.actor.vehicle.mech-record-sheet .window-header .header-control::before {
+  color: #e2e7ed !important;
+}
+.application.sheet.sfrpg.actor.vehicle.mech-record-sheet .window-header .header-control:hover {
+  color: #ffffff !important;
+  background: #667383 !important;
+  border-color: #9aa8b8 !important;
+}
+.application.sheet.sfrpg.actor.vehicle.mech-record-sheet .window-header .header-control:hover::before {
+  color: #ffffff !important;
+}
+
 /* Foundry V14 header controls use Font Awesome glyphs on ::before, not child <i> tags.
    Restore the icon font explicitly; the sheet's typography was overriding it. */
 .application .window-header .header-control::before {
