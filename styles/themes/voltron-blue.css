@@ -1,0 +1,9 @@
+/* Voltron Blue palette. Foundry applies theme-voltron-blue to the configured sheet window. */
+.theme-voltron-blue {
+  --mech-accent: #2469b3;
+  --mech-accent-bright: #4b9bea;
+  --mech-accent-hover: #70b5ff;
+  --mech-accent-secondary: #8acbe8;
+  --mech-accent-glow: rgba(36,105,179,.6);
+  --mech-accent-glow-soft: rgba(36,105,179,.4);
+}
