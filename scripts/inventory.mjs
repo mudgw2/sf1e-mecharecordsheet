@@ -456,9 +456,11 @@ export async function handleMechWeaponReload(sheet, event) {
   if (!weapon || !stats || !Number.isInteger(capacity) || capacity <= 0 || !sheet.actor.isOwner) return;
   const ammo = weapon.flags?.["sfrpg-mech-sheet"]?.weaponAmmunition ?? {};
   const current = Number.isInteger(Number(ammo.current)) ? Math.max(0, Math.min(capacity, Number(ammo.current))) : capacity;
-  const reserveSystems = [...sheet.actor.items].filter(entry => isInstalledMechComponent(entry) &&
-    String(getMechComponent(entry)?.componentId ?? "").toLowerCase() === "ammoreserve00000").length;
-  const reserveMaximum = 2 + reserveSystems * 2;
+  // One or more installed Ammo Reserve systems add two reloads to the
+  // Mecha's normal two-reload allowance. Additional copies do not stack.
+  const hasAmmoReserve = [...sheet.actor.items].some(entry => isInstalledMechComponent(entry) &&
+    String(getMechComponent(entry)?.componentId ?? "").toLowerCase() === "ammoreserve00000");
+  const reserveMaximum = hasAmmoReserve ? 4 : 2;
   const spent = Number.isInteger(Number(ammo.reservesSpent)) ? Math.max(0, Math.min(reserveMaximum, Number(ammo.reservesSpent))) : 0;
   if (current >= capacity) { ui.notifications.info(`${weapon.name} is already fully loaded.`); return; }
   if (spent >= reserveMaximum) { ui.notifications.warn(`${weapon.name} has no reload reserves remaining.`); return; }
