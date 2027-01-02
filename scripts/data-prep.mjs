@@ -102,14 +102,12 @@ export async function prepareMechData(sheetInstance, options) {
         (threshold === "twoThirds" && (storedThreshold.includes("2/3") || storedThreshold.includes("twothird"))) ||
         (threshold === "oneThird" && (storedThreshold.includes("1/3") || storedThreshold.includes("onethird")));
     }) ?? null;
-    const results = data.mech.failureRollHistory.filter(entry => entry.label === label);
-    return { threshold, label, pending, hasPending: Boolean(pending), results };
+    return { threshold, label, pending, hasPending: Boolean(pending) };
   });
-  data.mech.showHpFailureColumns = data.mech.pendingSystemFailures.length > 0 || data.mech.failureRollHistory.length > 0;
-  data.mech.hpFailureNotices = {
-    twoThirds: Boolean(data.mech.failureThresholds.twoThirds),
-    oneThird: Boolean(data.mech.failureThresholds.oneThird)
-  };
+  data.mech.showPendingHpFailures = data.mech.pendingSystemFailures.length > 0;
+  data.mech.hpFailureConditionMessages = data.mech.failureRollHistory.map(entry =>
+    `HP Damage System Failure - ${entry.system}`
+  );
   data.mech.wrecked = Boolean(storedFlags.wrecked);
   data.mech.destroyed = Boolean(storedFlags.destroyed);
   const failureDefinitions = [
