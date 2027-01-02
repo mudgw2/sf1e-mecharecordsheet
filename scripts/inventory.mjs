@@ -432,7 +432,7 @@ export async function handleItemRoll(sheet, event) {
   try {
     if (isDamage) return await item.rollDamage({ event });
     const result = await item.rollAttack({ event });
-    if (mechWeaponStats) {
+    if (mechWeaponStats && result !== null && result !== undefined) {
       const capacity = Number(mechWeaponStats.capacity);
       if (Number.isInteger(capacity) && capacity > 0) {
         const ammo = item.flags?.["sfrpg-mech-sheet"]?.weaponAmmunition ?? {};
