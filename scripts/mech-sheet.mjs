@@ -2,6 +2,7 @@ import { prepareMechData } from "./data-prep.mjs";
 import { logAction, usePPAbility, rollSystemFailure, resolvePendingSystemFailure } from "./actions.mjs";
 import { handleDropItem, handleItemRoll, handleItemEdit, handleItemDelete, handleRemoveMechComponent, handleRemoveCrewMember, handleCrewDrop, handleAddMechWeapon, handleAddWeapon, handleWeaponOperatorChange, handleWeaponInstallationChange, handleMechWeaponReload, handleMechWeaponReserveRestore } from "./inventory.mjs";
 import { persistMechField, persistPPAbilities, addPPAbility, removePPAbility, resetMechResource, clearActionLog } from "./persistence.mjs";
+import { applyMechSheetTheme } from "./mech-themes.mjs";
 
 function updateMechResourceProgress(html, resource) {
   const cardSelector = { hp: ".health", sp: ".shields", pp: ".power" }[resource];
@@ -211,6 +212,7 @@ export function createMechSheetClass() {
 
     activateListeners(html) {
       super.activateListeners(html);
+      applyMechSheetTheme(this, this.actor);
 
       // Apply the resource health thresholds immediately on first render.
       for (const resource of ["hp", "sp", "pp"]) updateMechResourceProgress(html, resource);
