@@ -2,7 +2,7 @@
   "id": "sfrpg-mech-sheet",
   "title": "Starfinder 1e Mech Record Sheet",
   "description": "Adds a Mech Record Sheet with numeric component statistics and non-blocking field warnings and rich-text descriptions.",
-  "version": "1.0.145",
+  "version": "1.0.146",
   "compatibility": {
     "minimum": "12",
     "verified": "14"
