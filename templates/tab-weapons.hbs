@@ -72,21 +72,27 @@
   .mech-weapons-layout .weapon-reserve-pip.is-available { background:#3989c9; border-radius:1px; }
   .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button,
   .mech-weapons-layout .weapon-ammo-line > button.weapon-reserve-restore-button {
-    display:inline-flex !important; flex:0 0 10px !important; align-items:center; justify-content:center;
-    box-sizing:border-box; margin:0 0 0 3px !important; padding:0 !important;
-    width:10px !important; min-width:10px !important; max-width:10px !important;
+    appearance:none !important; -webkit-appearance:none !important;
+    display:inline-flex !important; flex:0 0 10px !important;
+    align-items:center !important; justify-content:center !important;
+    box-sizing:border-box !important; margin:0 0 0 3px !important;
+    padding:0 !important; width:10px !important; min-width:10px !important; max-width:10px !important;
     height:10px !important; min-height:10px !important; max-height:10px !important;
-    line-height:10px; font-size:9px; background:transparent; border:0; border-radius:0;
-    vertical-align:middle; box-shadow:none;
+    line-height:10px !important; font-size:9px !important;
+    color:#fff !important; background:transparent !important;
+    border:0 !important; outline:0 !important; border-radius:0 !important;
+    vertical-align:middle !important; box-shadow:none !important;
   }
-  .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button { color:#72c98b; }
-  .mech-weapons-layout .weapon-ammo-line > button.weapon-reserve-restore-button { color:#6da9df; }
   .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button i,
   .mech-weapons-layout .weapon-ammo-line > button.weapon-reserve-restore-button i {
-    display:block; width:9px; height:9px; margin:0; padding:0; font-size:9px; line-height:9px;
+    display:block !important; width:9px !important; height:9px !important;
+    margin:0 !important; padding:0 !important; font-size:9px !important;
+    line-height:9px !important; color:#fff !important;
   }
   .mech-weapons-layout .weapon-ammo-line > button.weapon-reload-button:hover:not(:disabled),
-  .mech-weapons-layout .weapon-ammo-line > button.weapon-reserve-restore-button:hover:not(:disabled) { color:#fff; background:transparent; }
+  .mech-weapons-layout .weapon-ammo-line > button.weapon-reserve-restore-button:hover:not(:disabled) {
+    color:#fff !important; background:transparent !important; border:0 !important;
+  }
   .mech-weapons-layout .weapon-reload-button:disabled { opacity:.35; cursor:not-allowed; }
   .mech-weapons-layout .item-group-header {
     margin:0; padding:4px 8px; background:#1a202c; color:#fff;
