@@ -50,7 +50,7 @@ export function registerMechComponentDataModel() {
   CONFIG.Item.typeIcons ??= {};
   CONFIG.Item.typeIcons[COMPONENT_TYPE] = "fas fa-gears";
   CONFIG.Item.typeLabels ??= {};
-  CONFIG.Item.typeLabels[COMPONENT_TYPE] = "Mecha Component";
+  CONFIG.Item.typeLabels[COMPONENT_TYPE] = `TYPES.Item.${COMPONENT_TYPE}`;
 
   console.log("SFRPG Mech Sheet | Registered structured Mecha Component Item data model.");
 }
