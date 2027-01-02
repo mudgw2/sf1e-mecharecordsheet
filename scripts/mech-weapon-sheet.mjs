@@ -118,6 +118,11 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
     const level = Number(value("weaponLevel"));
     const slots = Number(value("slots"));
     const multiplier = Number(value("mpCostMultiplier"));
+    const actorTier = Number(this.item.parent?.getFlag?.(MODULE_ID, "mechData")?.tier);
+    if (Number.isInteger(actorTier) && actorTier >= 1 && actorTier <= 20 && level > actorTier + 1) {
+      ui.notifications.warn(`A tier ${actorTier} Mecha cannot use a weapon above level ${actorTier + 1}.`);
+      return;
+    }
     const capacityRaw = value("capacity");
     const capacity = capacityRaw === "" ? null : Number(capacityRaw);
     const slotTypes = [...root.querySelectorAll('[name="slotTypes"]:checked')].map(input => input.value.toLowerCase()).filter(v => SLOT_TYPES.includes(v));
