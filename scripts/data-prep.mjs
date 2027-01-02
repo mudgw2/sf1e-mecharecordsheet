@@ -99,8 +99,8 @@ export async function prepareMechData(sheetInstance, options) {
       const storedLabel = String(entry?.label ?? "").toLowerCase();
       return storedThreshold === threshold.toLowerCase() ||
         storedLabel === label.toLowerCase() ||
-        (threshold === "twoThirds" && /(?:2\\s*\\/\\s*3|two.?third)/.test(storedThreshold)) ||
-        (threshold === "oneThird" && /(?:1\\s*\\/\\s*3|one.?third)/.test(storedThreshold));
+        (threshold === "twoThirds" && (storedThreshold.includes("2/3") || storedThreshold.includes("twothird"))) ||
+        (threshold === "oneThird" && (storedThreshold.includes("1/3") || storedThreshold.includes("onethird")));
     }) ?? null;
     const results = data.mech.failureRollHistory.filter(entry => entry.label === label);
     return { threshold, label, pending, hasPending: Boolean(pending), results };
