@@ -1,0 +1,43 @@
+
+.sfrpg-mech-weapon-sheet .window-content{padding:0;overflow:auto;background:#13171f;color:#d1d9e6}
+.sfrpg-mech-weapon-sheet .mech-weapon-form{display:flex;flex-direction:column;min-height:100%;background:#13171f;color:#d1d9e6;font-family:Roboto,Arial,sans-serif}
+.sfrpg-mech-weapon-sheet .mech-weapon-header{display:grid;grid-template-columns:112px minmax(0,1fr) 150px;gap:14px;align-items:center;padding:14px;background:linear-gradient(110deg,#202a38,#151b25);}
+.sfrpg-mech-weapon-sheet .mech-weapon-art{position:relative;width:104px;height:104px;background:#0c1017;display:grid;place-items:center}
+.sfrpg-mech-weapon-sheet .mech-weapon-art img{width:100%;height:100%;object-fit:contain}
+.sfrpg-mech-weapon-sheet .mech-weapon-art button{position:absolute;right:3px;bottom:3px;width:28px;height:26px;padding:0;background:#235683;color:#fff;}
+.sfrpg-mech-weapon-sheet .mech-weapon-title{display:grid;gap:4px;min-width:0}
+.sfrpg-mech-weapon-sheet label{display:grid;gap:4px;color:#aebbd0;font-size:.82rem;font-weight:700}
+.sfrpg-mech-weapon-sheet input,.sfrpg-mech-weapon-sheet select,.sfrpg-mech-weapon-sheet textarea,.sfrpg-mech-weapon-sheet [contenteditable=true]{width:100%;min-width:0;box-sizing:border-box;background:#0e141d;color:#d1d9e6;padding:7px}
+.sfrpg-mech-weapon-sheet select option{background:#0e141d;color:#d1d9e6}
+.sfrpg-mech-weapon-sheet .mech-weapon-title input:first-of-type{font-size:1.25rem;font-weight:700;color:#fff}
+.sfrpg-mech-weapon-sheet .mech-weapon-level{display:grid;gap:4px;text-align:center;padding:10px 6px;background:#101722;}
+.sfrpg-mech-weapon-sheet .mech-weapon-level span{font-size:.68rem;letter-spacing:1px;color:var(--mech-accent, #c47a32);font-weight:800}
+.sfrpg-mech-weapon-sheet .mech-weapon-level strong{font-size:2rem;color:#fff}
+.sfrpg-mech-weapon-sheet .mech-weapon-level small,.sfrpg-mech-weapon-sheet .hint{color:#8fa0b8}
+.sfrpg-mech-weapon-sheet .mech-weapon-tabs{display:flex;gap:4px;padding:8px 12px;background:#202733;}
+.sfrpg-mech-weapon-sheet .mech-weapon-tabs [data-tab]{padding:8px 14px;color:#8fa0b8;font-weight:800;text-transform:uppercase;letter-spacing:.8px;cursor:pointer;text-decoration:none}
+.sfrpg-mech-weapon-sheet .mech-weapon-tabs [data-tab].active{color:#fff;background:#2b3544}
+.sfrpg-mech-weapon-sheet .mech-weapon-tab-content{padding:14px;flex:1}
+.sfrpg-mech-weapon-sheet .mech-weapon-tab-content>[hidden]{display:none!important}
+
+
+.sfrpg-mech-weapon-sheet .mech-weapon-panel textarea{resize:vertical}
+.sfrpg-mech-weapon-sheet .mech-weapon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sfrpg-mech-weapon-sheet .mech-weapon-wide{margin-top:12px}
+.sfrpg-mech-weapon-sheet .mech-weapon-description-editor{min-height:240px;overflow:auto;line-height:1.45;padding:10px;border:1px solid #344154;background:#0e141d;color:#d1d9e6}
+.sfrpg-mech-weapon-sheet .mech-weapon-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.sfrpg-mech-weapon-sheet .mech-weapon-overview>div{display:grid;gap:4px;padding:10px;background:#202733;border-left:3px solid var(--mech-accent, #c47a32);min-width:0}
+.sfrpg-mech-weapon-sheet .mech-weapon-overview small{color:#8fa0b8;font-size:.68rem;font-weight:800;letter-spacing:.8px}
+.sfrpg-mech-weapon-sheet .mech-weapon-overview strong{color:#fff;overflow-wrap:anywhere}
+.sfrpg-mech-weapon-sheet .mech-weapon-description-label{display:grid;gap:6px}
+.sfrpg-mech-weapon-sheet .mech-weapon-slot-options{min-width:0;margin:0;padding:8px 10px;border:1px solid #344154}
+.sfrpg-mech-weapon-sheet .mech-weapon-slot-options legend{padding:0 5px;color:#aebbd0;font-size:.82rem;font-weight:700}
+.sfrpg-mech-weapon-sheet .mech-weapon-slot-checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+.sfrpg-mech-weapon-sheet .mech-weapon-slot-checks label{display:flex;align-items:center;gap:7px;font-size:.9rem}
+.sfrpg-mech-weapon-sheet .mech-weapon-slot-checks input{width:auto;min-width:0;accent-color:var(--mech-accent, #c47a32)}
+.sfrpg-mech-weapon-sheet .mech-weapon-slot-options small{display:block;margin-top:6px;color:#8fa0b8}
+.sfrpg-mech-weapon-sheet .mech-weapon-footer{position:sticky;bottom:0;z-index:2;border-top:1px solid #344154}
+@media(max-width:600px){.sfrpg-mech-weapon-sheet .mech-weapon-overview{grid-template-columns:1fr}}
+.sfrpg-mech-weapon-sheet .mech-weapon-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#202733;color:#8fa0b8;font-size:.72rem;letter-spacing:.7px}
+.sfrpg-mech-weapon-sheet .mech-weapon-footer button{background:#235683;color:white;font-weight:700;padding:7px 14px;cursor:pointer}
+@media(max-width:600px){.sfrpg-mech-weapon-sheet .mech-weapon-header{grid-template-columns:84px minmax(0,1fr)}.sfrpg-mech-weapon-sheet .mech-weapon-art{width:80px;height:80px}.sfrpg-mech-weapon-sheet .mech-weapon-level{grid-column:1/-1}.sfrpg-mech-weapon-sheet .mech-weapon-grid{grid-template-columns:1fr}}
