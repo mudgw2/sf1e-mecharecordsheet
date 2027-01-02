@@ -35,7 +35,7 @@
     <table class="sfrpg-table" style="width:100%;border-collapse:collapse;margin-top:4px;">
       <thead>
         <tr style="border-bottom:1px solid #2d3848;background:#10141d;">
-          <th style="width:58px;text-align:center;padding:5px 3px;">
+          <th style="width:76px;min-width:76px;text-align:center;padding:5px 3px;">
             <button type="button" class="roll-system-failure-btn mech-failure-roll-btn" title="Manually roll an additional System Failure (1d20)">
               <i class="fas fa-dice-d20" aria-hidden="true"></i><span>d20</span>
             </button>
@@ -48,7 +48,7 @@
       </thead>
       <tbody>
         <tr class="mech-failure-row-{{#if mech.failUpperLimbs.inop}}inoperable{{else if mech.failUpperLimbs.malf}}malfunction{{/if}}" style="border-bottom:1px solid #1a202c;height:30px;">
-          <td class="failure-range" style="text-align:center;color:#fff!important;font-weight:800;">1–5</td>
+          <td class="failure-range" style="width:76px;min-width:76px;white-space:nowrap;text-align:center;color:#fff!important;font-weight:800;">1–5</td>
           <td style="font-weight:500;">Upper Limbs</td>
           <td align="center"><span class="mech-failure-system-status mech-failure-system-status-{{mech.failureSystems.upperLimbs.statusClass}}" style="font-size:.76em;font-weight:800;color:{{#if mech.failUpperLimbs.inop}}#ff6262{{else if mech.failUpperLimbs.malf}}#e2c21f{{else}}#62d98b{{/if}};">{{mech.failureSystems.upperLimbs.status}}</span></td>
           <td align="center"><input class="mech-input" type="checkbox" data-field="failUpperLimbs.malf" {{checked mech.failUpperLimbs.malf}} style="cursor:pointer;width:15px;height:15px;"/></td>
