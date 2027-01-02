@@ -4,7 +4,7 @@
   "description": "Adds a Mech Record Sheet with numeric component statistics and non-blocking field warnings and rich-text descriptions.",
   "version": "1.0.152",
   "compatibility": {
-    "minimum": "12",
+    "minimum": "13",
     "verified": "14"
   },
   "authors": [
