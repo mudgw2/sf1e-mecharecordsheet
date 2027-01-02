@@ -123,13 +123,10 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
       ui.notifications.warn(`A tier ${actorTier} Mecha cannot use a weapon above level ${actorTier + 1}.`);
       return;
     }
-    const capacityRaw = value("capacity");
-    const capacity = capacityRaw === "" ? null : Number(capacityRaw);
     const slotTypes = [...root.querySelectorAll('[name="slotTypes"]:checked')].map(input => input.value.toLowerCase()).filter(v => SLOT_TYPES.includes(v));
     if (!name || !Number.isInteger(level) || level < 1 || level > 20 || !Number.isInteger(slots) || slots < 1 || slots > 4
-      || !slotTypes.length || !Number.isFinite(multiplier) || multiplier < 0
-      || (capacity !== null && (!Number.isInteger(capacity) || capacity < 0))) {
-      ui.notifications.warn("Check the weapon name, level (1–20), slot count (1–4), allowed locations, capacity and MP multiplier."); return;
+      || !slotTypes.length || !Number.isFinite(multiplier) || multiplier < 0) {
+      ui.notifications.warn("Check the weapon name, level (1–20), slot count (1–4), allowed locations and MP multiplier."); return;
     }
     const {component, reference, stats} = readWeapon(this.item);
     const category = value("damageCategory");
@@ -138,7 +135,7 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
     const nextStats = {
       ...stats, type:value("weaponType"), weaponType:value("weaponType"), level, weaponLevel:level,
       damage:category, damageCategory:category, damageType:value("damageType"), range:value("range").trim(),
-      critical:value("critical").trim(), capacity, usage:value("usage").trim(),
+      critical:value("critical").trim(),
       // Keep both the display summary and the canonical numeric/location fields
       // consumed by the Mech component and installation code.
       slots:slotSummary, slotCount:slots, slotsRequired:slots,
