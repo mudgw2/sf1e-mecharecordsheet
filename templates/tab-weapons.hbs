@@ -62,6 +62,16 @@
   .mech-weapons-layout .weapon-equipped-control input { width:15px; height:15px; margin:0; accent-color:#75b9df; cursor:pointer; }
   .mech-weapons-layout .weapon-equipped-control:has(input:checked) { color:#e5b45c; }
   .mech-weapons-layout .weapon-equipped-location { display:block; margin:3px 0 0 38px; color:#8190a3; font-size:.68em; }
+  .mech-weapons-layout .weapon-ammo-line { display:flex; align-items:center; flex-wrap:wrap; gap:5px 12px; margin:4px 0 0 38px; color:#9aa9bd; font-size:.72em; }
+  .mech-weapons-layout .weapon-ammo-group { display:inline-flex; align-items:center; gap:4px; }
+  .mech-weapons-layout .weapon-ammo-label { color:#8190a3; font-size:.9em; font-weight:700; letter-spacing:.04em; }
+  .mech-weapons-layout .weapon-ammo-pips { display:inline-flex; align-items:center; gap:3px; min-height:10px; }
+  .mech-weapons-layout .weapon-ammo-pip { display:inline-block; width:8px; height:8px; border-radius:1px; background:#69727e; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25); }
+  .mech-weapons-layout .weapon-ammo-pip.is-loaded { background:#35b56a; }
+  .mech-weapons-layout .weapon-reserve-pip { display:inline-flex; align-items:center; justify-content:center; width:9px; height:9px; color:#080b10; font-size:11px; line-height:9px; font-weight:900; }
+  .mech-weapons-layout .weapon-reserve-pip.is-available { background:#3989c9; border-radius:1px; }
+  .mech-weapons-layout .weapon-reload-button { margin:0 0 0 2px; padding:1px 6px; min-height:19px; height:19px; line-height:16px; font-size:.68em; color:#c8d8e8; background:#263d53; border:1px solid #42617e; border-radius:3px; }
+  .mech-weapons-layout .weapon-reload-button:disabled { opacity:.35; cursor:not-allowed; }
   .mech-weapons-layout .item-group-header {
     margin:0; padding:4px 8px; background:#1a202c; color:#fff;
     border-bottom:1px solid #2d3848; font-size:.75em;
@@ -121,6 +131,13 @@
           <span class="weapon-attack-stat">Attack uses the higher of BAB or Piloting ranks{{#if this.attackStatisticLabel}}: <strong>{{this.attackStatisticLabel}}</strong>{{/if}}</span>
         </div>
         {{#if this.mechWeaponInstalled}}<small class="weapon-equipped-location">Mount: {{this.mechWeaponInstallLocation}}</small>{{/if}}
+        {{#if this.hasAmmoTracker}}
+        <div class="weapon-ammo-line" aria-label="Ammunition and reload reserves">
+          <span class="weapon-ammo-group"><span class="weapon-ammo-label">AMMO</span><span class="weapon-ammo-pips">{{#each this.ammoPips}}<span class="weapon-ammo-pip {{#if this.loaded}}is-loaded{{/if}}" title="{{#if this.loaded}}Available ammunition{{else}}Expended ammunition{{/if}}"></span>{{/each}}</span></span>
+          <span class="weapon-ammo-group"><span class="weapon-ammo-label">RESERVES</span><span class="weapon-ammo-pips">{{#each this.reservePips}}<span class="weapon-reserve-pip {{#if this.available}}is-available{{/if}}" title="{{#if this.available}}Available reload{{else}}Reload expended{{/if}}">{{#unless this.available}}×{{/unless}}</span>{{/each}}</span></span>
+          <button type="button" class="weapon-reload-button" data-item-id="{{this.id}}" {{#unless this.canReload}}disabled{{/unless}} title="Reload as a move action">Reload</button>
+        </div>
+        {{/if}}
         {{/if}}
       </li>
       {{else}}
