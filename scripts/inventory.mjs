@@ -3,7 +3,7 @@ import { getMechComponent, getMechComponentForInstallation, validateMechComponen
 import { openMechWeaponSheet } from "./mech-weapon-sheet.mjs";
 import { getMechWeaponDamage } from "./mech-weapon-damage.mjs";
 
-export async function handleDropItem(sheet, event, data) {
+export async function handleDropItem(sheet, event, data, fallback = null) {
   if (!sheet.actor.isOwner || !data) return false;
 
   // Crew assignment: accept Actor directory entries and canvas Token documents.
@@ -66,6 +66,7 @@ export async function handleDropItem(sheet, event, data) {
   }
 
   // 2. DEFAULT FALLBACK: Pass back to native ActorSheet _onDropItem (handles sorting & directory drops)
+  if (typeof fallback === "function") return fallback();
   const ParentSheet = foundry.appv1?.sheets?.ActorSheet ?? globalThis.ActorSheet;
   return ParentSheet.prototype._onDropItem.call(sheet, event, data);
 }
