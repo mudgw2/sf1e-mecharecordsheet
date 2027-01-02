@@ -35,9 +35,6 @@ const COMPONENT_FIELDS = {
   ]
 };
 
-const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c =>
-  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
-);
 const getPath = (object, path) => path.split(".").reduce((value, key) => value?.[key], object);
 
 export function createMechComponentItemSheetClass(NativeItemSheet) {
@@ -93,18 +90,19 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
           catalogueCompleteness: legacyData?.catalogueCompleteness ?? ""
         }, null, 2)
       };
+      const textEditor = foundry.applications?.ux?.TextEditor?.implementation;
+      data.enrichedDescription = textEditor?.enrichHTML
+        ? await textEditor.enrichHTML(this.item.system?.description?.value ?? "", { async: true })
+        : (this.item.system?.description?.value ?? "");
       data.componentCategories = Object.keys(COMPONENT_FIELDS).map(value => ({
         value, label: value, selected: value === category
       }));
-      // Render only the selected category's controls. Several categories reuse
-      // field names (for example ability and special); rendering every category
-      // creates duplicate form names and Foundry serializes those as arrays.
       data.componentFields = (COMPONENT_FIELDS[category] ?? []).map(([path,label,type]) => ({
         path, label, type, isTextarea: type === "textarea", isNumber: type === "number",
         value: getPath(data.mechComponent.stats, path) ?? ""
       }));
       data.cssClass = `${data.cssClass || ""} mech-component-item-sheet`.trim();
-      data.itemType = "Mecha Component";
+      data.itemType = "Mech Component";
       return data;
     }
 
@@ -146,9 +144,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       if (modifiersText !== undefined) {
         try {
           const parsed = modifiersText.trim() ? JSON.parse(modifiersText) : {};
-          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") {
-            throw new Error("Component modifiers must be a JSON object.");
-          }
+          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") throw new Error("Component modifiers must be a JSON object.");
           component.modifiers = parsed;
         } catch (error) {
           ui.notifications.error("Component modifiers must be valid JSON.");
@@ -161,9 +157,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       if (detailsText !== undefined) {
         try {
           const parsed = detailsText.trim() ? JSON.parse(detailsText) : {};
-          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") {
-            throw new Error("Additional component data must be a JSON object.");
-          }
+          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") throw new Error("Additional component data must be a JSON object.");
           component.details = parsed;
         } catch (error) {
           ui.notifications.error("Additional component data must be valid JSON.");
@@ -174,7 +168,7 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         delete expanded.mechComponentDetailsJson;
       }
       if (!Object.prototype.hasOwnProperty.call(COMPONENT_FIELDS, component.category)) {
-        ui.notifications.warn("Choose a valid Mecha component category before saving.");
+        ui.notifications.warn("Choose a valid Mech component category before saving.");
         return;
       }
       component.componentId = component.componentId || legacyData.componentId || `custom-${this.item.id}`;
@@ -188,10 +182,6 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         const value = getPath(component.stats, path);
         const numeric = typeof value === "string" && value.trim() === "" ? NaN : Number(value);
         if (!Number.isFinite(numeric)) {
-          // Foundry's live form submission can turn blank number inputs into NaN,
-          // the string "NaN", or another non-finite value. Never let those values
-          // poison the structured data. Restore the last saved value when present;
-          // otherwise leave this statistic unset.
           const previous = getPath(base?.stats ?? {}, path);
           const previousNumeric = typeof previous === "string" && previous.trim() === "" ? NaN : Number(previous);
           if (previous !== undefined && previous !== null && previous !== "" && Number.isFinite(previousNumeric)) {
@@ -209,20 +199,13 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
       expanded.system ??= {};
       expanded.system.mechComponent = component;
 
-      // Mirror structured data to the established flag path until all actor-side
-      // readers have been migrated to system.mechComponent.
       const existing = foundry.utils.deepClone(this.item.flags?.[MODULE_ID]?.mechComponent ?? {});
       const mirrored = {
-        ...existing,
-        ...component,
-        stats: component.stats,
-        modifiers: component.modifiers,
-        category: component.category,
-        source: component.source,
-        summary: component.summary,
+        ...existing, ...component,
+        stats: component.stats, modifiers: component.modifiers, category: component.category,
+        source: component.source, summary: component.summary,
         componentId: component.componentId || existing.componentId || `custom-${this.item.id}`,
-        componentType: "mech-component",
-        schemaVersion: 2
+        componentType: "mech-component", schemaVersion: 2
       };
       const nextName = String(expanded.name ?? this.item.name).trim();
       if (!nextName) {
@@ -230,9 +213,6 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         return;
       }
 
-      // Update only the component namespace and the description field exposed by
-      // this sheet. Never submit the expanded form wholesale: that can replace
-      // unrelated system data or flags on an installed Item.
       const update = { name: nextName };
       for (const [key, value] of Object.entries(component)) {
         foundry.utils.setProperty(update, `system.mechComponent.${key}`, foundry.utils.deepClone(value));
@@ -244,7 +224,6 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
           Object.prototype.hasOwnProperty.call(expanded.system.description, "value")) {
         update["system.description.value"] = expanded.system.description.value;
       }
-
       await this.item.update(update);
     }
   };
