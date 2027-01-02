@@ -220,11 +220,28 @@ export function createMechComponentItemSheetClass(NativeItemSheet) {
         componentType: "mech-component",
         schemaVersion: 2
       };
-      await this.item.update({
-        ...expanded,
-        name: String(expanded.name ?? this.item.name).trim(),
-        [`flags.${MODULE_ID}.mechComponent`]: mirrored
-      });
+      const nextName = String(expanded.name ?? this.item.name).trim();
+      if (!nextName) {
+        ui.notifications.warn("A component must have a name.");
+        return;
+      }
+
+      // Update only the component namespace and the description field exposed by
+      // this sheet. Never submit the expanded form wholesale: that can replace
+      // unrelated system data or flags on an installed Item.
+      const update = { name: nextName };
+      for (const [key, value] of Object.entries(component)) {
+        foundry.utils.setProperty(update, `system.mechComponent.${key}`, foundry.utils.deepClone(value));
+      }
+      for (const [key, value] of Object.entries(mirrored)) {
+        foundry.utils.setProperty(update, `flags.${MODULE_ID}.mechComponent.${key}`, foundry.utils.deepClone(value));
+      }
+      if (expanded.system?.description &&
+          Object.prototype.hasOwnProperty.call(expanded.system.description, "value")) {
+        update["system.description.value"] = expanded.system.description.value;
+      }
+
+      await this.item.update(update);
     }
   };
 }
