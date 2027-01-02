@@ -470,6 +470,29 @@ export async function handleMechWeaponReload(sheet, event) {
   await sheet.render(false);
 }
 
+export async function handleMechWeaponReserveRestore(sheet, event) {
+  event.preventDefault(); event.stopPropagation();
+  const id = event.currentTarget?.dataset?.itemId;
+  const weapon = id ? sheet.actor.items.get(id) : null;
+  const stats = weapon ? getMechWeaponStats(weapon) : null;
+  const capacity = Number(stats?.capacity);
+  if (!weapon || !stats || !Number.isInteger(capacity) || capacity <= 0 || !sheet.actor.isOwner) return;
+  const ammo = weapon.flags?.["sfrpg-mech-sheet"]?.weaponAmmunition ?? {};
+  const hasAmmoReserve = [...sheet.actor.items].some(entry => isInstalledMechComponent(entry) &&
+    String(getMechComponent(entry)?.componentId ?? "").toLowerCase() === "ammoreserve00000");
+  const reserveMaximum = hasAmmoReserve ? 4 : 2;
+  const spent = Number.isInteger(Number(ammo.reservesSpent))
+    ? Math.max(0, Math.min(reserveMaximum, Number(ammo.reservesSpent))) : 0;
+  if (spent <= 0) {
+    ui.notifications.info(`${weapon.name} already has all reload reserves available.`);
+    return;
+  }
+  await weapon.update({"flags.sfrpg-mech-sheet.weaponAmmunition": {...ammo, reservesSpent: 0}});
+  await logAction(sheet.actor, `Restored ${weapon.name} reload reserves (${reserveMaximum} available; rearmed between encounters)`);
+  ui.notifications.info(`${weapon.name} reload reserves restored. This is intended for rearming between encounters.`);
+  await sheet.render(false);
+}
+
 export async function handleItemEdit(sheet, event) {
   event.preventDefault();
   event.stopPropagation();
