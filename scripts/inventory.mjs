@@ -578,11 +578,26 @@ async function addMechWeaponReference(sheet, sourceItem, openEditor = false) {
   const source = sourceItem.toObject();
   delete source._id;
   const priorReference = source.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
+  const priorComponent = source.flags?.["sfrpg-mech-sheet"]?.mechComponent ?? {};
+  // Custom Starfinder weapons created through Add Weapon must be explicitly
+  // marked as Mech weapons before they are copied to the Mecha. Catalogue
+  // weapons already carry this metadata and retain their original definition.
+  if (!priorComponent.category) {
+    foundry.utils.setProperty(source, "flags.sfrpg-mech-sheet.mechComponent", {
+      ...priorComponent,
+      category: "Weapon",
+      componentId: `custom-mech-weapon-${source._id ?? foundry.utils.randomID()}`,
+      componentType: "mech-weapon",
+      schemaVersion: 2,
+      stats: foundry.utils.deepClone(priorComponent.stats ?? {})
+    });
+  }
   foundry.utils.setProperty(source, "flags.sfrpg-mech-sheet.weaponReference", {
     ...priorReference,
     sourceUuid: sourceItem.uuid,
     sourceComponentId: sourceItem.id,
     sourcePack: sourceItem.pack ?? null,
+    sourceKind: sourceItem.pack ? "compendium" : "custom",
     addedAt: new Date().toISOString()
   });
   const created = await sheet.actor.createEmbeddedDocuments("Item", [source]);
@@ -640,8 +655,9 @@ export async function handleAddWeapon(sheet, event) {
   event?.stopPropagation?.();
   if (!sheet.actor.isOwner) return false;
   try {
-    // Use Starfinder's native item creation dialog for the base weapon record,
-    // then edit the actor-owned Mecha copy in the dedicated Mecha weapon sheet.
+    // Allow a user-created Starfinder weapon to become a custom Mech weapon.
+    // The copy is tagged as category Weapon, then opened in the dedicated
+    // Mech editor where its level, damage profile, slots and MP cost are set.
     const sourceItem = await Item.implementation.createDialog({}, {}, { types: ["weapon"] });
     if (!sourceItem) return false;
     return await addMechWeaponReference(sheet, sourceItem, true);
