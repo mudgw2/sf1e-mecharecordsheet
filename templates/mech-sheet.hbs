@@ -1562,6 +1562,35 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
 }
 
 
+/* Header details: match the name/tier band's 7px vertical and 12px horizontal inset. */
+.mechsheet .header-details > .header-line {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+}
+.mechsheet .header-details > .header-line > .header-fields {
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.mechsheet .header-details > .header-line > .header-fields label {
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+.mechsheet .header-details > .header-line:first-of-type > .header-fields {
+  gap: 4px !important;
+}
+.mechsheet .header-details > .header-line .mech-derived-value {
+  min-width: 0;
+  line-height: 1.25;
+}
+
 </style>
 
 
