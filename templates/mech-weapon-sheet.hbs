@@ -72,8 +72,6 @@
       <label>Damage Type<select name="damageType">{{#each damageTypes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label>
       <label>Range<input name="range" type="text" value="{{weapon.range}}" placeholder="e.g. 150 ft."></label>
       <label>Critical Effect<input name="critical" type="text" value="{{weapon.critical}}"></label>
-      <label>Capacity<input name="capacity" type="number" min="0" step="1" value="{{weapon.capacity}}"></label>
-      <label>Usage<input name="usage" type="text" value="{{weapon.usage}}"></label>
       <label>Slots Required<input name="slots" type="number" min="1" max="4" step="1" value="{{weapon.slots}}"></label>
       <label>MP Cost per Weapon Level<input name="mpCostMultiplier" type="number" min="0" step="0.1" value="{{weapon.multiplier}}"></label>
       <fieldset class="mech-weapon-slot-options"><legend>Allowed Slot Locations</legend><div class="mech-weapon-slot-checks">{{#each slotOptions}}<label><input type="checkbox" name="slotTypes" value="{{value}}" {{#if selected}}checked{{/if}}><span>{{label}}</span></label>{{/each}}</div><small>Choose every location where this weapon can be installed.</small></fieldset>
