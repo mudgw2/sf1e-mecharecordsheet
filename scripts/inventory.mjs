@@ -266,7 +266,7 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
   const mech = actor.getFlag("sfrpg-mech-sheet", "mechData") ?? {};
   const tier = Math.max(1, Math.min(20, Math.floor(Number(mech.tier) || 1)));
   const damageProfile = getMechWeaponDamage(stats, reference, tier, effectiveStrengthModifier ?? mech.strMod);
-  if (isDamage && !damageProfile.formula) {
+  if (damageProfile.invalidReason || (isDamage && !damageProfile.formula)) {
     ui.notifications.warn(damageProfile.invalidReason ?? "This Mech weapon does not have a valid damage profile.");
     return null;
   }
