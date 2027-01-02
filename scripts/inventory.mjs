@@ -273,7 +273,7 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
   const level = damageProfile.level;
   const melee = damageProfile.melee;
   const attackType = melee ? "melee" : "ranged";
-  const upperLimbs = [...actor.items].filter(entry => String(getMechComponent(entry)?.category ?? "").toLowerCase() === "upper limb");
+  const upperLimbs = [...actor.items].filter(entry => isInstalledMechComponent(entry) && String(getMechComponent(entry)?.category ?? "").toLowerCase() === "upper limb");
   const limbBonus = upperLimbs.reduce((sum, entry) => {
     const component = getMechComponent(entry) ?? {};
     const limb = component.stats ?? {};
