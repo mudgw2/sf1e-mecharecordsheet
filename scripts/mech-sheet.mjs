@@ -241,6 +241,23 @@ export function createMechSheetClass() {
       const html = $(this.element);
       applyMechSheetTheme(this, this.actor);
 
+      // ApplicationV2 is not consistently wiring the primary tab navigation
+      // for this legacy-derived template. Delegate clicks explicitly to the
+      // native V2 tab controller so tab state and section visibility stay in
+      // sync with Foundry's TABS configuration.
+      html.off("click.mechPrimaryTabs", ".sheet-navigation [data-tab]");
+      html.on("click.mechPrimaryTabs", ".sheet-navigation [data-tab]", (event) => {
+        const button = event.currentTarget;
+        const tab = button?.dataset?.tab;
+        const group = button?.dataset?.group;
+        if (!tab || !group || button.classList.contains("active") || event.button !== 0) return;
+        event.preventDefault();
+        this.changeTab(tab, group, {
+          event,
+          navElement: button.closest(".tabs")
+        });
+      });
+
       // Preserve the legacy profile-image picker behavior under ApplicationV2.
       html.off("click.mechImage", ".sheet-header img.profile");
       html.on("click.mechImage", ".sheet-header img.profile", (event) => {
