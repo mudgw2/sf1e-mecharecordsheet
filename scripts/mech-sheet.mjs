@@ -239,6 +239,18 @@ export function createMechSheetClass() {
       html.on("change.mechPersistence", ".mech-input[data-field], .mech-input[data-path]", async (event) => {
         const field = event.currentTarget?.dataset?.field || "";
         await persistMechField(this, event);
+        if (field.startsWith("fail")) {
+          const systemKey = field.split(".")[0];
+          const mechData = this.actor.getFlag("sfrpg-mech-sheet", "mechData") || {};
+          const state = mechData[systemKey] || {};
+          if (!state.malf && !state.inop) {
+            const history = Array.isArray(mechData.failureRollHistory) ? mechData.failureRollHistory : [];
+            const updatedHistory = history.filter(entry => entry.systemKey !== systemKey);
+            if (updatedHistory.length !== history.length) {
+              await this.actor.setFlag("sfrpg-mech-sheet", "mechData.failureRollHistory", updatedHistory);
+            }
+          }
+        }
         const path = event.currentTarget?.dataset?.path || "";
         const resource = field === "spCurrent" || field === "spMax" ? "sp"
           : field === "ppCurrent" || field === "ppMax" ? "pp"
