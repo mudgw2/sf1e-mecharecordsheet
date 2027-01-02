@@ -1,6 +1,6 @@
 import { prepareMechData } from "./data-prep.mjs";
 import { logAction, usePPAbility, rollSystemFailure } from "./actions.mjs";
-import { handleDropItem, handleItemRoll, handleItemEdit, handleItemDelete, handleRemoveMechComponent, handleRemoveCrewMember, handleCrewDrop, handleAddMechWeapon, handleAddWeapon, handleWeaponOperatorChange, handleWeaponInstallationChange, handleMechWeaponReload } from "./inventory.mjs";
+import { handleDropItem, handleItemRoll, handleItemEdit, handleItemDelete, handleRemoveMechComponent, handleRemoveCrewMember, handleCrewDrop, handleAddMechWeapon, handleAddWeapon, handleWeaponOperatorChange, handleWeaponInstallationChange, handleMechWeaponReload, handleMechWeaponReserveRestore } from "./inventory.mjs";
 import { persistMechField, persistPPAbilities, addPPAbility, removePPAbility, resetMechResource, clearActionLog } from "./persistence.mjs";
 
 function updateMechResourceProgress(html, resource) {
@@ -303,6 +303,14 @@ export function createMechSheetClass() {
         catch (error) {
           console.error("[sfrpg-mech-sheet] Mecha weapon reload failed:", error);
           ui.notifications.error("Could not reload this Mecha weapon. Check the console for details.");
+        }
+      });
+      html.off("click.mechWeaponReserveRestore", ".weapon-reserve-restore-button");
+      html.on("click.mechWeaponReserveRestore", ".weapon-reserve-restore-button", async (event) => {
+        try { await handleMechWeaponReserveRestore(this, event); }
+        catch (error) {
+          console.error("[sfrpg-mech-sheet] Mecha weapon reserve restoration failed:", error);
+          ui.notifications.error("Could not restore this Mecha weapon's reload reserves. Check the console for details.");
         }
       });
       html.find('.item-delete').on('click', (e) => handleItemDelete(this, e));
