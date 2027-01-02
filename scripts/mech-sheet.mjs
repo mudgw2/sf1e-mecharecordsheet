@@ -1,6 +1,6 @@
 import { prepareMechData } from "./data-prep.mjs";
 import { logAction, usePPAbility, rollSystemFailure } from "./actions.mjs";
-import { handleDropItem, handleReloadOrUnload, handleItemRoll, handleItemEdit, handleItemDelete, handleRemoveMechComponent, handleRemoveCrewMember, handleCrewDrop, handleAddMechWeapon, handleAddWeapon, handleAddAmmunition, handleWeaponOperatorChange, handleWeaponAttackStatisticChange, handleWeaponInstallationChange } from "./inventory.mjs";
+import { handleDropItem, handleReloadOrUnload, handleItemRoll, handleItemEdit, handleItemDelete, handleRemoveMechComponent, handleRemoveCrewMember, handleCrewDrop, handleAddMechWeapon, handleAddWeapon, handleWeaponOperatorChange, handleWeaponInstallationChange } from "./inventory.mjs";
 import { persistMechField, persistPPAbilities, addPPAbility, removePPAbility, resetMechResource, clearActionLog } from "./persistence.mjs";
 
 function updateMechResourceProgress(html, resource) {
@@ -296,7 +296,6 @@ export function createMechSheetClass() {
         }
       });
       html.find('.item-delete').on('click', (e) => handleItemDelete(this, e));
-      html.find('.reload-ammo, .unload-ammo').on('click', (e) => handleReloadOrUnload(this, e));
       // Persist the firing operator and attack statistic on the actor-owned
       // weapon. Delegated, namespaced listeners survive tab changes/rerenders.
       html.off("change.mechWeaponAssignment", ".mech-weapon-operator-select");
@@ -308,22 +307,12 @@ export function createMechSheetClass() {
           ui.notifications.error("Could not save the weapon's firing operator. Check the console for details.");
         }
       });
-      html.off("change.mechWeaponAssignment", ".mech-weapon-attack-stat-select");
-      html.on("change.mechWeaponAssignment", ".mech-weapon-attack-stat-select", async (event) => {
-        try {
-          await handleWeaponAttackStatisticChange(this, event);
-        } catch (error) {
-          console.error("[sfrpg-mech-sheet] Failed to save weapon attack statistic:", error);
-          ui.notifications.error("Could not save the weapon's attack statistic. Check the console for details.");
-        }
-      });
       html.find('.use-pp-ability-btn').on('click', (e) => usePPAbility(this, e));
       html.find('.roll-system-failure-btn').on('click', (e) => rollSystemFailure(this, e));
       html.find('.mech-component-remove').on('click', (e) => handleRemoveMechComponent(this, e));
       html.find('.mech-crew-remove').on('click', (e) => handleRemoveCrewMember(this, e));
       html.find('.add-mech-weapon-btn').on('click', (e) => handleAddMechWeapon(this, e));
       html.find('.add-native-weapon-btn').on('click', (e) => handleAddWeapon(this, e));
-      html.find('.add-ammunition-btn').on('click', (e) => handleAddAmmunition(this, e));
       html.find('.subnav-notes .item').on('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
