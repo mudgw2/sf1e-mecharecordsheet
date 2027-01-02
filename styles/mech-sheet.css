@@ -1848,24 +1848,35 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
 }
 
 
-/* Keep native checkbox rendering intact. The generic .mech-input and theme
-   surface rules are intended for text/select controls, not checkbox chrome. */
+/* Prevent Foundry's icon pseudo-elements from overlaying native checkboxes.
+   Keep each control in normal flow at a fixed size to avoid row reflow. */
 .mechsheet input[type="checkbox"],
 .mechsheet input[type="checkbox"].mech-input {
   appearance: auto !important;
   -webkit-appearance: checkbox !important;
+  display: inline-block !important;
+  position: static !important;
+  flex: 0 0 15px !important;
   box-sizing: border-box !important;
   width: 15px !important;
   min-width: 15px !important;
+  max-width: 15px !important;
   height: 15px !important;
   min-height: 15px !important;
+  max-height: 15px !important;
   margin: 0 !important;
   padding: 0 !important;
-  background: revert !important;
-  color: revert !important;
-  border: revert !important;
-  border-radius: revert !important;
+  border: 1px solid #8994a3 !important;
+  border-radius: 2px !important;
+  background: transparent !important;
   box-shadow: none !important;
   accent-color: var(--mech-accent-bright, #ff9d42) !important;
-  vertical-align: middle;
+  vertical-align: middle !important;
+}
+.mechsheet input[type="checkbox"]::before,
+.mechsheet input[type="checkbox"]::after,
+.mechsheet input[type="checkbox"].mech-input::before,
+.mechsheet input[type="checkbox"].mech-input::after {
+  content: none !important;
+  display: none !important;
 }
