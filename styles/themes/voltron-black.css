@@ -1,0 +1,9 @@
+/* Voltron Black palette. Foundry applies theme-voltron-black to the configured sheet window. */
+.theme-voltron-black {
+  --mech-accent: #667383;
+  --mech-accent-bright: #9aa8b8;
+  --mech-accent-hover: #c1ccd7;
+  --mech-accent-secondary: #8795a6;
+  --mech-accent-glow: rgba(102,115,131,.6);
+  --mech-accent-glow-soft: rgba(102,115,131,.4);
+}
