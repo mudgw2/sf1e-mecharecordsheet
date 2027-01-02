@@ -1,0 +1,9 @@
+/* Classic palette. Foundry applies theme-voltron-classic to the configured sheet window. */
+.theme-voltron-classic {
+  --mech-accent: #ff6b1a;
+  --mech-accent-bright: #ff9d42;
+  --mech-accent-hover: #ff8c42;
+  --mech-accent-secondary: #00c4cc;
+  --mech-accent-glow: rgba(255,107,26,.6);
+  --mech-accent-glow-soft: rgba(255,107,26,.4);
+}
