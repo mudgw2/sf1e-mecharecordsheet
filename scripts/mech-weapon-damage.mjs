@@ -27,15 +27,19 @@ const clampLevel = value => Math.max(1, Math.min(20, Math.floor(Number(value) ||
 
 export function getMechWeaponDamage(weaponStats = {}, weaponReference = {}, mechTier = 1, strengthModifier = 0) {
   const tier = clampLevel(mechTier);
-  const level = [weaponReference.weaponLevel, weaponStats.weaponLevel, weaponStats.level]
-    .map(Number).find(value => Number.isInteger(value) && value >= 1 && value <= 20) ?? tier;
+  const rawLevel = [weaponReference.weaponLevel, weaponStats.weaponLevel, weaponStats.level]
+    .find(value => value !== undefined && value !== null && value !== "");
+  const level = rawLevel === undefined ? tier : Number(rawLevel);
+  const invalidProfile = reason => ({
+    level, tier, category: String(weaponStats.damageCategory ?? weaponStats.damage ?? "medium").trim().toLowerCase(),
+    melee: String(weaponStats.weaponType ?? weaponStats.type ?? "ranged").toLowerCase().includes("melee"),
+    baseDice: null, bonus: 0, formula: null, invalidReason: reason
+  });
+  if (!Number.isInteger(level) || level < 1 || level > 20) {
+    return invalidProfile("Weapon level must be an integer from 1 to 20.");
+  }
   if (level > tier + 1) {
-    return {
-      level, tier, category: String(weaponStats.damageCategory ?? weaponStats.damage ?? "medium").trim().toLowerCase(),
-      melee: String(weaponStats.weaponType ?? weaponStats.type ?? "ranged").toLowerCase().includes("melee"),
-      baseDice: null, bonus: 0, formula: null,
-      invalidReason: `Weapon level ${level} exceeds the maximum permitted level of ${tier + 1} for a tier ${tier} Mecha.`
-    };
+    return invalidProfile(`Weapon level ${level} exceeds the maximum permitted level of ${tier + 1} for a tier ${tier} Mecha.`);
   }
   const categoryValue = String(weaponStats.damageCategory ?? weaponStats.damage ?? "medium").trim().toLowerCase();
   const category = ["low", "medium", "high", "extreme"].includes(categoryValue) ? categoryValue : "medium";
