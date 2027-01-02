@@ -1174,11 +1174,33 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
   background: rgba(237,48,48,.22) !important;
   box-shadow: inset 3px 0 0 #ed3030;
 }
-.mechsheet .sheet-navigation a.mech-failure-tab-malfunction {
-  color: #e2c21f !important; text-shadow: 0 0 6px rgba(226,194,31,.45);
+/* Failure tab keeps white lettering; severity is communicated by its background. */
+.mechsheet .sheet-navigation a.mech-failure-tab-malfunction,
+.mechsheet .sheet-navigation a.mech-failure-tab-malfunction:hover,
+.mechsheet .sheet-navigation a.mech-failure-tab-malfunction.active {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: #a98212 !important;
+  border-color: #e2c21f !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.85) !important;
+  box-shadow: 0 0 8px rgba(226,194,31,.4) !important;
 }
-.mechsheet .sheet-navigation a.mech-failure-tab-inoperable {
-  color: #ed3030 !important; text-shadow: 0 0 7px rgba(237,48,48,.55);
+.mechsheet .sheet-navigation a.mech-failure-tab-inoperable,
+.mechsheet .sheet-navigation a.mech-failure-tab-inoperable:hover,
+.mechsheet .sheet-navigation a.mech-failure-tab-inoperable.active {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: #a51f28 !important;
+  border-color: #ed3030 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.9) !important;
+  animation: mech-failure-tab-pulse 2.8s ease-in-out infinite;
+}
+@keyframes mech-failure-tab-pulse {
+  0%, 100% { background-color: #8f1b23; box-shadow: 0 0 4px rgba(237,48,48,.25); }
+  50% { background-color: #c52b35; box-shadow: 0 0 13px rgba(237,48,48,.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mechsheet .sheet-navigation a.mech-failure-tab-inoperable { animation: none; }
 }
 
 /* Failure tracker and system-state indicators. These are intentional status accents. */
