@@ -1727,3 +1727,122 @@ animation: mechSheetTvContentGlitch 0.25s ease-out forwards;
     .mechsheet .action-log-entry.action-log-hp-cleared .action-log-text { color: #9aa8b8 !important; }
     .mechsheet .action-log-entry.action-log-hp-reset .action-log-text { color: #79c7e8 !important; font-weight: 700; }
   
+
+/* ApplicationV2 Voltron palettes: recolor the complete record sheet, not only tabs. */
+.mechsheet {
+  background: var(--mech-page, #13171f) !important;
+  color: var(--mech-text, #d1d9e6) !important;
+  border-color: var(--mech-border, #2a3342) !important;
+  box-shadow: 0 0 18px var(--mech-glow, rgba(0,0,0,.55)), inset 0 0 2px 2px var(--mech-border, #4d5b70) !important;
+}
+.mechsheet .header-background,
+.mechsheet .header-details,
+.mechsheet .header-fields,
+.mechsheet .sheet-navigation,
+.mechsheet .sheet-navigation .item {
+  background-color: var(--mech-nav, #232a36) !important;
+}
+.mechsheet .header-background,
+.mechsheet .header-details {
+  border-color: var(--mech-border, #3b4656) !important;
+}
+.mechsheet .header-background .charname input,
+.mechsheet .header-background input[name="name"],
+.mechsheet .header-background .charlevel input,
+.mechsheet .header-details :is(label, span, strong, .mech-derived-value) {
+  color: var(--mech-text, #d1d9e6) !important;
+}
+.mechsheet .panel,
+.mechsheet .mech-details-stat-panel,
+.mechsheet .mech-failure-panel,
+.mechsheet .mech-crew-panel,
+.mechsheet .mech-power-abilities {
+  background: var(--mech-panel, #252c36) !important;
+  border-color: var(--mech-border, #3b4656) !important;
+}
+.mechsheet .panel-header,
+.mechsheet .item-group-header,
+.mechsheet .item-header,
+.mechsheet .item-list .header-row,
+.mechsheet .weapon-column-header {
+  background: var(--mech-raised, #1b2028) !important;
+  color: var(--mech-accent-bright, #ff9d42) !important;
+  border-color: var(--mech-border, #3b4656) !important;
+}
+.mechsheet .mech-component-slot,
+.mechsheet .crew-drop-target,
+.mechsheet .mech-crew-member,
+.mechsheet .mech-weapon-row,
+.mechsheet .weapon-row,
+.mechsheet .ammo-row,
+.mechsheet .pp-ability-row,
+.mechsheet .item-list .item,
+.mechsheet .action-log-entry,
+.mechsheet .mech-failure-state,
+.mechsheet .mech-failure-summary,
+.mechsheet .mech-details-stat-row .mech-stat-value {
+  background: var(--mech-row, #202a37) !important;
+  border-color: var(--mech-border, #3b4656) !important;
+  color: var(--mech-text, #d1d9e6) !important;
+}
+.mechsheet :is(input[type="text"], input[type="number"], textarea, select, .mech-input),
+.mechsheet .weapon-operator-line select,
+.mechsheet .mech-override-calculated {
+  background: var(--mech-input, #11161e) !important;
+  color: var(--mech-text, #d1d9e6) !important;
+  border-color: var(--mech-border, #3b4656) !important;
+}
+.mechsheet :is(input, textarea, select):focus {
+  border-color: var(--mech-accent-bright, #ff9d42) !important;
+  outline-color: var(--mech-accent, #ff6b1a) !important;
+}
+.mechsheet :is(.panel-header, .item-group-header, .item-header, .crew-drop-target strong,
+  .mech-details-stat-row label, .mech-stat-label, .mech-override-settings) {
+  color: var(--mech-accent-bright, #ff9d42) !important;
+}
+.mechsheet .sheet-navigation .item {
+  color: var(--mech-muted, #9eacbf) !important;
+  border-color: var(--mech-border, #3b4656) !important;
+}
+.mechsheet .sheet-navigation .item.active {
+  background: var(--mech-accent, #ff6b1a) !important;
+  color: #fff !important;
+  border-color: var(--mech-accent-bright, #ff9d42) !important;
+  box-shadow: 0 0 10px var(--mech-glow, rgba(255,107,26,.48)) !important;
+}
+.mechsheet .sheet-body { background: var(--mech-page, #13171f) !important; }
+.mechsheet .mech-weapon-row .item-title,
+.mechsheet .weapon-identity .item-title,
+.mechsheet .mech-crew-member span,
+.mechsheet .mech-failure-summary,
+.mechsheet .action-log-text,
+.mechsheet .mech-details-stat-row label {
+  color: var(--mech-text, #d1d9e6) !important;
+}
+.mechsheet .mech-crew-drop-hint,
+.mechsheet .mech-crew-empty,
+.mechsheet .weapon-operator-line,
+.mechsheet .weapon-equipped-location,
+.mechsheet .weapon-ammo-line,
+.mechsheet .hint {
+  color: var(--mech-muted, #9eacbf) !important;
+}
+.mechsheet .subnav-notes .item {
+  background: var(--mech-raised, #1b2028) !important;
+  color: var(--mech-text, #d1d9e6) !important;
+  border-color: var(--mech-border, #3b4656) !important;
+}
+.mechsheet .subnav-notes .item.active {
+  background: var(--mech-accent, #ff6b1a) !important;
+  color: #fff !important;
+  border-color: var(--mech-accent-bright, #ff9d42) !important;
+}
+.mechsheet .header-background,
+.mechsheet .panel-header {
+  box-shadow: inset 3px 0 0 var(--mech-accent, #ff6b1a);
+}
+.mechsheet .mech-component-slot,
+.mechsheet .crew-drop-target,
+.mechsheet .mech-weapon-row {
+  border-left: 2px solid var(--mech-accent, #ff6b1a) !important;
+}
