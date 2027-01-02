@@ -284,8 +284,9 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
     if (choice === attackType) bonus += Number(component.choices?.attackFocus?.bonus) || 0;
     return sum + bonus;
   }, 0);
-  const operatorBonus = isDamage ? 0 : (attackStatistic === "piloting" ? Number(operator?.stats?.pilotingRanks) : Number(operator?.stats?.bab));
-  if (!isDamage && !Number.isFinite(operatorBonus)) return null;
+  const operatorValues = [Number(operator?.stats?.bab), Number(operator?.stats?.pilotingRanks)].filter(Number.isFinite);
+  const operatorBonus = isDamage ? 0 : Math.max(...operatorValues);
+  if (!isDamage && !operatorValues.length) return null;
   // Tech Revolution: mech tier BAB + upper-limb bonuses + the acting operator's
   // BAB or Piloting ranks. Operator ability modifiers are deliberately excluded.
   const mechAttack = (MECH_TIER_ATTACK[tier] ?? 8) + operatorBonus + limbBonus;
