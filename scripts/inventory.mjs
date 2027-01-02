@@ -391,15 +391,21 @@ export async function handleItemRoll(sheet, event) {
     const reference = item.flags?.["sfrpg-mech-sheet"]?.weaponReference ?? {};
     const operators = sheet._lastMechData?.crew?.operators ?? [];
     operator = operators.find(entry => entry.uuid === reference.operatorUuid) ?? null;
-    attackStatistic = reference.attackStatistic === "piloting" ? "piloting" : "bab";
-    const selectedValue = attackStatistic === "piloting" ? operator?.stats?.pilotingRanks : operator?.stats?.bab;
-    if (!operator || selectedValue === null || selectedValue === undefined || !Number.isFinite(Number(selectedValue))) {
+    const hasBab = operator?.stats?.bab !== null && operator?.stats?.bab !== undefined && Number.isFinite(Number(operator.stats.bab));
+    const hasPiloting = operator?.stats?.pilotingRanks !== null && operator?.stats?.pilotingRanks !== undefined && Number.isFinite(Number(operator.stats.pilotingRanks));
+    if (!operator || (!hasBab && !hasPiloting)) {
       operator = await chooseWeaponOperator(sheet, item, operator?.uuid ?? reference.operatorUuid ?? "");
       if (!operator) return;
-      attackStatistic = operator.attackStatistic;
     }
+    attackStatistic = Number.isFinite(Number(operator.stats?.pilotingRanks)) &&
+      (!Number.isFinite(Number(operator.stats?.bab)) || Number(operator.stats.pilotingRanks) > Number(operator.stats.bab))
+      ? "piloting" : "bab";
   }
   await logAction(sheet.actor, `Rolled ${isDamage ? 'Damage' : 'Attack'} for ${item.name}${operator ? ` (operator: ${operator.name}, ${attackStatistic === "piloting" ? "Piloting" : "BAB"})` : ""}`);
+  if (mechWeaponStats && !isDamage && item.flags?.["sfrpg-mech-sheet"]?.weaponInstallation?.installed !== true) {
+    ui.notifications.warn(`${item.name} must be installed in a Mecha slot before it can be fired.`);
+    return;
+  }
   const restore = mechWeaponStats ? prepareMechWeaponRoll(item, sheet.actor, isDamage, operator, attackStatistic, sheet._lastMechData?.strMod) : null;
   if (mechWeaponStats && !restore) {
     if (!isDamage) ui.notifications.warn("The selected operator's attack statistic could not be applied.");
