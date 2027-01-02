@@ -14,7 +14,7 @@
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
         {{#each mech.pendingFailureColumns as |column|}}
         <div class="mech-pending-failure-column" style="display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;padding:4px 6px;border-right:1px solid #2d3848;">
-          {{#if column.pending}}
+          {{#if column.hasPending}}
           <button type="button" class="resolve-pending-failure-btn mech-failure-roll-btn" data-pending-failure-id="{{column.pending.id}}" title="Roll d20 for {{column.label}}" style="box-sizing:border-box;display:inline-flex;flex:0 0 48px;align-items:center;justify-content:center;gap:3px;width:48px;min-width:48px;height:26px;min-height:26px;max-height:26px;padding:2px 4px;line-height:1;white-space:nowrap;overflow:hidden;">
             <i class="fas fa-dice-d20" aria-hidden="true" style="font-size:11px;line-height:1;"></i><span style="font-size:10px;line-height:1;">d20</span>
           </button>
