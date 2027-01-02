@@ -653,10 +653,12 @@ export async function prepareMechData(sheetInstance, options) {
       const capacity = Number(mechWeaponStats.capacity);
       if (Number.isInteger(capacity) && capacity > 0) {
         const ammoState = weapon.flags?.["sfrpg-mech-sheet"]?.weaponAmmunition ?? {};
-        const reserveSystems = installedComponentItems.filter(entry =>
+        // Every Mecha has two additional reloads by default. One or more
+        // installed Ammo Reserve systems add two more; multiple copies do not stack.
+        const hasAmmoReserve = installedComponentItems.some(entry =>
           String(getMechComponent(entry)?.componentId ?? "").toLowerCase() === "ammoreserve00000"
-        ).length;
-        const reserveMaximum = 2 + reserveSystems * 2;
+        );
+        const reserveMaximum = hasAmmoReserve ? 4 : 2;
         const currentAmmo = Number.isInteger(Number(ammoState.current))
           ? Math.max(0, Math.min(capacity, Number(ammoState.current))) : capacity;
         const spentReserves = Number.isInteger(Number(ammoState.reservesSpent))
