@@ -89,11 +89,37 @@ export async function prepareMechData(sheetInstance, options) {
   data.mech.failureThresholds = storedFlags.failureThresholds || { twoThirds: false, oneThird: false };
   data.mech.wrecked = Boolean(storedFlags.wrecked);
   data.mech.destroyed = Boolean(storedFlags.destroyed);
-  data.mech.failureStatus = data.mech.destroyed ? "DESTROYED" : data.mech.wrecked ? "WRECKED" : "OPERATIONAL";
-  const failureKeys = ["failUpperLimbs", "failLowerLimbs", "failFrame", "failAux", "failPowerCore", "failCockpit"];
-  const hasInoperableSystem = failureKeys.some(key => Boolean(data.mech[key]?.inop));
-  const hasMalfunctioningSystem = failureKeys.some(key => Boolean(data.mech[key]?.malf));
-  data.mech.failureTabStatus = hasInoperableSystem ? "inoperable" : hasMalfunctioningSystem ? "malfunction" : "";
+  const failureDefinitions = [
+    { key: "failUpperLimbs", id: "upperLimbs", label: "Upper Limbs" },
+    { key: "failLowerLimbs", id: "lowerLimbs", label: "Lower Limbs" },
+    { key: "failFrame", id: "frame", label: "Frame" },
+    { key: "failAux", id: "auxiliary", label: "Auxiliary System" },
+    { key: "failPowerCore", id: "powerCore", label: "Power Core" },
+    { key: "failCockpit", id: "cockpit", label: "Cockpit" }
+  ];
+  const failureStates = failureDefinitions.map(definition => {
+    const state = data.mech[definition.key] ?? {};
+    const status = state.inop ? "INOPERABLE" : state.malf ? "MALFUNCTIONING" : "OPERATIONAL";
+    return { ...definition, status, statusClass: state.inop ? "inoperable" : state.malf ? "malfunction" : "operational" };
+  });
+  data.mech.failureSystems = Object.fromEntries(failureStates.map(state => [state.id, state]));
+  const inoperableCount = failureStates.filter(state => state.status === "INOPERABLE").length;
+  const malfunctionCount = failureStates.filter(state => state.status === "MALFUNCTIONING").length;
+  data.mech.failureStatus = data.mech.destroyed ? "DESTROYED"
+    : data.mech.wrecked ? "WRECKED"
+    : inoperableCount ? "INOPERABLE"
+    : malfunctionCount ? "MALFUNCTIONING"
+    : "OPERATIONAL";
+  const failureParts = [];
+  if (inoperableCount) failureParts.push(`${inoperableCount} INOPERABLE`);
+  if (malfunctionCount) failureParts.push(`${malfunctionCount} MALFUNCTIONING`);
+  data.mech.failureSummary = failureParts.length
+    ? failureParts.join("  •  ")
+    : data.mech.destroyed ? "Mecha destroyed."
+    : data.mech.wrecked ? "Mecha wrecked at 0 HP."
+    : "No active system failures.";
+  data.mech.failureTabStatus = data.mech.destroyed || data.mech.wrecked || inoperableCount
+    ? "inoperable" : malfunctionCount ? "malfunction" : "";
 
   // Older sheet data sometimes stored signed bonuses as strings such as "+2".
   // Normalize numeric fields for number inputs while preserving genuinely textual
