@@ -183,6 +183,14 @@ export async function handleWeaponInstallationChange(sheet, event) {
   });
   if (!result?.installLocation) return false;
 
+  const weaponStats = component?.stats ?? reference.editedStats ?? reference.mechStats ?? {};
+  const mechTier = Number(actor.getFlag("sfrpg-mech-sheet", "mechData")?.tier);
+  const weaponLevel = Number(reference.weaponLevel ?? weaponStats.weaponLevel ?? weaponStats.level);
+  if (Number.isInteger(mechTier) && mechTier >= 1 && mechTier <= 20 &&
+      Number.isInteger(weaponLevel) && weaponLevel > mechTier + 1) {
+    ui.notifications.warn(`A tier ${mechTier} Mecha cannot install a weapon above level ${mechTier + 1}.`);
+    return false;
+  }
   const validation = validateMechWeaponInstallation([...actor.items], weapon, result.installLocation, weapon.id);
   if (!validation.valid) {
     ui.notifications.warn(validation.reason);
@@ -258,6 +266,10 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
   const mech = actor.getFlag("sfrpg-mech-sheet", "mechData") ?? {};
   const tier = Math.max(1, Math.min(20, Math.floor(Number(mech.tier) || 1)));
   const damageProfile = getMechWeaponDamage(stats, reference, tier, effectiveStrengthModifier ?? mech.strMod);
+  if (isDamage && !damageProfile.formula) {
+    ui.notifications.warn(damageProfile.invalidReason ?? "This Mech weapon does not have a valid damage profile.");
+    return null;
+  }
   const level = damageProfile.level;
   const melee = damageProfile.melee;
   const attackType = melee ? "melee" : "ranged";
@@ -395,8 +407,8 @@ export async function handleItemRoll(sheet, event) {
   }
   await logAction(sheet.actor, `Rolled ${isDamage ? 'Damage' : 'Attack'} for ${item.name}${operator ? ` (operator: ${operator.name}, ${attackStatistic === "piloting" ? "Piloting" : "BAB"})` : ""}`);
   const restore = mechWeaponStats ? prepareMechWeaponRoll(item, sheet.actor, isDamage, operator, attackStatistic, sheet._lastMechData?.strMod) : null;
-  if (!isDamage && mechWeaponStats && !restore) {
-    ui.notifications.warn("The selected operator's attack statistic could not be applied.");
+  if (mechWeaponStats && !restore) {
+    if (!isDamage) ui.notifications.warn("The selected operator's attack statistic could not be applied.");
     return;
   }
   try {
