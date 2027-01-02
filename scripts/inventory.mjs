@@ -288,7 +288,9 @@ function prepareMechWeaponRoll(item, actor, isDamage, operator, attackStatistic,
     if (choice === attackType) bonus += Number(component.choices?.attackFocus?.bonus) || 0;
     return sum + bonus;
   }, 0);
-  const operatorValues = [Number(operator?.stats?.bab), Number(operator?.stats?.pilotingRanks)].filter(Number.isFinite);
+  const operatorValues = [operator?.stats?.bab, operator?.stats?.pilotingRanks]
+    .filter(value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)))
+    .map(Number);
   const operatorBonus = isDamage ? 0 : Math.max(...operatorValues);
   if (!isDamage && !operatorValues.length) return null;
   // Tech Revolution: tier BAB + the firing operator's higher BAB/Piloting
@@ -413,9 +415,11 @@ export async function handleItemRoll(sheet, event) {
       operator = await chooseWeaponOperator(sheet, item, operator?.uuid ?? reference.operatorUuid ?? "");
       if (!operator) return;
     }
-    attackStatistic = Number.isFinite(Number(operator.stats?.pilotingRanks)) &&
-      (!Number.isFinite(Number(operator.stats?.bab)) || Number(operator.stats.pilotingRanks) > Number(operator.stats.bab))
-      ? "piloting" : "bab";
+    const bab = Number(operator.stats?.bab);
+    const piloting = Number(operator.stats?.pilotingRanks);
+    const hasBab = operator.stats?.bab !== null && operator.stats?.bab !== undefined && operator.stats?.bab !== "" && Number.isFinite(bab);
+    const hasPiloting = operator.stats?.pilotingRanks !== null && operator.stats?.pilotingRanks !== undefined && operator.stats?.pilotingRanks !== "" && Number.isFinite(piloting);
+    attackStatistic = hasPiloting && (!hasBab || piloting > bab) ? "piloting" : "bab";
   }
   if (mechWeaponStats && !isDamage && item.flags?.["sfrpg-mech-sheet"]?.weaponInstallation?.installed !== true) {
     ui.notifications.warn(`${item.name} must be installed in a Mecha slot before it can be fired.`);
