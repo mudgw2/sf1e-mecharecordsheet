@@ -147,7 +147,17 @@ export class MechWeaponItemSheet extends foundry.applications.api.HandlebarsAppl
     foundry.utils.setProperty(update, `flags.${MODULE_ID}.weaponReference.weaponLevel`, level);
     foundry.utils.setProperty(update, `flags.${MODULE_ID}.weaponReference.editedStats`, nextStats);
     foundry.utils.setProperty(update, `flags.${MODULE_ID}.weaponReference.modifiersText`, value("modifiers"));
-    if (component) { component.stats = nextStats; foundry.utils.setProperty(update, `flags.${MODULE_ID}.mechComponent`, component); }
+    const nextComponent = component ?? {
+      category: "Weapon",
+      componentId: `custom-mech-weapon-${this.item.id}`,
+      componentType: "mech-weapon",
+      schemaVersion: 2
+    };
+    nextComponent.category = "Weapon";
+    nextComponent.componentType = "mech-weapon";
+    nextComponent.schemaVersion = 2;
+    nextComponent.stats = nextStats;
+    foundry.utils.setProperty(update, `flags.${MODULE_ID}.mechComponent`, nextComponent);
     const description = root.querySelector("[data-description-editor]");
     if (description) foundry.utils.setProperty(update, "system.description.value", description.innerHTML);
     const saveButton = root.querySelector("[data-action='save-weapon']");
